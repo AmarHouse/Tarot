@@ -30,11 +30,10 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
   
-  // O bitrate 128 é um bom padrão para voz
-  // CORREÇÃO: Usar Lamejs.MPEGMode.STEREO ou Lamejs.MPEGMode.MONO
-  const mode = numberOfChannels > 1 ? Lamejs.MPEGMode.STEREO : Lamejs.MPEGMode.MONO;
+  // 1 = Mono, 3 = Stereo (Valores numéricos esperados pelo lamejs)
+  const mode = numberOfChannels > 1 ? 3 : 1; 
   
-  // Inicializa o encoder com o modo corrigido
+  // O bitrate 128 é um bom padrão para voz
   const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128, mode); 
   
   const samplesLeft = audioBuffer.getChannelData(0);
