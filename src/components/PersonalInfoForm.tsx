@@ -2,10 +2,6 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { Calendar as CalendarIcon, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -24,9 +20,10 @@ interface PersonalInfoFormProps {
 
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading }) => {
   const [name, setName] = useState('');
-  const [birthDate, setBirthDate] = useState<Date | null>(null);
+  const [birthDay, setBirthDay] = useState('');
+  const [birthMonth, setBirthMonth] = useState('');
+  const [birthYear, setBirthYear] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   // Dedução de gênero pelo nome (baseada em nomes comuns)
   const deduceGender = (name: string): 'masculine' | 'feminine' => {
@@ -45,10 +42,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   };
 
   // Dedução do signo pela data de nascimento
-  const getZodiacSign = (date: Date): string => {
-    const day = date.getDate();
-    const month = date.getMonth() + 1; // JavaScript months are 0-indexed
-
+  const getZodiacSign = (day: number, month: number): string => {
     if ((month == 3 && day >= 21) || (month == 4 && day <= 19)) return 'Áries';
     if ((month == 4 && day >= 20) || (month == 5 && day <= 20)) return 'Touro';
     if ((month == 5 && day >= 21) || (month == 6 && day <= 20)) return 'Gêmeos';
@@ -67,14 +61,25 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name && birthDate && birthPlace) {
-      const gender = deduceGender(name);
-      const zodiacSign = getZodiacSign(birthDate);
-      onSubmit({ name, birthDate, birthPlace, gender, zodiacSign });
+    if (name && birthDay && birthMonth && birthYear && birthPlace) {
+      const day = parseInt(birthDay);
+      const month = parseInt(birthMonth);
+      const year = parseInt(birthYear);
+      
+      // Validar data
+      if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && year <= new Date().getFullYear()) {
+        const birthDate = new Date(year, month - 1, day); // month - 1 porque Date usa 0-based months
+        const gender = deduceGender(name);
+        const zodiacSign = getZodiacSign(day, month);
+        onSubmit({ name, birthDate, birthPlace, gender, zodiacSign });
+      }
     }
   };
 
-  const isFormValid = name && birthDate && birthPlace;
+  const isFormValid = name && birthDay && birthMonth && birthYear && birthPlace;
+  const day = parseInt(birthDay);
+  const month = parseInt(birthMonth);
+  const showZodiacPreview = day >= 1 && day <= 31 && month >= 1 && month <= 12;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-6 bg-card border rounded-lg shadow-lg max-w-md mx-auto">
@@ -100,38 +105,50 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
 
       <div className="space-y-2">
         <Label>Data de Nascimento</Label>
-        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              className={cn(
-                "w-full justify-start text-left font-normal",
-                !birthDate && "text-muted-foreground"
-              )}
-            >
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              {birthDate ? (
-                format(birthDate, "PPP", { locale: ptBR })
-              ) : (
-                <span>Escolha sua data de nascimento</span>
-              )}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={birthDate || undefined}
-              onSelect={(date) => {
-                setBirthDate(date || null);
-                setIsCalendarOpen(false);
-              }}
-              disabled={(date) =>
-                date > new Date() || date < new Date("1900-01-01")
-              }
-              initialFocus
+        <div className="grid grid-cols-3 gap-2">
+          <div>
+            <Label htmlFor="day" className="text-xs text-muted-foreground">Dia</Label>
+            <Input
+              id="day"
+              type="number"
+              min="1"
+              max="31"
+              placeholder="01"
+              value={birthDay}
+              onChange={(e) => setBirthDay(e.target.value)}
+              className="text-center"
+              required
             />
-          </PopoverContent>
-        </Popover>
+          </div>
+          <div>
+            <Label htmlFor="month" className="text-xs text-muted-foreground">Mês</Label>
+            <Input
+              id="month"
+              type="number"
+              min="1"
+              max="12"
+              placeholder="03"
+              value={birthMonth}
+              onChange={(e) => setBirthMonth(e.target.value)}
+              className="text-center"
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="year" className="text-xs text-muted-foreground">Ano</Label>
+            <Input
+              id="year"
+              type="number"
+              min="1900"
+              max={new Date().getFullYear()}
+              placeholder="1971"
+              value={birthYear}
+              onChange={(e) => setBirthYear(e.target.value)}
+              className="text-center"
+              required
+            />
+          </div>
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -146,10 +163,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         />
       </div>
 
-      {birthDate && (
+      {showZodiacPreview && (
         <div className="p-3 bg-secondary/50 rounded-md">
           <p className="text-sm text-secondary-foreground">
-            <strong>Signo deduzido:</strong> {getZodiacSign(birthDate)}
+            <strong>Signo deduzido:</strong> {getZodiacSign(day, month)}
           </p>
         </div>
       )}
