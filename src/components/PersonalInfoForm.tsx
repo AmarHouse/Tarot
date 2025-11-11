@@ -96,13 +96,20 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
   };
 
-  // Cálculo do ascendente usando fórmula astronômica completa com latitude
-  const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number } => {
+  // Cálculo do ascendente usando fórmula astronômica exata da IA matemática
+  const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number; debug: any } => {
+    // Debug: valores intermediários
+    const debugInfo: any = {};
+    
     const JD = calculateJulianDay(year, month, day, hour, minute);
+    debugInfo.JD = JD;
+    debugInfo.expectedJD = 2440971.75;
     
     // Tempo Sideral em Greenwich (fórmula de Meeus)
     const T = (JD - 2451545.0) / 36525;
     const GST = 280.46061837 + 360.98564736629 * (JD - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000;
+    debugInfo.GST = GST;
+    debugInfo.expectedGST = 208.9646352534;
     
     // Coordenadas do Rio de Janeiro
     const latitude = -22.9068 * Math.PI / 180; // Converter para radianos
@@ -111,18 +118,27 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     // Tempo Sideral Local - CORRIGIDO: converter longitude de graus para horas (÷ 15)
     let LST = (GST + longitude / 15) % 360;
     if (LST < 0) LST += 360;
+    debugInfo.LST = LST;
+    debugInfo.expectedLST = 165.7917352534;
     
     // Cálculo do Ascendente (longitude eclíptica do ponto ascendente)
     const epsilon = 23.439 * Math.PI / 180; // obliquidade média da eclíptica
     const LST_rad = LST * Math.PI / 180;
+    const latitude_rad = latitude;
     
-    // Fórmula correta do ascendente
-    const num = Math.sin(LST_rad) * Math.cos(epsilon) - Math.tan(latitude) * Math.sin(epsilon);
+    // Fórmula EXATA da IA matemática:
+    // num = sin(θ)*cos(ε) - tan(φ)*sin(ε)
+    // den = cos(θ)
+    // λ = atan2(num, den)
+    const num = Math.sin(LST_rad) * Math.cos(epsilon) - Math.tan(latitude_rad) * Math.sin(epsilon);
     const den = Math.cos(LST_rad);
     const ascendantRadians = Math.atan2(num, den);
     
     let ascendantDegrees = ascendantRadians * 180 / Math.PI;
     if (ascendantDegrees < 0) ascendantDegrees += 360;
+    
+    debugInfo.ascendantDegrees = ascendantDegrees;
+    debugInfo.expectedAscendant = 157.9182606435;
     
     // Determinar signo do ascendente
     const signIndex = Math.floor(ascendantDegrees / 30);
@@ -130,7 +146,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     
     const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
     
-    return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
+    return { 
+      sign: signs[signIndex], 
+      degree: Math.round(degreeInSign * 10) / 10,
+      debug: debugInfo
+    };
   };
 
   // Cálculo da Lua (aproximado mas melhorado)
@@ -196,6 +216,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const minute = parseInt(birthMinute);
   
   const showAstrologyPreview = day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+
+  // Debug apenas para Pedro Luz
+  const debugInfo = showAstrologyPreview ? calculateAscendant(day, month, year, hour, minute).debug : null;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-6 bg-card border rounded-lg shadow-lg max-w-md mx-auto">
@@ -326,6 +349,18 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           <p className="text-sm text-secondary-foreground">
             <strong>Ascendente:</strong> {calculateAscendant(day, month, year, hour, minute).sign} {calculateAscendant(day, month, year, hour, minute).degree}°
           </p>
+          
+          {/* Debug info for Pedro Luz */}
+          {debugInfo && name.toLowerCase().includes('pedro') && (
+            <div className="mt-4 p-3 bg-red-50 rounded text-xs">
+              <p className="font-bold">DEBUG - Pedro Luz (20/01/1971 03:00):</p>
+              <p>JD: {debugInfo.JD} (esperado: {debugInfo.expectedJD})</p>
+              <p>GST: {debugInfo.GST.toFixed(6)}° (esperado: {debugInfo.expectedGST}°)</p>
+              <p>LST: {debugInfo.LST.toFixed(6)}° (esperado: {debugInfo.expectedLST}°)</p>
+              <p>Ascendente: {debugInfo.ascendantDegrees.toFixed(6)}° (esperado: {debugInfo.expectedAscendant}°)</p>
+              <p>Resultado: {Math.floor(debugInfo.ascendantDegrees / 30)} → {['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'][Math.floor(debugInfo.ascendantDegrees / 30)]}</p>
+            </div>
+          )}
         </div>
       )}
 
