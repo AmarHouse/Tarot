@@ -46,57 +46,95 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return 'feminine';
   };
 
-  // Cálculo aprimorado do signo solar usando astronomia real
+  // Cálculo direto do signo solar baseado nas datas tradicionais do zodíaco
   const calculateSunSign = (day: number, month: number, year: number): { sign: string; degree: number } => {
-    // Cálculo astronômico simplificado mas mais preciso
-    const a = Math.floor((14 - month) / 12);
-    const y = year - a;
-    const m = month + 12 * a - 3;
-    
-    // Número do dia no ano (aproximado)
-    const dayOfYear = Math.floor((153 * m - 4576) / 5) + day;
-    
-    // Posição do Sol em graus (aproximação astronômica)
-    const sunLongitude = (dayOfYear * 360 / 365) + 80; // 80° é o equinócio vernal
-    
-    // Corrigir précessão (diferença de ~1,5° desde 1971)
-    const correctedLongitude = sunLongitude - ((year - 1971) * 0.014); // ~0.5"/ano
-    
-    // Converter para signo
-    let signIndex = Math.floor(correctedLongitude / 30);
-    let degreeInSign = correctedLongitude % 30;
-    
-    if (signIndex < 0) signIndex += 12;
-    if (degreeInSign < 0) degreeInSign += 30;
-    
-    const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
-    
-    return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
+    // Datas de início dos signos (considerando leve precessão)
+    const signRanges = [
+      { start: { month: 1, day: 20 }, end: { month: 2, day: 18 }, sign: 'Aquário' },
+      { start: { month: 2, day: 19 }, end: { month: 3, day: 20 }, sign: 'Peixes' },
+      { start: { month: 3, day: 21 }, end: { month: 4, day: 19 }, sign: 'Áries' },
+      { start: { month: 4, day: 20 }, end: { month: 5, day: 20 }, sign: 'Touro' },
+      { start: { month: 5, day: 21 }, end: { month: 6, day: 20 }, sign: 'Gêmeos' },
+      { start: { month: 6, day: 21 }, end: { month: 7, day: 22 }, sign: 'Câncer' },
+      { start: { month: 7, day: 23 }, end: { month: 8, day: 22 }, sign: 'Leão' },
+      { start: { month: 8, day: 23 }, end: { month: 9, day: 22 }, sign: 'Virgem' },
+      { start: { month: 9, day: 23 }, end: { month: 10, day: 22 }, sign: 'Libra' },
+      { start: { month: 10, day: 23 }, end: { month: 11, day: 21 }, sign: 'Escorpião' },
+      { start: { month: 11, day: 22 }, end: { month: 12, day: 21 }, sign: 'Sagitário' },
+      { start: { month: 12, day: 22 }, end: { month: 1, day: 19 }, sign: 'Capricórnio' }
+    ];
+
+    let sign = 'Áries'; // padrão
+    let degree = 0;
+
+    for (const range of signRanges) {
+      const startDate = new Date(year, range.start.month - 1, range.start.day);
+      const endDate = new Date(year, range.end.month - 1, range.end.day);
+      const currentDate = new Date(year, month - 1, day);
+
+      if (range.start.month <= range.end.month) {
+        // Mesma data no mesmo ano
+        if (currentDate >= startDate && currentDate <= endDate) {
+          sign = range.sign;
+          // Calcular grau aproximado baseado na posição dentro do signo
+          const daysInRange = (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+          const daysPassed = (currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+          degree = Math.round((daysPassed / daysInRange) * 30);
+          break;
+        }
+      } else {
+        // Range que cruza o final do ano
+        if ((currentDate >= startDate) || (currentDate <= endDate)) {
+          sign = range.sign;
+          if (currentDate >= startDate) {
+            const daysInRange = (new Date(year + 1, range.end.month - 1, range.end.day).getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+            const daysPassed = (currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+            degree = Math.round((daysPassed / daysInRange) * 30);
+          } else {
+            const startDaysInYear = (new Date(year, 11, 31).getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24);
+            const endDaysInYear = (endDate.getTime() - new Date(year, 0, 0).getTime()) / (1000 * 60 * 60 * 24);
+            const totalDays = startDaysInYear + endDaysInYear;
+            const currentDays = (new Date(year, 11, 31).getTime() - new Date(year, 0, 0).getTime()) / (1000 * 60 * 60 * 24) + currentDate.getDate();
+            const daysPassed = startDaysInYear + (currentDate.getTime() - new Date(year, 0, 0).getTime()) / (1000 * 60 * 60 * 24);
+            degree = Math.round((daysPassed / totalDays) * 30);
+          }
+          break;
+        }
+      }
+    }
+
+    return { sign, degree };
   };
 
-  // Cálculo simplificado do ascendente
+  // Cálculo simplificado do ascendente baseado no horário
   const calculateAscendant = (hour: number, minute: number, year: number): { sign: string; degree: number } => {
-    // Simplificação baseada no tempo local
+    // Cada 2 horas = 1 signo (baseado no movimento da Terra)
     const totalMinutes = hour * 60 + minute;
-    // Cada 2 horas = 1 signo (aproximação)
-    let signIndex = Math.floor((totalMinutes / 120) + 2) % 12; // +2 porque Áries sobe ao amanhecer
     
-    // Correção para ano de nascimento
-    signIndex += Math.floor((year - 1900) * 0.001) % 12;
+    // Ajustar para que Áries corresponda ao amanhecer (~6h)
+    let signIndex = Math.floor(((totalMinutes - 360) / 120) + 1) % 12;
+    if (signIndex < 0) signIndex += 12;
     
-    const degreeInSign = (totalMinutes / 120 * 30) % 30;
+    // Correção para ano de nascimento (précessão leve)
+    signIndex += Math.floor((year - 1970) * 0.001) % 12;
+    
+    const degreeInSign = ((totalMinutes % 120) / 120) * 30;
     
     const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
     
     return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
   };
 
-  // Cálculo da Lua (aproximado)
+  // Cálculo da Lua (aproximado mas funcional)
   const calculateMoonSign = (day: number, month: number, year: number): string => {
-    const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
-    const dayOfYear = Math.floor((153 * (month > 2 ? month - 3 : month + 9) - 4576) / 5) + day;
-    const moonPosition = (dayOfYear * 360 / 27) % 360; // Lua gira em ~27 dias
+    // A Lua completa um ciclo em ~27.3 dias
+    // Calculando uma posição aproximada
+    const dayOfYear = day + (month > 1 ? [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].slice(0, month - 1).reduce((a, b) => a + b, 0) : 0);
+    const moonPosition = (dayOfYear * 360 / 27.3) % 360;
     const signIndex = Math.floor(moonPosition / 30);
+    
+    const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
+    
     return signs[signIndex];
   };
 
