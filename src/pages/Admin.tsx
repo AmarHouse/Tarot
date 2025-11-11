@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, tarotDeck } from '@/data/tarotDeck';
+import { Card } from '@/data/tarotDeck';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card as ShadCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
+import { useTarotDeck } from '@/hooks/use-tarot-deck'; // Importando o hook
 
 // Estado local para simular o gerenciamento de cartas
 interface CardManagementState {
@@ -18,9 +19,11 @@ interface CardManagementState {
 }
 
 const Admin: React.FC = () => {
+  const { deck, updateCardImage } = useTarotDeck(); // Usando o hook
+
   const [cardStates, setCardStates] = React.useState<CardManagementState>(() => {
     const initialState: CardManagementState = {};
-    tarotDeck.forEach(card => {
+    deck.forEach(card => {
       initialState[card.id] = {
         prompt: `Tarot card: ${card.name}, Rider-Waite style, mystical, detailed, high resolution.`,
         imageUrl: card.image,
@@ -50,15 +53,14 @@ const Admin: React.FC = () => {
     const imageUrl = `https://pollinations.ai/p/${encodeURIComponent(currentPrompt)}?width=${width}&height=${height}&seed=${seed}&model=${model}`;
 
     try {
-      // Simulação de upload para ImgBB (na vida real, isso seria feito no backend)
-      // Aqui, apenas usamos a URL gerada pela Pollinations
-      await new Promise(resolve => setTimeout(resolve, 3000)); // Simula tempo de geração
+      // Simulação de tempo de geração
+      await new Promise(resolve => setTimeout(resolve, 3000)); 
       
       setCardStates(prev => ({
         ...prev,
         [card.id]: { 
           ...prev[card.id], 
-          imageUrl: imageUrl, // Usamos a URL da Pollinations diretamente
+          imageUrl: imageUrl, 
           isGenerating: false 
         }
       }));
@@ -73,12 +75,22 @@ const Admin: React.FC = () => {
     }
   };
 
-  // Função simulada para salvar todas as URLs (na vida real, salvaria no banco de dados)
+  // Função para salvar todas as URLs no estado global do baralho
   const saveAllUrls = () => {
-    // Na aplicação real, você enviaria `cardStates` para um backend para atualizar o banco de dados
-    // e, consequentemente, o arquivo `tarotDeck.ts` seria atualizado.
-    console.log("Salvando todas as URLs (Simulação):", cardStates);
-    showSuccess("Todas as URLs foram salvas (simulação).");
+    let updatedCount = 0;
+    deck.forEach(card => {
+      const newUrl = cardStates[card.id]?.imageUrl;
+      if (newUrl && newUrl !== card.image) {
+        updateCardImage(card.id, newUrl);
+        updatedCount++;
+      }
+    });
+    
+    if (updatedCount > 0) {
+      showSuccess(`${updatedCount} URLs de cartas atualizadas no baralho da aplicação!`);
+    } else {
+      showSuccess("Nenhuma URL nova para salvar.");
+    }
   };
 
   const handlePromptChange = (id: string, value: string) => {
@@ -91,7 +103,7 @@ const Admin: React.FC = () => {
   const applyGlobalPrompt = () => {
     setCardStates(prev => {
       const newState = { ...prev };
-      tarotDeck.forEach(card => {
+      deck.forEach(card => {
         newState[card.id] = { 
           ...newState[card.id], 
           prompt: globalPrompt 
@@ -125,7 +137,7 @@ const Admin: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {tarotDeck.map((card) => {
+        {deck.map((card) => {
           const state = cardStates[card.id];
           if (!state) return null;
 

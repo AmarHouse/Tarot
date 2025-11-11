@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Volume2, RotateCcw, Shuffle } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
+import { useTarotDeck } from '@/hooks/use-tarot-deck'; // Importando o hook
 
 type AppState = 'PERSONAL_INFO' | 'IDLE' | 'SHUFFLING' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
 
@@ -24,9 +25,9 @@ interface PersonalInfo {
 }
 
 const ReadingArea: React.FC = () => {
+  const { deck } = useTarotDeck(); // Usando o baralho do contexto
   const [appState, setAppState] = useState<AppState>('PERSONAL_INFO');
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
-  const [deck, setDeck] = useState<Card[]>([]);
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
   const [interpretationText, setInterpretationText] = useState('');
@@ -91,10 +92,9 @@ const ReadingArea: React.FC = () => {
       // Animação de shuffle - 2 segundos
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      // SEMPRE usar o tarotDeck como base, embaralhar fresh
-      const newDeck = shuffle(deck.length > 0 ? deck : []);
-      console.log('DEBUG: New deck generated:', newDeck.length, 'cards');
-      setDeck(newDeck);
+      // O deck é gerenciado pelo contexto, mas a lógica de embaralhamento usa o array atual
+      shuffle(deck); // Apenas para simular o embaralhamento, o resultado não é salvo aqui
+      
       setAppState('IDLE');
       showSuccess("Baralho pronto para a leitura!");
       console.log('DEBUG: Shuffle completed successfully');
@@ -130,8 +130,8 @@ const ReadingArea: React.FC = () => {
       showSuccess("Escolhendo suas três cartas do destino...");
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // SEMPRE sortear fresh do tarotDeck
-      const cards = drawThreeCards(deck.length > 0 ? deck : []);
+      // Sorteia cartas do deck atualizado do contexto
+      const cards = drawThreeCards(deck);
       console.log('DEBUG: Cards drawn:', cards.length, cards.map(c => c.name));
       setDrawnCards(cards);
       setAppState('IDLE'); // Volta para IDLE para permitir revelação manual
