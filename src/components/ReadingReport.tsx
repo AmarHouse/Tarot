@@ -1,12 +1,12 @@
-import React from 'react';
-import { Card } from '@/data/tarotDeck';
-import { PersonalInfo } from '@/components/ReadingArea'; // Reutilizando a interface
-import { cn } from '@/lib/utils';
+import React from "react";
+import { Card } from "@/data/tarotDeck";
+import { PersonalInfo } from "@/components/ReadingArea"; // Now correctly imported
+import { cn } from "@/lib/utils";
 
 interface ReadingReportProps {
   drawnCards: Card[];
   interpretationText: string;
-  personalInfo: PersonalInfo | null;
+  personalInfo: PersonalInfo;
   readingDate: Date;
 }
 

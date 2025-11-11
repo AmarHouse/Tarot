@@ -120,7 +120,7 @@ importers:
         specifier: ^3.0.3
         version: 3.0.3
       lamejs:
-        specifier: ^1.2.1
+        specifier: ^1.2.0
         version: 1.2.1
       lucide-react:
         specifier: ^0.462.0
