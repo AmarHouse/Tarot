@@ -33,9 +33,8 @@ const ReadingArea: React.FC = () => {
   const [displayedText, setDisplayedText] = useState('');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
-  const [shuffling, setShuffling] = useState(false);
 
-  // Exibição da Interpretação: Efeito de Digitação
+  // Efeito de Digitação da Interpretação
   useEffect(() => {
     if (appState === 'TYPING' && interpretationText.length > 0) {
       let index = 0;
@@ -67,36 +66,34 @@ const ReadingArea: React.FC = () => {
     }
   }, [appState, interpretationText]);
 
-  // Lidar com a submissão do formulário de informações pessoais
+  // Submissão do formulário de informações pessoais
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
     setPersonalInfo(info);
     setAppState('IDLE');
     showSuccess(`Bem-vindo(a), ${info.name}! Seu mapa astral foi calculado.`);
   };
 
-  // Embaralhar com animação
+  // Embaralhar Deck COM ANIMAÇÃO
   const shuffleDeck = useCallback(async () => {
-    if (appState === 'IDLE') {
-      setShuffling(true);
-      setAppState('SHUFFLING');
-      
-      // Animação visual durante o embaralhamento
-      for (let i = 0; i < 10; i++) {
-        await new Promise(resolve => setTimeout(resolve, 150));
-      }
-      
-      const newDeck = shuffle(deck.length > 0 ? deck : []);
-      setDeck(newDeck);
-      setShuffling(false);
-      setAppState('IDLE');
-      showSuccess("Baralho embaralhado magicamente!");
-    }
+    if (appState !== 'IDLE') return;
+
+    setAppState('SHUFFLING');
+    showSuccess("Embaralhando o baralho misticamente...");
+    
+    // Animação de shuffle - 2 segundos
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    const newDeck = shuffle(deck.length > 0 ? deck : []);
+    setDeck(newDeck);
+    setAppState('IDLE');
+    showSuccess("Baralho pronto para a leitura!");
   }, [appState, deck]);
 
-  // Sortear cartas
+  // Sortear Cartas
   const drawCards = useCallback(async () => {
     if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') return;
 
+    // Limpar estado anterior
     setAppState('DRAWING');
     setInterpretationText('');
     setDisplayedText('');
@@ -107,34 +104,41 @@ const ReadingArea: React.FC = () => {
       setAudioElement(null);
     }
 
-    const cards = drawThreeCards(deck);
+    // Simular o sorteio das cartas
+    showSuccess("Escolhendo suas três cartas do destino...");
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    const cards = drawThreeCards(deck.length > 0 ? deck : shuffle(deck));
     setDrawnCards(cards);
-    setAppState('IDLE');
-    showSuccess("Três cartas do destino foram escolhidas!");
+    setAppState('IDLE'); // Volta para IDLE para permitir revelação manual
+    showSuccess("Três cartas reveladas! Toque em cada uma para descobrir seu destino.");
   }, [appState, deck, audioElement]);
 
-  // Revelar carta específica ao toque
+  // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
-    if (!revealedIndices.includes(index) && drawnCards.length > index) {
-      const newRevealedIndices = [...revealedIndices, index];
-      setRevealedIndices(newRevealedIndices);
-      
-      // Se todas as cartas foram reveladas, chamar IA
-      if (newRevealedIndices.length === 3) {
-        setAppState('WAITING_FOR_AI');
-        generateInterpretation(drawnCards, personalInfo)
-          .then(text => {
-            setInterpretationText(text);
-            setAppState('TYPING');
-          })
-          .catch(error => {
-            console.error("Erro na leitura da IA:", error);
-            showError("O oráculo está momentaneamente indisponível. Tente novamente.");
-            setAppState('IDLE');
-          });
-      }
+    if (appState !== 'IDLE' || !drawnCards[index] || revealedIndices.includes(index)) return;
+    
+    // Revelar a carta específica
+    const newRevealedIndices = [...revealedIndices, index];
+    setRevealedIndices(newRevealedIndices);
+    
+    showSuccess(`Carta revelada: ${drawnCards[index].name}!`);
+    
+    // Se todas as cartas foram reveladas, iniciar interpretação da IA
+    if (newRevealedIndices.length === 3) {
+      setAppState('WAITING_FOR_AI');
+      generateInterpretation(drawnCards, personalInfo)
+        .then(text => {
+          setInterpretationText(text);
+          setAppState('TYPING');
+        })
+        .catch(error => {
+          console.error("Erro na leitura da IA:", error);
+          showError("O oráculo está momentaneamente indisponível. Tente novamente.");
+          setAppState('IDLE');
+        });
     }
-  }, [revealedIndices, drawnCards, personalInfo]);
+  }, [appState, drawnCards, revealedIndices, personalInfo]);
 
   // Reset da Leitura
   const resetReading = useCallback(() => {
@@ -156,7 +160,7 @@ const ReadingArea: React.FC = () => {
     }
   };
 
-  // Renderização baseada no estado da aplicação
+  // Renderização baseada no estado
   if (appState === 'PERSONAL_INFO') {
     return (
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
@@ -178,6 +182,8 @@ const ReadingArea: React.FC = () => {
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
   const isAudioReady = isComplete && audioUrl && audioElement;
+  const hasDrawnCards = drawnCards.length > 0;
+  const showCards = hasDrawnCards;
 
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
@@ -211,18 +217,18 @@ const ReadingArea: React.FC = () => {
             onClick={shuffleDeck} 
             size="lg" 
             variant="outline"
-            disabled={shuffling || appState === 'SHUFFLING'}
-            className={cn(shuffling && "animate-pulse")}
+            disabled={appState === 'SHUFFLING'}
+            className={cn(appState === 'SHUFFLING' && "animate-pulse")}
           >
-            <Shuffle className={cn("w-4 h-4 mr-2", shuffling && "animate-spin")} />
-            {shuffling ? 'Embaralhando...' : 'Embaralhar Baralho'}
+            <Shuffle className={cn("w-4 h-4 mr-2", appState === 'SHUFFLING' && "animate-spin")} />
+            {appState === 'SHUFFLING' ? 'Embaralhando...' : 'Embaralhar Baralho'}
           </Button>
           <Button 
             id="draw-btn"
             onClick={drawCards} 
             size="lg" 
             className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl"
-            disabled={shuffling || appState === 'SHUFFLING'}
+            disabled={appState === 'SHUFFLING' || appState === 'DRAWING'}
           >
             Revelar o Destino
           </Button>
@@ -237,7 +243,7 @@ const ReadingArea: React.FC = () => {
         <h2 className="text-2xl font-bold text-center mb-8 text-primary">Suas Três Cartas do Destino</h2>
         
         {/* Cartas */}
-        {drawnCards.length > 0 ? (
+        {showCards && (
           <div className="flex justify-around gap-4 mb-10 flex-wrap">
             {['Passado', 'Presente', 'Futuro'].map((position, index) => (
               <TarotCard
@@ -248,10 +254,6 @@ const ReadingArea: React.FC = () => {
                 onReveal={() => revealCard(index)}
               />
             ))}
-          </div>
-        ) : (
-          <div className="text-center py-20">
-            <p className="text-muted-foreground">Clique em "Revelar o Destino" para começar a leitura</p>
           </div>
         )}
 
@@ -292,6 +294,14 @@ const ReadingArea: React.FC = () => {
                 Nova Leitura
               </Button>
             </div>
+          </div>
+        )}
+
+        {/* Instruções quando cartas estão sorteadas mas não reveladas */}
+        {showCards && revealedIndices.length === 0 && (
+          <div className="text-center my-8 p-4 bg-blue-50 rounded-lg border">
+            <p className="text-lg text-blue-800 mb-2">🎴 Toque em cada carta para revelar seu destino!</p>
+            <p className="text-sm text-blue-600">Comece pela esquerda: Passado → Presente → Futuro</p>
           </div>
         )}
       </div>
