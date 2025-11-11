@@ -1,4 +1,4 @@
-import { Mp3Encoder } from 'lamejs';
+import * as lamejs from 'lamejs';
 
 /**
  * Decodifica um Blob de áudio (MP3) em um AudioBuffer.
@@ -58,8 +58,8 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
  * @returns Uma Promise que resolve para o Blob MP3.
  */
 function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  // Usando Mp3Encoder diretamente
-  const mp3Encoder = new Mp3Encoder(
+  // Usando lamejs.Mp3Encoder
+  const mp3Encoder = new lamejs.Mp3Encoder(
     audioBuffer.numberOfChannels, 
     audioBuffer.sampleRate, 
     128 // Bitrate (kbps)
