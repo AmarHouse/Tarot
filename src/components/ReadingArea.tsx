@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Card } from '@/data/tarotDeck';
 import { drawThreeCards, shuffle } from '@/utils/tarotLogic';
-import { generateInterpretation, generateConcatenatedSpeech } from '@/utils/api'; // Importando a nova função
+import { generateInterpretation, generateConcatenatedSpeech } from '@/utils/api';
 import TarotCard from './TarotCard';
 import PersonalInfoForm from './PersonalInfoForm';
 import ReadingReport from './ReadingReport';
@@ -13,7 +13,7 @@ import { useTarotDeck } from '@/hooks/use-tarot-deck';
 import { downloadReadingAsPDF } from '@/utils/pdfGenerator';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 
-type AppState = 'PERSONAL_INFO' | 'SHUFFLING_IDLE' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
+type AppState = 'PERSONAL_INFO' | 'SHUFFLING_IDLE' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'READING_COMPLETE'; // Removendo 'TYPING'
 
 export interface PersonalInfo {
   name: string;
@@ -38,7 +38,7 @@ const ReadingArea: React.FC = () => {
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
   const [interpretationText, setInterpretationText] = useState('');
-  const [displayedText, setDisplayedText] = useState('');
+  const [displayedText, setDisplayedText] = useState(''); // Mantido para exibir o texto
   
   // Novos estados de carregamento
   const [isPdfGenerating, setIsPdfGenerating] = useState(false);
@@ -51,53 +51,35 @@ const ReadingArea: React.FC = () => {
   const [readingDate, setReadingDate] = useState<Date | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
 
-  // Efeito de Digitação da Interpretação
-  useEffect(() => {
-    if (appState === 'TYPING' && interpretationText.length > 0) {
-      let index = 0;
-      setDisplayedText('');
-      
-      const typingInterval = setInterval(() => {
-        if (index < interpretationText.length) {
-          setDisplayedText(prev => prev + interpretationText[index]);
-          index++;
-        } else {
-          clearInterval(typingInterval);
-          
-          // Inicia a geração do áudio após o término da digitação
-          setIsAudioGenerating(true);
-          // CHAMA A NOVA FUNÇÃO DE CONCATENAÇÃO
-          generateConcatenatedSpeech(interpretationText)
-            .then(url => {
-              setAudioUrl(url);
-              
-              // Inicializa o player de áudio com a URL
-              if (!audioPlayerRef.current) {
-                audioPlayerRef.current = new Audio();
-                audioPlayerRef.current.volume = 1.0;
-                audioPlayerRef.current.loop = false; // Não queremos loop na leitura
-              }
-              audioPlayerRef.current.src = url;
-              audioPlayerRef.current.load();
-              
-              setAppState('READING_COMPLETE');
-              showSuccess("Áudio da interpretação pronto para reprodução!");
-            })
-            .catch(error => {
-              console.error("Erro ao gerar áudio:", error);
-              showError("Falha ao gerar áudio. O texto pode ser muito longo ou houve um erro na codificação MP3.");
-              setAppState('READING_COMPLETE'); // Permite que o usuário continue lendo o texto
-            })
-            .finally(() => {
-              setIsAudioGenerating(false);
-            });
+  // Função para iniciar a geração de áudio
+  const startAudioGeneration = useCallback((text: string) => {
+    setIsAudioGenerating(true);
+    generateConcatenatedSpeech(text)
+      .then(url => {
+        setAudioUrl(url);
+        
+        if (!audioPlayerRef.current) {
+          audioPlayerRef.current = new Audio();
+          audioPlayerRef.current.volume = 1.0;
+          audioPlayerRef.current.loop = false;
         }
-      }, 30);
+        audioPlayerRef.current.src = url;
+        audioPlayerRef.current.load();
+        
+        setAppState('READING_COMPLETE');
+        showSuccess("Áudio da interpretação pronto para reprodução!");
+      })
+      .catch(error => {
+        console.error("Erro ao gerar áudio:", error);
+        showError("Falha ao gerar áudio. O texto pode ser muito longo ou houve um erro na codificação MP3.");
+        setAppState('READING_COMPLETE');
+      })
+      .finally(() => {
+        setIsAudioGenerating(false);
+      });
+  }, []);
 
-      return () => clearInterval(typingInterval);
-    }
-  }, [appState, interpretationText]);
-  
+
   // Submissão do formulário de informações pessoais
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
     setPersonalInfo(info);
@@ -158,7 +140,10 @@ const ReadingArea: React.FC = () => {
             // Garante que o texto não seja 'undefined'
             const cleanText = text ? text.trim() : "Não foi possível obter a interpretação da IA.";
             setInterpretationText(cleanText);
-            setAppState('TYPING');
+            setDisplayedText(cleanText); // Exibe o texto instantaneamente
+            
+            // Inicia a geração do áudio imediatamente após receber o texto
+            startAudioGeneration(cleanText);
           })
           .catch(error => {
             console.error("Erro na leitura da IA:", error);
@@ -169,7 +154,7 @@ const ReadingArea: React.FC = () => {
     } catch (error) {
       showError("Erro ao revelar a carta.");
     }
-  }, [appState, drawnCards, revealedIndices, personalInfo]);
+  }, [appState, drawnCards, revealedIndices, personalInfo, startAudioGeneration]);
 
   // Reset da Leitura
   const resetReading = useCallback(() => {
