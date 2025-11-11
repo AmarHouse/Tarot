@@ -258,6 +258,7 @@ const ReadingArea: React.FC = () => {
   const isWaitingForAI = appState === "WAITING_FOR_AI";
   const isComplete = appState === "READING_COMPLETE";
   const hasDrawnCards = drawnCards.length > 0;
+  const isAudioReady = isComplete && audioUrl && !isAudioGenerating; // Novo estado para áudio pronto
 
   return (
     <div className="p-2 md:p-8 max-w-6xl mx-auto">
@@ -371,7 +372,7 @@ const ReadingArea: React.FC = () => {
               {isPdfGenerating ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Processando...
+                  Processando PDF...
                 </>
               ) : (
                 <>
@@ -385,23 +386,32 @@ const ReadingArea: React.FC = () => {
             <Button
               id="play-audio-btn"
               onClick={handlePlayAudio}
-              disabled={!audioUrl}
+              disabled={!isAudioReady && !isAudioGenerating}
               className={cn(
                 "text-white text-xs sm:text-sm",
-                audioUrl ? "bg-green-600 hover:bg-green-700" : "bg-gray-500 cursor-not-allowed"
+                isAudioReady ? "bg-green-600 hover:bg-green-700" : "bg-gray-500 cursor-not-allowed"
               )}
             >
-              <Volume2 className="w-4 h-4 mr-2" />
-              {audioPlayerRef.current && !audioPlayerRef.current.paused
-                ? "Pausar Áudio"
-                : "Ouvir Interpretação"}
+              {isAudioGenerating ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Gerando Áudio...
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-4 h-4 mr-2" />
+                  {audioPlayerRef.current && !audioPlayerRef.current.paused
+                    ? "Pausar Áudio"
+                    : "Ouvir Interpretação"}
+                </>
+              )}
             </Button>
 
             {/* Download audio */}
             <Button
               id="download-audio-btn"
               onClick={handleDownloadAudio}
-              disabled={!audioUrl}
+              disabled={!isAudioReady}
               variant="outline"
               className="border border-primary/50 text-primary hover:bg-secondary/80 text-xs sm:text-sm"
             >
