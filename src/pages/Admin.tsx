@@ -10,6 +10,7 @@ import { uploadImageToImgBB, POLLINATIONS_API_KEY } from '@/utils/api';
 import GeneratedUrlsList from '@/components/GeneratedUrlsList';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { addTextToImage } from '@/utils/imageProcessor'; // Importando o processador de imagem
 
 // Define possible model types
 type ImageModel = 'flux' | 'turbo' | 'gptimage' | 'nanobanana' | 'seedream' | 'kontext';
@@ -34,7 +35,8 @@ interface CardManagementState {
 }
 
 // Prompt modificado para focar na arte e evitar texto/rótulos
-const BASE_PROMPT = "A breathtaking 8K masterpiece illustration of [NOME DA CARTA] tarot card, ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive e timeless, NO TEXT, NO LABELS, NO WRITING, NO NUMBERS, NO LETTERS — the most beautiful tarot card ever created.";
+// O placeholder agora usa o nome em inglês (englishName)
+const BASE_PROMPT = "A breathtaking 8K masterpiece illustration of [ENGLISH_CARD_NAME] tarot card, ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive e timeless, NO TEXT, NO LABELS, NO WRITING, NO NUMBERS, NO LETTERS — the most beautiful tarot card ever created.";
 
 const Admin: React.FC = () => {
   const { deck, updateCardImage } = useTarotDeck();
@@ -45,8 +47,8 @@ const Admin: React.FC = () => {
   const [cardStates, setCardStates] = React.useState<CardManagementState>(() => {
     const initialState: CardManagementState = {};
     deck.forEach(card => {
-      // Substitui o placeholder [NOME DA CARTA] pelo nome em português
-      const initialCardPrompt = BASE_PROMPT.replace('[NOME DA CARTA]', card.name);
+      // Substitui o placeholder [ENGLISH_CARD_NAME] pelo nome em inglês
+      const initialCardPrompt = BASE_PROMPT.replace('[ENGLISH_CARD_NAME]', card.englishName);
       
       initialState[card.id] = {
         prompt: initialCardPrompt,
@@ -81,9 +83,6 @@ const Admin: React.FC = () => {
     params.append('seed', seed.toString());
     params.append('model', selectedModel);
     params.append('quality', '90');
-    
-    // Incluir o token de API incondicionalmente, pois todos os modelos podem exigir autenticação
-    // Mesmo que nanobanana/seedream ainda possam falhar devido à restrição de acesso direto (403)
     params.append('token', POLLINATIONS_API_KEY);
     
 
@@ -94,16 +93,18 @@ const Admin: React.FC = () => {
       const imageResponse = await fetch(imageUrl);
       
       if (!imageResponse.ok) {
-        // Se a resposta não for OK, lançamos um erro mais detalhado
         const errorText = await imageResponse.text().catch(() => 'N/A');
         console.error(`Pollinations.AI returned status ${imageResponse.status}. Response body:`, errorText);
-        // CORREÇÃO: Usando imageResponse.status em vez de response.status
         throw new Error(`Falha ao buscar imagem da Pollinations.AI: Status ${imageResponse.status}. Tente um modelo diferente (Flux/Turbo) se o erro 403 persistir.`);
       }
       
       const imageBlob = await imageResponse.blob();
       
-      // 3. Converter para Base64 (necessário para ImgBB)
+      // 3. PÓS-PROCESSAMENTO: Adicionar texto sobre a imagem
+      showSuccess(`Imagem gerada. Adicionando texto da carta...`);
+      const processedBlob = await addTextToImage(imageBlob, card.name, card.number);
+
+      // 4. Converter o processedBlob para Base64 (necessário para ImgBB)
       const base64Image = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -112,13 +113,13 @@ const Admin: React.FC = () => {
           resolve(result.split(',')[1]);
         };
         reader.onerror = reject;
-        reader.readAsDataURL(imageBlob);
+        reader.readAsDataURL(processedBlob); // Usando processedBlob
       });
 
-      // 4. Fazer upload para ImgBB
+      // 5. Fazer upload para ImgBB
       const permanentUrl = await uploadImageToImgBB(base64Image, card.name);
       
-      // 5. Atualizar o estado local e global
+      // 6. Atualizar o estado local e global
       setCardStates(prev => ({
         ...prev,
         [card.id]: { 
@@ -128,10 +129,10 @@ const Admin: React.FC = () => {
         }
       }));
       
-      // 6. Atualizar o deck global
+      // 7. Atualizar o deck global
       updateCardImage(card.id, permanentUrl);
 
-      showSuccess(`Imagem para ${card.name} gerada e hospedada permanentemente!`);
+      showSuccess(`Imagem para ${card.name} gerada, processada e hospedada permanentemente!`);
 
     } catch (error) {
       console.error("Erro no fluxo de geração/upload:", error);
@@ -154,8 +155,8 @@ const Admin: React.FC = () => {
     setCardStates(prev => {
       const newState = { ...prev };
       deck.forEach(card => {
-        // Aplica o prompt global, substituindo o placeholder pelo nome da carta
-        const newPrompt = globalPrompt.replace('[NOME DA CARTA]', card.name);
+        // Aplica o prompt global, substituindo o placeholder pelo nome em inglês
+        const newPrompt = globalPrompt.replace('[ENGLISH_CARD_NAME]', card.englishName);
         newState[card.id] = { 
           ...newState[card.id], 
           prompt: newPrompt 
@@ -199,7 +200,7 @@ const Admin: React.FC = () => {
 
         <div className="flex space-x-2 mb-4">
           <Textarea
-            placeholder="Prompt base para todas as cartas..."
+            placeholder="Prompt base para todas as cartas (use [ENGLISH_CARD_NAME])..."
             value={globalPrompt}
             onChange={(e) => setGlobalPrompt(e.target.value)}
             className="flex-grow min-h-[100px]"
@@ -209,7 +210,7 @@ const Admin: React.FC = () => {
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          Use o placeholder <code>[NOME DA CARTA]</code>. O prompt foi ajustado para **evitar texto e números** na imagem.
+          Use o placeholder <code>[ENGLISH_CARD_NAME]</code>. O prompt foi ajustado para **evitar texto e números** na imagem, pois eles serão adicionados perfeitamente após a geração.
         </p>
       </div>
 
@@ -256,12 +257,12 @@ const Admin: React.FC = () => {
                   {state.isGenerating ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Gerando e Hospedando...
+                      Gerando e Pós-Processando...
                     </>
                   ) : (
                     <>
                       <ImageIcon className="w-4 h-4 mr-2" />
-                      Gerar e Hospedar Imagem
+                      Gerar, Processar e Hospedar
                     </>
                   )}
                 </Button>
