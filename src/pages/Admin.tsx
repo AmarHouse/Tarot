@@ -6,13 +6,22 @@ import { Card as ShadCard, CardContent, CardHeader, CardTitle } from '@/componen
 import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
-import { uploadImageToImgBB, POLLINATIONS_API_KEY } from '@/utils/api'; // Importando a chave de API
+import { uploadImageToImgBB, POLLINATIONS_API_KEY } from '@/utils/api';
 import GeneratedUrlsList from '@/components/GeneratedUrlsList';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
-// Define possible model types to satisfy TypeScript compiler
-type ImageModel = 'flux' | 'nanobanana' | 'seedream' | 'turbo' | 'kontext';
+// Define possible model types
+type ImageModel = 'flux' | 'turbo' | 'gptimage' | 'nanobanana' | 'seedream' | 'kontext';
 
-const IMAGE_MODEL: ImageModel = 'flux'; // Alterado de 'nanobanana' para 'flux' para evitar o erro 403
+const AVAILABLE_MODELS: { value: ImageModel; label: string; restricted: boolean }[] = [
+  { value: 'flux', label: 'Flux (Padrão)', restricted: false },
+  { value: 'turbo', label: 'Turbo (Rápido)', restricted: false },
+  { value: 'gptimage', label: 'GPT Image (Alta Qualidade)', restricted: false },
+  { value: 'nanobanana', label: 'Nanobanana (Restrito)', restricted: true },
+  { value: 'seedream', label: 'Seedream (Restrito)', restricted: true },
+];
+
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/";
 
 // Estado local para simular o gerenciamento de cartas
@@ -29,6 +38,8 @@ const BASE_PROMPT = "A breathtaking 8K masterpiece tarot card illustration of [N
 const Admin: React.FC = () => {
   const { deck, updateCardImage } = useTarotDeck();
 
+  const [selectedModel, setSelectedModel] = React.useState<ImageModel>('flux');
+  
   const [cardStates, setCardStates] = React.useState<CardManagementState>(() => {
     const initialState: CardManagementState = {};
     deck.forEach(card => {
@@ -66,11 +77,12 @@ const Admin: React.FC = () => {
     params.append('width', width.toString());
     params.append('height', height.toString());
     params.append('seed', seed.toString());
-    params.append('model', IMAGE_MODEL);
+    params.append('model', selectedModel); // Usando o modelo selecionado
     params.append('quality', '90');
     
-    // Adiciona o token de API, que é necessário para modelos restritos como 'nanobanana'
-    if (IMAGE_MODEL === 'nanobanana' || IMAGE_MODEL === 'seedream') {
+    // Adiciona o token de API, que é necessário para modelos restritos
+    const modelIsRestricted = AVAILABLE_MODELS.find(m => m.value === selectedModel)?.restricted;
+    if (modelIsRestricted) {
       params.append('token', POLLINATIONS_API_KEY);
     }
 
@@ -158,6 +170,31 @@ const Admin: React.FC = () => {
       
       <div className="mb-8 p-4 border rounded-lg bg-secondary/50">
         <h2 className="text-xl font-semibold mb-3">Configuração Global de Imagem</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div className="space-y-2">
+                <Label htmlFor="image-model">Modelo de Geração de Imagem</Label>
+                <Select 
+                    value={selectedModel} 
+                    onValueChange={(value) => setSelectedModel(value as ImageModel)}
+                >
+                    <SelectTrigger id="image-model">
+                        <SelectValue placeholder="Selecione o modelo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {AVAILABLE_MODELS.map(model => (
+                            <SelectItem key={model.value} value={model.value}>
+                                {model.label} {model.restricted && "(Requer Token/Pode Falhar)"}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                    Modelo atual: {selectedModel}. Modelos restritos (Nanobanana, Seedream) podem falhar com erro 403.
+                </p>
+            </div>
+        </div>
+
         <div className="flex space-x-2 mb-4">
           <Textarea
             placeholder="Prompt base para todas as cartas..."
