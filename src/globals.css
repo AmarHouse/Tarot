@@ -152,31 +152,16 @@
   justify-content: center;
 }
 
-/* Animação de embaralhamento aprimorada */
-@keyframes shuffle-cards {
-  0% { 
-    transform: translateX(0) rotate(0deg) scale(1); 
-    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5);
-  }
-  25% { 
-    transform: translateX(-10px) rotate(-5deg) scale(1.05); 
-    box-shadow: 0 15px 20px rgba(0, 0, 0, 0.7);
-  }
-  50% { 
-    transform: translateX(0) rotate(0deg) scale(1); 
-    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5);
-  }
-  75% { 
-    transform: translateX(10px) rotate(5deg) scale(1.05); 
-    box-shadow: 0 15px 20px rgba(0, 0, 0, 0.7);
-  }
-  100% { 
-    transform: translateX(0) rotate(0deg) scale(1); 
-    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5);
-  }
+/* Nova Animação de Embaralhamento (Movimento Caótico) */
+@keyframes shuffling-movement {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  25% { transform: translate(-15px, 5px) rotate(-8deg); }
+  50% { transform: translate(10px, -10px) rotate(5deg); }
+  75% { transform: translate(-5px, 15px) rotate(-3deg); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
 }
 
 .shuffling-animation {
-  animation: shuffle-cards 0.5s ease-in-out infinite; /* Mais rápido e perceptível */
+  animation: shuffling-movement 1.5s ease-in-out infinite alternate; /* Movimento mais lento e alternado */
   transform-origin: center;
 }

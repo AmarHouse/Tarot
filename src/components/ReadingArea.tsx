@@ -6,7 +6,7 @@ import TarotCard from './TarotCard';
 import PersonalInfoForm from './PersonalInfoForm';
 import ReadingReport from './ReadingReport'; // Importando o novo componente
 import { Button } from '@/components/ui/button';
-import { Loader2, Volume2, RotateCcw, Shuffle, Download } from 'lucide-react';
+import { Loader2, Volume2, RotateCcw, Download } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
@@ -243,15 +243,15 @@ const ReadingArea: React.FC = () => {
             </p>
             
             <div className="flex justify-center items-center h-64 my-10 relative">
-              {/* Simulação de pilha de cartas se movendo */}
+              {/* Simulação de pilha de cartas se movendo e sobrepondo */}
               {[...Array(5)].map((_, i) => (
                 <div 
                   key={i}
-                  className="absolute w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50"
+                  className="absolute w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50 shuffling-animation"
                   style={{
-                    transform: `translate(${i * 5 - 10}px, ${i * 5 - 10}px) rotate(${i * 2 - 5}deg)`,
+                    // Ajustando a posição inicial para criar a pilha
+                    transform: `translate(${i * 2 - 4}px, ${i * 2 - 4}px) rotate(${i * 1 - 2}deg)`,
                     zIndex: 5 - i,
-                    animation: `shuffle-cards 0.5s ease-in-out infinite ${i * 0.1}s`,
                     animationDelay: `${i * 0.1}s`,
                     backgroundImage: `url(${cardBackImage})`,
                     backgroundSize: 'cover',
@@ -259,9 +259,7 @@ const ReadingArea: React.FC = () => {
                 >
                 </div>
               ))}
-              <div className="absolute inset-0 flex items-center justify-center z-10">
-                  <Shuffle className="w-12 h-12 text-primary-foreground opacity-80 animate-spin" />
-              </div>
+              {/* Removido o ícone Shuffle que estava sobrepondo */}
             </div>
             
             <Button 
