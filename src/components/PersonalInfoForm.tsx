@@ -48,7 +48,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
 
   // Cálculo do Julian Day
   const calculateJulianDay = (year: number, month: number, day: number, hour: number, minute: number): number => {
-    // Converter para UTC (considerando fuso do Brasil = UTC-3)
+    // Converter para UTC (considerando fuso do Brasil = UTC-3 para 1971)
     const utcHour = hour - 3;
     const totalHour = utcHour + minute / 60;
     
@@ -96,26 +96,32 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
   };
 
-  // Cálculo do ascendente usando tempo sideral
+  // Cálculo do ascendente usando fórmula astronômica completa com latitude
   const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number } => {
     const JD = calculateJulianDay(year, month, day, hour, minute);
     
-    // Tempo Sideral em Greenwich (simplificado)
+    // Tempo Sideral em Greenwich (fórmula de Meeus)
     const T = (JD - 2451545.0) / 36525;
-    const GST = 280.46061837 + 360.98564736629 * (JD - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000;
+    const GST = 280.46061837 + 360.98564736629 * (JD - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000;
     
-    // Longitude do Rio de Janeiro (aproximada)
-    const longitude = -43.1729; // graus
+    // Coordenadas do Rio de Janeiro
+    const latitude = -22.9068 * Math.PI / 180; // Converter para radianos
+    const longitude = -43.1729; // graus (negativa para oeste de Greenwich)
     
     // Tempo Sideral Local
-    let LST = (GST + longitude / 15) % 360;
+    let LST = (GST + longitude) % 360;
     if (LST < 0) LST += 360;
     
-    // Ângulo do ascendente
-    const epsilon = 23.439 * Math.PI / 180; // obliquidade da eclíptica
+    // Cálculo do Ascendente (longitude eclíptica do ponto ascendente)
+    const epsilon = 23.439 * Math.PI / 180; // obliquidade média da eclíptica
     const LST_rad = LST * Math.PI / 180;
     
-    const ascendantRadians = Math.atan2(-Math.cos(epsilon) * Math.sin(LST_rad), Math.cos(LST_rad));
+    // Fórmula completa do ascendente
+    const ascendantRadians = Math.atan2(
+      -Math.cos(epsilon) * Math.sin(LST_rad),
+      Math.cos(LST_rad) * Math.cos(epsilon) + Math.tan(latitude) * Math.sin(epsilon)
+    );
+    
     let ascendantDegrees = ascendantRadians * 180 / Math.PI;
     if (ascendantDegrees < 0) ascendantDegrees += 360;
     
