@@ -1,6 +1,6 @@
 import * as lamejs from 'lamejs';
 
-// --- FIX para lamejs ReferenceError: MPEGMode is not defined ---
+// --- FIX para lamejs ReferenceError: MPEGMode, MPEGChannelMode, Lame is not defined ---
 // lamejs espera que estas constantes estejam globalmente disponíveis em alguns ambientes.
 // Nós as definimos no escopo global (globalThis) para garantir que as funções internas
 // do Mp3Encoder possam acessá-las.
@@ -18,6 +18,10 @@ if (typeof globalThis.MPEGChannelMode === 'undefined') {
     DUALCHANNEL: 2,
     MONO: 3
   };
+}
+// Adicionando a constante Lame que é usada internamente
+if (typeof globalThis.Lame === 'undefined') {
+    globalThis.Lame = lamejs.Lame;
 }
 // -------------------------------------------------------------
 
