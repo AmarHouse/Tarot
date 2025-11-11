@@ -1,5 +1,5 @@
 // Importa a biblioteca lamejs
-import lamejs from 'lamejs';
+import { Mp3Encoder } from 'lamejs';
 
 function decodeAudioBlob(audioBlob: Blob): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
@@ -44,25 +44,17 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
 
 /**
  * Codifica um AudioBuffer em MP3 usando o lamejs.
- * **HACK DE INICIALIZAÇÃO:** Tenta forçar a inicialização das constantes internas do lamejs antes de usar o Mp3Encoder.
  * @param audioBuffer O AudioBuffer a ser codificado.
  * @returns O Blob MP3.
  */
 function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  // Hack para tentar inicializar o lamejs
-  // Tentativa de acesso a uma constante para forçar a inicialização
-  if ((lamejs as any).ENC) {
-    console.log('lamejs ENC constant initialized.');
-  } else {
-    console.warn('lamejs ENC constant not found, forcing initialization...');
-    // Se forçar a inicialização for necessário, faria aqui.
-    // O problema é que o lamejs não expõe suas constantes de forma direta.
-    // Vamos tentar uma abordagem diferente: criar um Mp3Encoder com parâmetros mínimos.
-  }
-
+  // Usando Mp3Encoder diretamente da importação
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
-  const mp3encoder = new lamejs.Mp3Encoder(numberOfChannels, sampleRate, 128); // Qualidade 128kbps
+  
+  // O bitrate 128 é um bom padrão para voz
+  const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128); 
+  
   const samplesLeft = audioBuffer.getChannelData(0);
   const samplesRight = numberOfChannels > 1 ? audioBuffer.getChannelData(1) : samplesLeft;
 

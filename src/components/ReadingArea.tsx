@@ -275,7 +275,7 @@ const ReadingArea: React.FC = () => {
 
       {/* Shuffle / start */}
       {isShufflingIdle && (
-        <div className="text-center">
+        <div id="start-screen" className="text-center transition-opacity duration-500">
           <h2 className="text-2xl sm:text-3xl font-serif mb-3 text-primary">
             O Baralho Cósmico Está em Movimento
           </h2>
@@ -288,6 +288,23 @@ const ReadingArea: React.FC = () => {
             alt="Oráculo"
             className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-6 border-4 border-primary shadow-xl animate-pulse"
           />
+
+          {/* Animação de Embaralhamento Restaurada */}
+          <div className="flex justify-center items-center h-56 sm:h-64 my-8 relative">
+            {[...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute w-[120px] h-[180px] sm:w-[150px] sm:h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50 shuffling-animation"
+                style={{
+                  transform: `translate(${i * 2 - 4}px, ${i * 2 - 4}px) rotate(${i * 1 - 2}deg)`,
+                  zIndex: 5 - i,
+                  animationDelay: `${i * 0.1}s`,
+                  backgroundImage: `url(${cardBackImage})`,
+                  backgroundSize: "cover",
+                }}
+              />
+            ))}
+          </div>
 
           <Button
             id="draw-btn"
