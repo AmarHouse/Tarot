@@ -30,7 +30,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Cria e gerencia o elemento de áudio
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Lógica para tocar a próxima faixa quando a atual terminar
+  // Lógica para tocar a próxima faixa quando a atual terminar (mantida, mas não usada se loop=true)
   const playNextTrack = useCallback(() => {
     setCurrentTrackIndex(prevIndex => (prevIndex + 1) % shuffledTracks.length);
   }, [shuffledTracks.length]);
@@ -39,25 +39,25 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
-      audioRef.current.loop = false; // Não faz loop na faixa, usa o evento 'ended'
+      audioRef.current.loop = true; // Definido como TRUE para loop
       audioRef.current.volume = 0.3; // Volume baixo para música de fundo
     }
     
     const audio = audioRef.current;
 
-    const handleTrackEnd = () => {
-      playNextTrack();
-    };
-
-    audio.addEventListener('ended', handleTrackEnd);
+    // Remove o listener 'ended' já que o loop é infinito
+    // const handleTrackEnd = () => {
+    //   playNextTrack();
+    // };
+    // audio.addEventListener('ended', handleTrackEnd);
     
     // Limpeza
     return () => {
-      audio.removeEventListener('ended', handleTrackEnd);
+      // audio.removeEventListener('ended', handleTrackEnd);
       audio.pause();
       audio.src = '';
     };
-  }, [playNextTrack]); // Dependência adicionada
+  }, []); // Dependências removidas, pois a lógica de loop está no elemento de áudio
 
   // Efeito para carregar e tocar a nova faixa
   useEffect(() => {
