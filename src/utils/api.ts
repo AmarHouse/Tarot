@@ -1,6 +1,5 @@
 import { Card } from "@/data/tarotDeck";
 import { showError } from "./toast";
-import { concatenateAudioBlobs } from "./audioProcessor"; // Importando o novo utilitário
 
 // Chaves de API
 export const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
@@ -240,66 +239,50 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
 }
 
 /**
- * Gera o áudio da interpretação dividindo o texto em parágrafos, gerando Blobs individuais
- * e concatenando-os em um único Blob WAV.
+ * Gera o áudio da interpretação enviando o texto completo e esperando um único Blob MP3.
+ * NOTA: Se o texto for muito longo (mais de ~2000 caracteres), a API de URL pode falhar.
  * @param text O texto completo da interpretação.
- * @returns Uma Promise que resolve para a URL do Blob WAV concatenado.
+ * @returns Uma Promise que resolve para a URL do Blob MP3.
  */
 export async function generateSpeech(text: string): Promise<string> {
   // Limpa o texto de qualquer formatação Markdown ou espaços extras
   const cleanedText = text.replace(/\*\*/g, '').trim();
   
-  // Divide o texto em parágrafos, usando quebras de linha duplas como delimitador
-  // Filtra parágrafos vazios e garante que o texto não seja muito longo para a URL
-  const paragraphs = cleanedText.split('\n\n')
-    .map(p => p.trim())
-    .filter(p => p.length > 0);
-  
-  if (paragraphs.length === 0) {
-    throw new Error("O texto da interpretação está vazio ou não pôde ser dividido em parágrafos.");
+  if (cleanedText.length === 0) {
+    throw new Error("O texto da interpretação está vazio.");
   }
 
-  // Usando a voz 'nova' (OpenAI) e definindo o idioma como PT-BR no prompt de texto
+  // Usando a voz 'nova' (OpenAI) e definindo o idioma como PT-BR
   const voice = "nova";
   const speed = 0.9;
   
-  const audioBlobs: Blob[] = [];
+  // Codifica o texto completo
+  const encodedText = encodeURIComponent(cleanedText);
+  
+  // Endpoint de áudio da Pollinations
+  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR`;
 
-  for (const paragraph of paragraphs) {
-    const encodedText = encodeURIComponent(paragraph);
-    // Endpoint de áudio da Pollinations
-    // Adicionando o parâmetro 'language=pt-BR' para tentar forçar o idioma, embora a documentação da Pollinations não o mencione explicitamente para o modelo openai-audio, pode ajudar.
-    const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR`;
+  try {
+    const response = await fetch(url);
 
-    try {
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`API Audio Error Response for paragraph: ${response.status}`, errorText);
-        // Se a API falhar, tentamos continuar, mas lançamos um erro no final se não houver áudio.
-        throw new Error(`Falha ao buscar áudio para parágrafo. Status: ${response.status}`);
-      }
-
-      const audioBlob = await response.blob();
-      
-      if (audioBlob.size < 100) {
-        console.error("Audio Blob size is too small, likely an empty or invalid file.");
-        throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
-      }
-      
-      audioBlobs.push(audioBlob);
-      
-    } catch (error) {
-      console.error("Erro ao processar parágrafo de áudio:", error);
-      // Lançamos o erro para interromper o processo e notificar o usuário
-      throw new Error(`Falha ao gerar áudio da interpretação. Status: ${error instanceof Error ? error.message : 'Desconhecido'}`);
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`API Audio Error Response: ${response.status}`, errorText);
+      throw new Error(`Falha ao buscar áudio. Status: ${response.status}. O texto pode ser muito longo para a URL.`);
     }
+
+    const audioBlob = await response.blob();
+    
+    if (audioBlob.size < 100) {
+      console.error("Audio Blob size is too small, likely an empty or invalid file.");
+      throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
+    }
+    
+    // Cria uma URL para o Blob (que deve ser MP3, pois a API retorna MP3)
+    return URL.createObjectURL(audioBlob);
+    
+  } catch (error) {
+    console.error("Erro ao processar áudio:", error);
+    throw new Error(`Falha ao gerar áudio da interpretação. Status: ${error instanceof Error ? error.message : 'Desconhecido'}`);
   }
-  
-  // 4. Concatena todos os Blobs em um único Blob WAV
-  const finalAudioBlob = await concatenateAudioBlobs(audioBlobs);
-  
-  // 5. Retorna a URL do Blob final
-  return URL.createObjectURL(finalAudioBlob);
 }

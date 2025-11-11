@@ -44,7 +44,7 @@ const ReadingArea: React.FC = () => {
   const [isPdfGenerating, setIsPdfGenerating] = useState(false);
   const [isAudioGenerating, setIsAudioGenerating] = useState(false);
   
-  // Estado para armazenar a URL do áudio concatenado
+  // Estado para armazenar a URL do áudio (agora MP3)
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   
@@ -64,17 +64,17 @@ const ReadingArea: React.FC = () => {
         } else {
           clearInterval(typingInterval);
           
-          // Inicia a geração e concatenação de áudio após o término da digitação
+          // Inicia a geração do áudio após o término da digitação
           setIsAudioGenerating(true);
           generateSpeech(interpretationText)
             .then(url => {
               setAudioUrl(url);
               
-              // Inicializa o player de áudio com a URL concatenada
+              // Inicializa o player de áudio com a URL
               if (!audioPlayerRef.current) {
                 audioPlayerRef.current = new Audio();
                 audioPlayerRef.current.volume = 1.0;
-                audioPlayerRef.current.loop = true;
+                audioPlayerRef.current.loop = false; // Não queremos loop na leitura
               }
               audioPlayerRef.current.src = url;
               audioPlayerRef.current.load();
@@ -84,7 +84,7 @@ const ReadingArea: React.FC = () => {
             })
             .catch(error => {
               console.error("Erro ao gerar áudio:", error);
-              showError("Falha ao gerar áudio. O texto é muito longo ou a API está indisponível.");
+              showError("Falha ao gerar áudio. O texto pode ser muito longo para a API de áudio.");
               setAppState('READING_COMPLETE'); // Permite que o usuário continue lendo o texto
             })
             .finally(() => {
@@ -110,7 +110,6 @@ const ReadingArea: React.FC = () => {
     if (appState !== 'SHUFFLING_IDLE' && appState !== 'READING_COMPLETE') return;
 
     try {
-      // shuffleAndPlay(); // Removido daqui
       
       setAppState('DRAWING');
       setInterpretationText('');
@@ -138,7 +137,7 @@ const ReadingArea: React.FC = () => {
       showError("Erro ao sortear as cartas.");
       setAppState('SHUFFLING_IDLE');
     }
-  }, [appState, deck]); // Removido shuffleAndPlay das dependências
+  }, [appState, deck]);
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
@@ -171,7 +170,7 @@ const ReadingArea: React.FC = () => {
     }
   }, [appState, drawnCards, revealedIndices, personalInfo]);
 
-  // Reset da Leitura (mantido para uso interno, mas sem botão)
+  // Reset da Leitura
   const resetReading = useCallback(() => {
     setAppState('SHUFFLING_IDLE');
     setDrawnCards([]);
@@ -225,7 +224,8 @@ const ReadingArea: React.FC = () => {
     if (audioUrl) {
       const link = document.createElement('a');
       link.href = audioUrl;
-      const filename = `Consulta_Tarot_Audio_${personalInfo?.name || 'Anonimo'}_${readingDate?.toISOString().split('T')[0] || 'data'}.wav`;
+      // Usando a extensão .mp3, assumindo que a API retorna MP3
+      const filename = `Consulta_Tarot_Audio_${personalInfo?.name || 'Anonimo'}_${readingDate?.toISOString().split('T')[0] || 'data'}.mp3`;
       link.setAttribute('download', filename);
       document.body.appendChild(link);
       link.click();
