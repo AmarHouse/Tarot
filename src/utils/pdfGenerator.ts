@@ -15,17 +15,19 @@ export async function downloadReadingAsPDF(elementId: string, filename: string) 
 
   // 1. Capturar o conteúdo HTML como Canvas
   const canvas = await html2canvas(input, {
-    scale: 2, // Aumenta a resolução para melhor qualidade no PDF
+    scale: 3, // Aumenta a resolução para 3x para melhor qualidade no PDF
     useCORS: true, // Permite carregar imagens de URLs externas (ImgBB, etc.)
     logging: false,
+    windowWidth: 800, // Força a largura de renderização para corresponder ao container
+    windowHeight: input.scrollHeight, // Captura toda a altura
   });
 
   const imgData = canvas.toDataURL('image/jpeg', 1.0);
   
   // Dimensões A4 em mm
   const pdf = new jsPDF('p', 'mm', 'a4');
-  const pdfWidth = pdf.internal.pageSize.getWidth();
-  const pdfHeight = pdf.internal.pageSize.getHeight();
+  const pdfWidth = pdf.internal.pageSize.getWidth(); // 210 mm
+  const pdfHeight = pdf.internal.pageSize.getHeight(); // 297 mm
   
   // Calcular a altura da imagem no PDF mantendo a proporção
   const imgHeight = (canvas.height * pdfWidth) / canvas.width;
@@ -40,6 +42,7 @@ export async function downloadReadingAsPDF(elementId: string, filename: string) 
   while (heightLeft > 0) {
     position = heightLeft - imgHeight;
     pdf.addPage();
+    // O segundo argumento 'position' é o deslocamento Y da imagem dentro da nova página
     pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeight);
     heightLeft -= pdfHeight;
   }

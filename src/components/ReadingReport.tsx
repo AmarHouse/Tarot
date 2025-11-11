@@ -20,6 +20,9 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 
   // Limpa o texto para evitar 'undefined' no final
   const cleanInterpretationText = String(interpretationText).trim();
+  
+  // Divide o texto em parágrafos para renderização individual
+  const paragraphs = cleanInterpretationText.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
 
   return (
     // O ID 'reading-report-content' será usado pelo html2canvas
@@ -65,9 +68,15 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 
       <h2 className="text-2xl font-bold mb-4 text-primary border-t pt-4">A Mensagem do Oráculo</h2>
       <div className="prose max-w-none">
-        <p className="whitespace-pre-wrap leading-relaxed text-gray-800">
-          {cleanInterpretationText}
-        </p>
+        {paragraphs.map((p, index) => (
+          <p 
+            key={index} 
+            className="whitespace-pre-wrap leading-relaxed text-gray-800 mb-4"
+            style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }} // Tentativa de evitar quebra interna
+          >
+            {p}
+          </p>
+        ))}
       </div>
       
       <div className="mt-10 text-center text-xs text-gray-500 border-t pt-4">
