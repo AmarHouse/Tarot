@@ -120,6 +120,7 @@ const ReadingArea: React.FC = () => {
       
       showSuccess(`Carta revelada: ${drawnCards[index].name}!`);
       
+      // Verifica se todas as 3 cartas foram reveladas
       if (newRevealedIndices.length === 3) {
         setAppState('WAITING_FOR_AI');
         generateInterpretation(drawnCards, personalInfo)
@@ -259,7 +260,6 @@ const ReadingArea: React.FC = () => {
                 >
                 </div>
               ))}
-              {/* Removido o ícone Shuffle que estava sobrepondo */}
             </div>
             
             <Button 
@@ -346,8 +346,7 @@ const ReadingArea: React.FC = () => {
         {/* Instruções quando cartas estão sorteadas mas não reveladas */}
         {isRevealing && revealedIndices.length < 3 && (
           <div className="text-center my-8 p-4 bg-secondary border border-primary/50 rounded-lg shadow-md">
-            <p className="text-xl font-serif text-primary mb-2">✨ Toque em cada carta para revelar seu destino!</p>
-            <p className="text-sm text-muted-foreground">A ordem é: Passado → Presente → Futuro</p>
+            <p className="text-xl font-serif text-primary mb-2">✨ Toque em qualquer carta para revelar seu destino!</p>
           </div>
         )}
       </div>
