@@ -1,3 +1,13 @@
+// Define global constants required by lamejs if running in a module environment
+// Isso é um workaround comum para o ReferenceError: MPEGMode is not defined em bundlers.
+if (typeof window !== 'undefined' && typeof (window as any).MPEGMode === 'undefined') {
+    (window as any).MPEGMode = {
+        STEREO: 3,
+        MONO: 1,
+        // Outras constantes podem ser necessárias, mas STEREO/MONO são as mais comuns.
+    };
+}
+
 // Importa a biblioteca lamejs
 import * as Lamejs from 'lamejs';
 
@@ -30,8 +40,7 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
   
-  // 1. Definir o modo de áudio numericamente para evitar ReferenceError: MPEGMode is not defined
-  // 1 (Mono) ou 3 (Stereo) são os valores internos que o lamejs espera.
+  // 1. Definir o modo de áudio numericamente (1 para Mono, 3 para Stereo)
   const LAME_MODE_MONO = 1;
   const LAME_MODE_STEREO = 3;
   
@@ -39,6 +48,7 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
   
   // O bitrate 128 é um bom padrão para voz
   // 2. Inicialização com 4 argumentos (channels, samplerate, kbps, mode)
+  // Esta chamada agora deve funcionar, pois MPEGMode está definido globalmente.
   const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128, mode); 
   
   const samplesLeft = audioBuffer.getChannelData(0);
