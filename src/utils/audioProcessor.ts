@@ -1,33 +1,6 @@
 // Importa a biblioteca lamejs
 import * as Lamejs from 'lamejs';
 
-// Define global constants required by lamejs if running in a module environment
-if (typeof window !== 'undefined') {
-    // 1. Define MPEGMode
-    if (typeof (window as any).MPEGMode === 'undefined') {
-        (window as any).MPEGMode = {
-            STEREO: 3,
-            MONO: 1,
-        };
-    }
-    
-    // 2. Define Lame (o objeto principal)
-    if (typeof (window as any).Lame === 'undefined') {
-        (window as any).Lame = Lamejs;
-    }
-
-    // 3. Define BitStream (necessário para a codificação interna)
-    if (typeof (window as any).BitStream === 'undefined' && Lamejs.BitStream) {
-        (window as any).BitStream = Lamejs.BitStream;
-    }
-    
-    // 4. Define QuantizePVT (também referenciado internamente)
-    if (typeof (window as any).QuantizePVT === 'undefined' && Lamejs.QuantizePVT) {
-        (window as any).QuantizePVT = Lamejs.QuantizePVT;
-    }
-}
-
-
 // Define a pausa padrão entre parágrafos (em segundos)
 const PAUSE_DURATION_SECONDS = 1.5; 
 
