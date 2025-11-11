@@ -26,21 +26,23 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
         // 1. Desenhar a imagem original
         ctx.drawImage(img, 0, 0, img.width, img.height);
 
-        // 2. Configurar o estilo do texto
+        // 2. Configurar o estilo do texto para o NOME DA CARTA (Místico)
         const fontSize = Math.floor(img.height * 0.05); // 5% da altura
         const fontStyle = 'bold';
-        const fontFamily = 'serif'; // Fonte mística
+        const fontFamily = 'Georgia, serif'; // Fonte mais clássica e elegante
         
         ctx.font = `${fontStyle} ${fontSize}px ${fontFamily}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         
-        // Cor do texto: Branco com sombra preta para contraste
-        ctx.fillStyle = 'white';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-        ctx.shadowBlur = 5;
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = 2;
+        // Efeito Dourado/Místico para o nome
+        ctx.fillStyle = '#FFD700'; // Ouro
+        ctx.strokeStyle = 'black';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
 
         // 3. Adicionar o nome da carta (Português)
         const text = cardName.toUpperCase();
@@ -48,22 +50,30 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
         const y = img.height - (fontSize * 1.5); // Posição próxima à base
 
         ctx.fillText(text, x, y);
+        ctx.strokeText(text, x, y); // Adiciona contorno preto
+
+        // 4. Configurar o estilo do texto para o NÚMERO DA CARTA
         
-        // 4. Adicionar o número da carta (se existir)
+        // Limpar sombras para o número
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+
         if (cardNumber !== undefined) {
             const numberText = cardNumber.toString().padStart(2, '0');
             const numberFontSize = Math.floor(img.height * 0.08); // Maior
             
-            ctx.font = `bold ${numberFontSize}px sans-serif`;
-            ctx.fillStyle = 'gold';
-            ctx.shadowColor = 'rgba(0, 0, 0, 1)';
-            ctx.shadowBlur = 8;
+            ctx.font = `bold ${numberFontSize}px sans-serif`; // Mantendo sans-serif para números, mas maior
+            ctx.fillStyle = 'white';
+            ctx.strokeStyle = '#333333'; // Contorno escuro
+            ctx.lineWidth = 3;
             
             // Posição no canto superior esquerdo
             const numberX = numberFontSize * 0.8;
             const numberY = numberFontSize * 1.2;
             
             ctx.fillText(numberText, numberX, numberY);
+            ctx.strokeText(numberText, numberX, numberY);
         }
 
 
