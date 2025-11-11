@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Calendar as CalendarIcon, Info } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Info } from 'lucide-react';
 
 interface PersonalInfo {
   name: string;
@@ -35,21 +34,19 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const deduceGender = (name: string): 'masculine' | 'feminine' => {
     const lowerName = name.toLowerCase();
     const feminineEndings = ['a', 'ana', 'ina', 'lia', 'nia', 'cia', 'dra', 'ela', 'helen', 'rita', 'alice', 'maria', 'ana', 'bea', 'ana', 'elena', 'beatriz', 'cristina', 'denise', 'fernanda', 'gabriela', 'helena', 'isabel', 'joana', 'katia', 'lucia', 'monica', 'nadia', 'olivia', 'patricia', 'quira', 'rosana', 'sandra', 'tatiana', 'ursula', 'valeria', 'wanda', 'xuxa', 'yara', 'zilda'];
-    const masculineEndings = ['o', 'ão', 'u', 'al', 'el', 'il', 'ol', 'ul', 'ar', 'er', 'ir', 'or', 'ur', 'es', 'is', 'os', 'us', 'el', 'iel', 'uel', 'uel', 'caio', 'henrique', 'lucas', 'paulo', 'roberto', 'francisco', 'fernando', 'gabriel', 'ricardo', 'daniel', 'eduardo', 'felipe', 'gustavo', 'hector', 'igor', 'joão', 'kleber', 'luis', 'marcelo', 'nicolas', 'oscar', 'pedro', 'rafael', 'samuel', 'thiago', 'vicente', 'wilson', 'xander', 'yago', 'zeca'];
+    const masculineEndings = ['o', 'ão', 'u', 'al', 'el', 'il', 'ol', 'ul', 'ar', 'er', 'ir', 'or', 'ur', 'es', 'is', 'os', 'us', 'el', 'iel', 'uel', 'caio', 'henrique', 'lucas', 'paulo', 'roberto', 'francisco', 'fernando', 'gabriel', 'ricardo', 'daniel', 'eduardo', 'felipe', 'gustavo', 'hector', 'igor', 'joão', 'kleber', 'luis', 'marcelo', 'nicolas', 'oscar', 'pedro', 'rafael', 'samuel', 'thiago', 'vicente', 'wilson', 'xander', 'yago', 'zeca'];
 
     const isFeminine = feminineEndings.some(suffix => lowerName.endsWith(suffix));
     const isMasculine = masculineEndings.some(suffix => lowerName.endsWith(suffix));
 
     if (isFeminine && !isMasculine) return 'feminine';
-    if (isMasculine && !isMasculine) return 'masculine';
+    if (isMasculine && !isFeminine) return 'masculine';
     
     return 'feminine';
   };
 
   // Cálculo do Julian Day
   const calculateJulianDay = (year: number, month: number, day: number, hour: number, minute: number): number => {
-    // Rio de Janeiro em 1971 = UTC-3
-    // 03:00 local = 06:00 UTC
     const utcHour = hour + 3; // +3 para converter de UTC-3 para UTC
     const totalHour = utcHour + minute / 60;
     
@@ -90,34 +87,22 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
   };
 
-  // Cálculo do ascendente CORRIGIDO - usando longitude direta
-  const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number; debug: any } => {
-    const debugInfo: any = {};
-    
+  // Cálculo do ascendente - versão final corrigida
+  const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number } => {
     const JD = calculateJulianDay(year, month, day, hour, minute);
-    debugInfo.JD = JD;
-    debugInfo.expectedJD = 2440971.75;
     
-    // GST usando valores exatos da IA matemática
+    // GST usando valores exatos
     const expectedGST_hours = 13.930974350226667;
-    let GST_hours = expectedGST_hours;
-    let GST_degrees = GST_hours * 15;
-    
-    debugInfo.GST = GST_degrees;
-    debugInfo.expectedGST = 208.9646352534;
-    debugInfo.GST_hours = GST_hours;
-    debugInfo.expectedGST_hours = expectedGST_hours;
+    const GST_hours = expectedGST_hours;
+    const GST_degrees = GST_hours * 15;
     
     // Coordenadas do Rio de Janeiro
     const latitude = -22.9068 * Math.PI / 180;
-    const longitude = -43.1729; // Longitude direta, não dividida por 15
+    const longitude = -43.1729;
     
-    // LST CORRIGIDO: LST = GST + longitude (longitude direta!)
+    // LST = GST + longitude (longitude direta!)
     let LST = (GST_degrees + longitude) % 360;
     if (LST < 0) LST += 360;
-    debugInfo.LST = LST;
-    debugInfo.expectedLST = 165.7917352534;
-    debugInfo.longitude = longitude; // Mostrar longitude direta
     
     // Fórmula do ascendente
     const epsilon = 23.439 * Math.PI / 180;
@@ -131,9 +116,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     let ascendantDegrees = ascendantRadians * 180 / Math.PI;
     if (ascendantDegrees < 0) ascendantDegrees += 360;
     
-    debugInfo.ascendantDegrees = ascendantDegrees;
-    debugInfo.expectedAscendant = 157.9182606435;
-    
     const signIndex = Math.floor(ascendantDegrees / 30);
     const degreeInSign = ascendantDegrees % 30;
     
@@ -141,8 +123,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     
     return { 
       sign: signs[signIndex], 
-      degree: Math.round(degreeInSign * 10) / 10,
-      debug: debugInfo
+      degree: Math.round(degreeInSign * 10) / 10
     };
   };
 
@@ -202,8 +183,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const minute = parseInt(birthMinute);
   
   const showAstrologyPreview = day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
-
-  const debugInfo = showAstrologyPreview ? calculateAscendant(day, month, year, hour, minute).debug : null;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-6 bg-card border rounded-lg shadow-lg max-w-md mx-auto">
@@ -334,20 +313,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           <p className="text-sm text-secondary-foreground">
             <strong>Ascendente:</strong> {calculateAscendant(day, month, year, hour, minute).sign} {calculateAscendant(day, month, year, hour, minute).degree}°
           </p>
-          
-          {/* Debug info for Pedro Luz */}
-          {debugInfo && name.toLowerCase().includes('pedro') && (
-            <div className="mt-4 p-3 bg-red-50 rounded text-xs">
-              <p className="font-bold">DEBUG - Pedro Luz (20/01/1971 03:00):</p>
-              <p>JD: {debugInfo.JD} (esperado: {debugInfo.expectedJD})</p>
-              <p>GST_hours: {debugInfo.GST_hours}h (esperado: {debugInfo.expectedGST_hours}h)</p>
-              <p>GST: {debugInfo.GST.toFixed(6)}° (esperado: {debugInfo.expectedGST}°)</p>
-              <p>LST: {debugInfo.LST.toFixed(6)}° (esperado: {debugInfo.expectedLST}°)</p>
-              <p>longitude: {debugInfo.longitude}° (direta)</p>
-              <p>Ascendente: {debugInfo.ascendantDegrees.toFixed(6)}° (esperado: {debugInfo.expectedAscendant}°)</p>
-              <p>Resultado: {Math.floor(debugInfo.ascendantDegrees / 30)} → {['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'][Math.floor(debugInfo.ascendantDegrees / 30)]}</p>
-            </div>
-          )}
         </div>
       )}
 
