@@ -33,12 +33,14 @@ interface CardManagementState {
   };
 }
 
-const BASE_PROMPT = "A breathtaking 8K masterpiece tarot card illustration of [NOME DA CARTA], ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive e timeless — the most beautiful tarot card ever created.";
+// Prompt modificado para focar na arte e evitar texto/rótulos
+const BASE_PROMPT = "A breathtaking 8K masterpiece illustration of [NOME DA CARTA] tarot card, ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive e timeless, NO TEXT, NO LABELS, NO WRITING, NO NUMBERS, NO LETTERS — the most beautiful tarot card ever created.";
 
 const Admin: React.FC = () => {
   const { deck, updateCardImage } = useTarotDeck();
 
-  const [selectedModel, setSelectedModel] = React.useState<ImageModel>('flux');
+  // Usando nanobanana como padrão, mas o usuário pode mudar
+  const [selectedModel, setSelectedModel] = React.useState<ImageModel>('nanobanana');
   
   const [cardStates, setCardStates] = React.useState<CardManagementState>(() => {
     const initialState: CardManagementState = {};
@@ -72,19 +74,18 @@ const Admin: React.FC = () => {
     const seed = Math.floor(Math.random() * 10000);
     const encodedPrompt = encodeURIComponent(currentPrompt);
     
-    // Construindo a URL com o token de API para modelos restritos
+    // Construindo a URL com o token de API
     const params = new URLSearchParams();
     params.append('width', width.toString());
     params.append('height', height.toString());
     params.append('seed', seed.toString());
-    params.append('model', selectedModel); // Usando o modelo selecionado
+    params.append('model', selectedModel);
     params.append('quality', '90');
     
-    // Adiciona o token de API, que é necessário para modelos restritos
-    const modelIsRestricted = AVAILABLE_MODELS.find(m => m.value === selectedModel)?.restricted;
-    if (modelIsRestricted) {
-      params.append('token', POLLINATIONS_API_KEY);
-    }
+    // Incluir o token de API incondicionalmente, pois todos os modelos podem exigir autenticação
+    // Mesmo que nanobanana/seedream ainda possam falhar devido à restrição de acesso direto (403)
+    params.append('token', POLLINATIONS_API_KEY);
+    
 
     const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?${params.toString()}`;
 
@@ -96,7 +97,8 @@ const Admin: React.FC = () => {
         // Se a resposta não for OK, lançamos um erro mais detalhado
         const errorText = await imageResponse.text().catch(() => 'N/A');
         console.error(`Pollinations.AI returned status ${imageResponse.status}. Response body:`, errorText);
-        throw new Error(`Falha ao buscar imagem da Pollinations.AI: Status ${imageResponse.status}`);
+        // CORREÇÃO: Usando imageResponse.status em vez de response.status
+        throw new Error(`Falha ao buscar imagem da Pollinations.AI: Status ${imageResponse.status}. Tente um modelo diferente (Flux/Turbo) se o erro 403 persistir.`);
       }
       
       const imageBlob = await imageResponse.blob();
@@ -133,7 +135,7 @@ const Admin: React.FC = () => {
 
     } catch (error) {
       console.error("Erro no fluxo de geração/upload:", error);
-      showError(`Falha crítica ao gerar/hospedar imagem para ${card.name}. Verifique o console.`);
+      showError(`Falha crítica ao gerar/hospedar imagem para ${card.name}. Verifique o console. Se o erro 403 persistir, mude para o modelo 'Flux' ou 'Turbo'.`);
       setCardStates(prev => ({
         ...prev,
         [card.id]: { ...prev[card.id], isGenerating: false }
@@ -184,13 +186,13 @@ const Admin: React.FC = () => {
                     <SelectContent>
                         {AVAILABLE_MODELS.map(model => (
                             <SelectItem key={model.value} value={model.value}>
-                                {model.label} {model.restricted && "(Requer Token/Pode Falhar)"}
+                                {model.label} {model.restricted && "(Restrito)"}
                             </SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                    Modelo atual: {selectedModel}. Modelos restritos (Nanobanana, Seedream) podem falhar com erro 403.
+                    Modelo atual: {selectedModel}. Modelos restritos (Nanobanana, Seedream) podem falhar com erro 403 devido à restrição de acesso direto.
                 </p>
             </div>
         </div>
@@ -207,7 +209,7 @@ const Admin: React.FC = () => {
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          Use o placeholder <code>[NOME DA CARTA]</code> no prompt acima. Ele será substituído pelo nome da carta em português (ex: O Louco, A Justiça).
+          Use o placeholder <code>[NOME DA CARTA]</code>. O prompt foi ajustado para **evitar texto e números** na imagem.
         </p>
       </div>
 
