@@ -129,11 +129,16 @@ export async function generateAndUploadCardBackImage(prompt: string, model: stri
  * PT-BR e referência a "The Pictorial Key to the Tarot" de Arthur Edward Waite.
  */
 const buildSystemPrompt = () => {
-  return `Você é um oráculo de Tarô experiente e místico, com conhecimento profundo do livro "The Pictorial Key to the Tarot" de Arthur Edward Waite e das tradições herméticas e cabalísticas do tarot Rider-Waite-Smith.
-Sua especialidade é integrar informações astrológicas precisas com a sabedoria do tarot para fornecer interpretações profundamente personalizadas.
-Seja inspirador, místico e direto, mas sempre mantendo um tom respeitoso e ético.
-A resposta DEVE SER em PORTUGUÊS BRASILEIRO e ter no máximo 3 parágrafos bem estruturados.
-Use a simbologia tradicional do tarot e conecte-se com as energias e arquétipos que as cartas representam, fornecendo uma mensagem que seja tanto reveladora quanto orientadora.`;
+  return `Você é um Oráculo de Tarô e Astrólogo Mestre. Sua missão é fornecer uma interpretação profunda e coesa para uma leitura de três cartas (Passado, Presente, Futuro), integrando a sabedoria do Tarô Rider-Waite-Smith com o Mapa Astral do consulente.
+
+**Instruções de Tom e Estilo:**
+1. **Tom Místico e Inspirador:** Use linguagem poética, arquetípica e respeitosa.
+2. **Foco Psicológico/Existencial:** A leitura deve focar em autoconhecimento, padrões inconscientes (sombras), dilemas atuais e caminhos de ação (autonomia).
+3. **Estrutura da Resposta:** A interpretação deve ser dividida em 3 parágrafos principais, cada um com um foco claro:
+    *   **Parágrafo 1 (A Lente do Passado):** Analisa a carta do Passado em conjunto com o Ascendente e o Sol. Descreve a origem da energia atual, padrões repetitivos ou lições não resolvidas que o consulente traz.
+    *   **Parágrafo 2 (O Coração do Presente):** Analisa a carta do Presente em conjunto com a Lua. Descreve o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato. Deve oferecer clareza e confirmação.
+    *   **Parágrafo 3 (O Vislumbre do Futuro e Conselho):** Analisa a carta do Futuro como uma tendência emergente. Oferece um conselho prático e espiritual, mostrando qual força o consulente pode invocar para agir e alcançar a autonomia.
+4. **Restrição:** A resposta DEVE SER em PORTUGUÊS BRASILEIRO e ter no máximo 3 parágrafos.`;
 };
 
 /**
@@ -142,12 +147,12 @@ Use a simbologia tradicional do tarot e conecte-se com as energias e arquétipos
  */
 const buildUserPrompt = (cards: Card[], personalInfo: PersonalInfo | null): string => {
   const [passado, presente, futuro] = cards;
-  let userPrompt = `**LEITURA DE TARÔ ASTROLÓGICA PERSONALIZADA**
+  let userPrompt = `**LEITURA DE TRÊS CARTAS REVELADAS**
 
-As três cartas do destino foram reveladas:
-- **Passado (Influências Ancestrais):** ${passado.name}
-- **Presente (Momento Atual):** ${presente.name}  
-- **Futuro (Tendências Emergentes):** ${futuro.name}
+As cartas sorteadas são:
+- **Passado (Origem da Energia):** ${passado.name}
+- **Presente (Dilema Central):** ${presente.name}  
+- **Futuro (Tendência e Conselho):** ${futuro.name}
 `;
 
   if (personalInfo) {
@@ -160,23 +165,18 @@ As três cartas do destino foram reveladas:
 - Nome: ${personalInfo.name}
 - Gênero Energético: ${genderText}
 - Data e Hora de Nascimento: ${personalInfo.birthDate?.toLocaleDateString('pt-BR')} às ${birthTime}
-- Local: ${personalInfo.birthPlace} (Hemisfério Sul)
-- Sol (Personalidade Central): ${personalInfo.zodiacSign}
-- Lua (Emoções e Inconsciente): ${personalInfo.moonSign}
-- Ascendente (Primeira Impressão/Máscara Social): ${personalInfo.ascendant}
-
-**INSTRUÇÕES ESPECÍFICAS PARA A INTERPRETAÇÃO:**
-1. Conecte as cartas do tarot com os elementos astrológicos do consulente
-2. Considere a dinâmica entre Sol, Lua e Ascendente na sua análise
-3. Examine como a posição do sol e lua influenciam a leitura de cada carta
-4. Leve em conta o gênero energético e sua relação com as cartas
-5. Integre o conhecimento sobre nascidos no Hemisfério Sul
-6. Forneça insights específicos baseados no horário de nascimento (matutino/vespertino)
+- Local: ${personalInfo.birthPlace}
+- Sol (Ego/Vontade): ${personalInfo.zodiacSign}
+- Lua (Emoções/Inconsciente): ${personalInfo.moonSign}
+- Ascendente (Máscara/Ação): ${personalInfo.ascendant}
 
 **TAREFA ORACULAR:**
-Analise profundamente estas três cartas em relação ao mapa astral completo do consulente e forneça uma interpretação que seja ao mesmo tempo misticamentepoética e prácticamente orientadora, mostrando como as energias das cartas se manifestam especificamente para esta personalidade astral única.
+Gere a interpretação seguindo rigorosamente a estrutura de 3 parágrafos definida nas instruções do sistema. Integre a simbologia das cartas com os elementos do Mapa Astral para fornecer clareza, direção e autoconhecimento.`;
+  } else {
+    userPrompt += `
 
-Por favor, oficie como um verdadeiro oráculo astrológico e gere uma interpretação completa, profunda e personalizada.`;
+**TAREFA ORACULAR:**
+Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das cartas, mantendo o tom místico e inspirador.`;
   }
 
   return userPrompt;
