@@ -91,7 +91,8 @@ const ReadingArea: React.FC = () => {
       // Animação de shuffle - 2 segundos
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      const newDeck = shuffle(deck.length > 0 ? deck : []);
+      // SEMPRE usar o tarotDeck como base, embaralhar fresh
+      const newDeck = shuffle([]);
       console.log('DEBUG: New deck generated:', newDeck.length, 'cards');
       setDeck(newDeck);
       setAppState('IDLE');
@@ -102,7 +103,7 @@ const ReadingArea: React.FC = () => {
       showError("Erro ao embaralhar o baralho.");
       setAppState('IDLE');
     }
-  }, [appState, deck]);
+  }, [appState]);
 
   // Sortear Cartas
   const drawCards = useCallback(async () => {
@@ -129,8 +130,8 @@ const ReadingArea: React.FC = () => {
       showSuccess("Escolhendo suas três cartas do destino...");
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      const deckToUse = deck.length > 0 ? deck : [];
-      const cards = drawThreeCards(deckToUse);
+      // SEMPRE sortear fresh do tarotDeck
+      const cards = drawThreeCards([]);
       console.log('DEBUG: Cards drawn:', cards);
       setDrawnCards(cards);
       setAppState('IDLE'); // Volta para IDLE para permitir revelação manual
@@ -141,7 +142,7 @@ const ReadingArea: React.FC = () => {
       showError("Erro ao sortear as cartas.");
       setAppState('IDLE');
     }
-  }, [appState, deck, audioElement]);
+  }, [appState, audioElement]);
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
