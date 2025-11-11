@@ -1,18 +1,20 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Card } from '@/data/tarotDeck';
 import { drawThreeCards, shuffle } from '@/utils/tarotLogic';
 import { generateInterpretation, generateSpeech } from '@/utils/api';
 import TarotCard from './TarotCard';
 import PersonalInfoForm from './PersonalInfoForm';
+import ReadingReport from './ReadingReport'; // Importando o novo componente
 import { Button } from '@/components/ui/button';
-import { Loader2, Volume2, RotateCcw, Shuffle } from 'lucide-react';
+import { Loader2, Volume2, RotateCcw, Shuffle, Download } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
-import { useTarotDeck } from '@/hooks/use-tarot-deck'; // Importando o hook
+import { useTarotDeck } from '@/hooks/use-tarot-deck';
+import { downloadReadingAsPDF } from '@/utils/pdfGenerator'; // Importando a função de PDF
 
 type AppState = 'PERSONAL_INFO' | 'IDLE' | 'SHUFFLING' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
 
-interface PersonalInfo {
+export interface PersonalInfo {
   name: string;
   birthDate: Date | null;
   birthHour: number;
@@ -25,7 +27,7 @@ interface PersonalInfo {
 }
 
 const ReadingArea: React.FC = () => {
-  const { deck } = useTarotDeck(); // Usando o baralho do contexto
+  const { deck } = useTarotDeck();
   const [appState, setAppState] = useState<AppState>('PERSONAL_INFO');
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
@@ -34,6 +36,8 @@ const ReadingArea: React.FC = () => {
   const [displayedText, setDisplayedText] = useState('');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
+  const [readingDate, setReadingDate] = useState<Date | null>(null); // Nova data da leitura
+  const reportRef = useRef<HTMLDivElement>(null); // Ref para o relatório
 
   // Efeito de Digitação da Interpretação
   useEffect(() => {
@@ -69,7 +73,6 @@ const ReadingArea: React.FC = () => {
 
   // Submissão do formulário de informações pessoais
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
-    console.log('DEBUG: Submitando info pessoal:', info);
     setPersonalInfo(info);
     setAppState('IDLE');
     showSuccess(`Bem-vindo(a), ${info.name}! Seu mapa astral foi calculado.`);
@@ -77,30 +80,22 @@ const ReadingArea: React.FC = () => {
 
   // Embaralhar Deck COM ANIMAÇÃO
   const shuffleDeck = useCallback(async () => {
-    console.log('DEBUG: shuffleDeck called, current state:', appState);
-    
-    if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') {
-      console.log('DEBUG: State not IDLE/COMPLETE, aborting shuffle');
-      return;
-    }
+    if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') return;
 
     try {
-      console.log('DEBUG: Starting shuffle process');
       setAppState('SHUFFLING');
-      setDrawnCards([]); // Limpa as cartas para mostrar a animação de embaralhamento
+      setDrawnCards([]);
+      setReadingDate(null); // Limpa a data
       showSuccess("Embaralhando o baralho misticamente...");
       
       // Animação de shuffle - 2 segundos
       await new Promise(resolve => setTimeout(resolve, 2000));
       
-      // O deck é gerenciado pelo contexto, mas a lógica de embaralhamento usa o array atual
-      shuffle(deck); // Apenas para simular o embaralhamento, o resultado não é salvo aqui
+      shuffle(deck);
       
       setAppState('IDLE');
       showSuccess("Baralho pronto para a leitura! Clique em 'Revelar o Destino'.");
-      console.log('DEBUG: Shuffle completed successfully');
     } catch (error) {
-      console.error('DEBUG: Error in shuffle:', error);
       showError("Erro ao embaralhar o baralho.");
       setAppState('IDLE');
     }
@@ -108,15 +103,9 @@ const ReadingArea: React.FC = () => {
 
   // Sortear Cartas
   const drawCards = useCallback(async () => {
-    console.log('DEBUG: drawCards called, current state:', appState);
-    
-    if (appState !== 'IDLE') {
-      console.log('DEBUG: State not IDLE, aborting draw');
-      return;
-    }
+    if (appState !== 'IDLE') return;
 
     try {
-      console.log('DEBUG: Starting draw process');
       setAppState('DRAWING');
       setInterpretationText('');
       setDisplayedText('');
@@ -127,19 +116,15 @@ const ReadingArea: React.FC = () => {
         setAudioElement(null);
       }
 
-      // Simular o sorteio das cartas
       showSuccess("Escolhendo suas três cartas do destino...");
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // Sorteia cartas do deck atualizado do contexto
       const cards = drawThreeCards(deck);
-      console.log('DEBUG: Cards drawn:', cards.length, cards.map(c => c.name));
       setDrawnCards(cards);
+      setReadingDate(new Date()); // Define a data da leitura
       setAppState('IDLE'); // Volta para IDLE para permitir revelação manual
       showSuccess("Três cartas reveladas! Toque em cada uma para descobrir seu destino.");
-      console.log('DEBUG: Draw completed successfully');
     } catch (error) {
-      console.error('DEBUG: Error in draw:', error);
       showError("Erro ao sortear as cartas.");
       setAppState('IDLE');
     }
@@ -147,64 +132,41 @@ const ReadingArea: React.FC = () => {
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
-    console.log('DEBUG: revealCard called for index:', index, 'current state:', appState);
-    console.log('DEBUG: drawnCards:', drawnCards.length, 'revealedIndices:', revealedIndices);
-    
-    if (appState !== 'IDLE' || drawnCards.length === 0) {
-      console.log('DEBUG: Cannot reveal - appState is not IDLE or no cards drawn, current:', appState);
-      return;
-    }
-    
-    if (!drawnCards[index]) {
-      console.log('DEBUG: Cannot reveal - no card at index', index, 'drawnCards length:', drawnCards.length);
-      return;
-    }
-    
-    if (revealedIndices.includes(index)) {
-      console.log('DEBUG: Cannot reveal - card already revealed at index:', index);
-      return;
-    }
+    if (appState !== 'IDLE' || drawnCards.length === 0 || revealedIndices.includes(index)) return;
     
     try {
-      console.log('DEBUG: Revealing card:', drawnCards[index].name);
-      // Revelar a carta específica
       const newRevealedIndices = [...revealedIndices, index];
-      console.log('DEBUG: New revealed indices:', newRevealedIndices);
       setRevealedIndices(newRevealedIndices);
       
       showSuccess(`Carta revelada: ${drawnCards[index].name}!`);
       
-      // Se todas as cartas foram reveladas, iniciar interpretação da IA
       if (newRevealedIndices.length === 3) {
-        console.log('DEBUG: All cards revealed, starting AI interpretation');
         setAppState('WAITING_FOR_AI');
         generateInterpretation(drawnCards, personalInfo)
           .then(text => {
-            console.log('DEBUG: AI interpretation received:', text.length, 'characters');
             setInterpretationText(text);
             setAppState('TYPING');
           })
           .catch(error => {
-            console.error("DEBUG: Error in AI reading:", error);
+            console.error("Erro na leitura da IA:", error);
             showError("O oráculo está momentaneamente indisponível. Tente novamente.");
             setAppState('IDLE');
           });
       }
     } catch (error) {
-      console.error('DEBUG: Error in revealCard:', error);
       showError("Erro ao revelar a carta.");
     }
   }, [appState, drawnCards, revealedIndices, personalInfo]);
 
   // Reset da Leitura
   const resetReading = useCallback(() => {
-    console.log('DEBUG: resetReading called');
     setAppState('IDLE');
     setDrawnCards([]);
     setRevealedIndices([]);
     setInterpretationText('');
     setDisplayedText('');
     setAudioUrl(null);
+    setReadingDate(null);
     if (audioElement) {
       audioElement.pause();
       setAudioElement(null);
@@ -217,7 +179,35 @@ const ReadingArea: React.FC = () => {
     }
   };
 
-  // Renderização baseada no estado
+  const handleDownloadPDF = async () => {
+    if (!readingDate || drawnCards.length === 0 || !interpretationText) {
+      showError("A leitura deve estar completa para gerar o PDF.");
+      return;
+    }
+    
+    try {
+      showSuccess("Preparando o relatório para download...");
+      const filename = `Leitura_Tarot_${personalInfo?.name || 'Anonimo'}_${readingDate.toISOString().split('T')[0]}.pdf`;
+      
+      // O componente ReadingReport é renderizado condicionalmente abaixo, mas precisa estar no DOM
+      // para o html2canvas funcionar. Ele está escondido, mas presente.
+      await downloadReadingAsPDF('reading-report-content', filename);
+      showSuccess("Download do PDF concluído!");
+    } catch (error) {
+      console.error("Erro ao gerar PDF:", error);
+      showError("Falha ao gerar o arquivo PDF.");
+    }
+  };
+
+  // Lógica de estado
+  const isShuffling = appState === 'SHUFFLING';
+  const isWaitingForAI = appState === 'WAITING_FOR_AI';
+  const isComplete = appState === 'READING_COMPLETE';
+  const isAudioReady = isComplete && audioUrl && audioElement;
+  const hasDrawnCards = drawnCards.length > 0;
+  const isReadingAreaVisible = appState !== 'IDLE' || hasDrawnCards || isShuffling;
+  const isStartScreenVisible = appState === 'IDLE' && !hasDrawnCards && !isShuffling;
+
   if (appState === 'PERSONAL_INFO') {
     return (
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
@@ -234,28 +224,6 @@ const ReadingArea: React.FC = () => {
       </div>
     );
   }
-
-  // Lógica de estado corrigida
-  const isShuffling = appState === 'SHUFFLING';
-  const isWaitingForAI = appState === 'WAITING_FOR_AI';
-  const isComplete = appState === 'READING_COMPLETE';
-  const isAudioReady = isComplete && audioUrl && audioElement;
-  const hasDrawnCards = drawnCards.length > 0;
-  
-  // A área de leitura está ativa se não estivermos na tela inicial (IDLE sem cartas)
-  const isReadingAreaVisible = appState !== 'IDLE' || hasDrawnCards || isShuffling;
-  const isStartScreenVisible = appState === 'IDLE' && !hasDrawnCards && !isShuffling;
-
-
-  console.log('DEBUG: Current render state:', {
-    appState,
-    isReadingAreaVisible,
-    hasDrawnCards,
-    revealedIndices,
-    deckLength: deck.length,
-    drawnCardsLength: drawnCards.length,
-    drawnCardsNames: drawnCards.map(c => c?.name)
-  });
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto">
@@ -312,11 +280,27 @@ const ReadingArea: React.FC = () => {
         id="reading-area" 
         className={cn("transition-opacity duration-500", isReadingAreaVisible ? "opacity-100" : "opacity-0 hidden")}
       >
-        {/* Animação de Embaralhamento */}
+        {/* Animação de Embaralhamento APRIMORADA */}
         {isShuffling && (
-          <div className="flex justify-center items-center h-64 my-10">
-            <div className="shuffling-animation w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl flex items-center justify-center">
-              <Shuffle className="w-12 h-12 text-primary-foreground" />
+          <div className="flex justify-center items-center h-64 my-10 relative">
+            {/* Simulação de pilha de cartas se movendo */}
+            {[...Array(5)].map((_, i) => (
+              <div 
+                key={i}
+                className="absolute w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary-foreground"
+                style={{
+                  transform: `translate(${i * 5 - 10}px, ${i * 5 - 10}px) rotate(${i * 2 - 5}deg)`,
+                  zIndex: 5 - i,
+                  animation: `shuffle-cards 0.5s ease-in-out infinite ${i * 0.1}s`,
+                  animationDelay: `${i * 0.1}s`,
+                  backgroundImage: `url(${deck[0].image})`, // Usando a imagem do verso
+                  backgroundSize: 'cover',
+                }}
+              >
+              </div>
+            ))}
+            <div className="absolute inset-0 flex items-center justify-center z-10">
+                <Shuffle className="w-12 h-12 text-primary-foreground animate-spin" />
             </div>
           </div>
         )}
@@ -357,6 +341,15 @@ const ReadingArea: React.FC = () => {
             
             <div className="flex justify-end space-x-4 mt-6 flex-wrap gap-2">
               <Button
+                id="download-pdf-btn"
+                onClick={handleDownloadPDF}
+                disabled={!isComplete}
+                variant="secondary"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Baixar Relatório (PDF)
+              </Button>
+              <Button
                 id="play-audio-btn"
                 onClick={handlePlayAudio}
                 disabled={!isAudioReady}
@@ -387,6 +380,18 @@ const ReadingArea: React.FC = () => {
           </div>
         )}
       </div>
+      
+      {/* O ReadingReport é renderizado fora da tela (hidden) para ser capturado pelo html2canvas */}
+      {isComplete && personalInfo && readingDate && (
+        <div className="absolute -left-[9999px] -top-[9999px]">
+          <ReadingReport 
+            drawnCards={drawnCards}
+            interpretationText={interpretationText}
+            personalInfo={personalInfo}
+            readingDate={readingDate}
+          />
+        </div>
+      )}
     </div>
   );
 };

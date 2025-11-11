@@ -1,0 +1,77 @@
+import React from 'react';
+import { Card } from '@/data/tarotDeck';
+import { PersonalInfo } from '@/components/ReadingArea'; // Reutilizando a interface
+import { cn } from '@/lib/utils';
+
+interface ReadingReportProps {
+  drawnCards: Card[];
+  interpretationText: string;
+  personalInfo: PersonalInfo | null;
+  readingDate: Date;
+}
+
+const ReadingReport: React.FC<ReadingReportProps> = ({
+  drawnCards,
+  interpretationText,
+  personalInfo,
+  readingDate,
+}) => {
+  const positions = ['Passado', 'Presente', 'Futuro'];
+
+  return (
+    // O ID 'reading-report-content' será usado pelo html2canvas
+    <div id="reading-report-content" className="p-8 bg-white text-gray-900 w-[800px] mx-auto shadow-xl">
+      <h1 className="text-3xl font-serif text-center mb-6 border-b pb-2 border-gray-300">
+        Relatório Oracular Personalizado
+      </h1>
+      
+      <p className="text-sm text-center text-gray-600 mb-6">
+        Data da Leitura: {readingDate.toLocaleDateString('pt-BR', { dateStyle: 'long' })}
+      </p>
+
+      {personalInfo && (
+        <div className="mb-8 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+          <h2 className="text-xl font-semibold mb-2 text-primary">Mapa Astral do Consulente</h2>
+          <div className="grid grid-cols-3 gap-2 text-sm">
+            <p><strong>Nome:</strong> {personalInfo.name}</p>
+            <p><strong>Sol:</strong> {personalInfo.zodiacSign}</p>
+            <p><strong>Lua:</strong> {personalInfo.moonSign}</p>
+            <p><strong>Ascendente:</strong> {personalInfo.ascendant}</p>
+            <p><strong>Nascimento:</strong> {personalInfo.birthPlace}</p>
+            <p><strong>Hora:</strong> {personalInfo.birthHour.toString().padStart(2, '0')}:{personalInfo.birthMinute.toString().padStart(2, '0')}</p>
+          </div>
+        </div>
+      )}
+
+      <h2 className="text-2xl font-bold mb-4 text-primary">As Cartas Reveladas</h2>
+      <div className="flex justify-around space-x-4 mb-8">
+        {drawnCards.map((card, index) => (
+          <div key={card.id} className="w-1/3 flex flex-col items-center text-center">
+            <h3 className="text-lg font-medium mb-2 text-gray-700">{positions[index]}</h3>
+            <div className="w-full max-w-[150px] aspect-[2/3] border-2 border-gray-400 rounded-lg overflow-hidden shadow-md">
+              <img 
+                src={card.image} 
+                alt={card.name} 
+                className="w-full h-full object-cover" 
+              />
+            </div>
+            <p className="mt-2 font-semibold text-lg">{card.name}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="text-2xl font-bold mb-4 text-primary border-t pt-4">A Mensagem do Oráculo</h2>
+      <div className="prose max-w-none">
+        <p className="whitespace-pre-wrap leading-relaxed text-gray-800">
+          {interpretationText}
+        </p>
+      </div>
+      
+      <div className="mt-10 text-center text-xs text-gray-500 border-t pt-4">
+        <p>Relatório gerado pelo Oráculo de Tarô Digital com IA.</p>
+      </div>
+    </div>
+  );
+};
+
+export default ReadingReport;
