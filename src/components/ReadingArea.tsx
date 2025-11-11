@@ -11,6 +11,7 @@ import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
 import { downloadReadingAsPDF } from '@/utils/pdfGenerator'; // Importando a função de PDF
+import { useBackgroundMusic } from '@/hooks/useBackgroundMusic'; // Importando o hook de música
 
 type AppState = 'PERSONAL_INFO' | 'SHUFFLING_IDLE' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
 
@@ -28,6 +29,8 @@ export interface PersonalInfo {
 
 const ReadingArea: React.FC = () => {
   const { deck, cardBackImage } = useTarotDeck(); // Desestruturando cardBackImage
+  const { shuffleAndPlay } = useBackgroundMusic(); // Usando o hook de música
+  
   const [appState, setAppState] = useState<AppState>('PERSONAL_INFO');
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
@@ -83,6 +86,9 @@ const ReadingArea: React.FC = () => {
     if (appState !== 'SHUFFLING_IDLE' && appState !== 'READING_COMPLETE') return;
 
     try {
+      // Inicia a música de fundo na primeira interação
+      shuffleAndPlay(); 
+      
       setAppState('DRAWING');
       setInterpretationText('');
       setDisplayedText('');
@@ -108,7 +114,7 @@ const ReadingArea: React.FC = () => {
       showError("Erro ao sortear as cartas.");
       setAppState('SHUFFLING_IDLE');
     }
-  }, [appState, deck, audioElement]);
+  }, [appState, deck, audioElement, shuffleAndPlay]);
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
@@ -191,7 +197,6 @@ const ReadingArea: React.FC = () => {
   const isReadingAreaVisible = appState !== 'PERSONAL_INFO';
   
   // A tela inicial (com o botão de sorteio) é visível se estiver em SHUFFLING_IDLE
-  const isStartScreenVisible = isShufflingIdle;
 
   if (appState === 'PERSONAL_INFO') {
     return (
