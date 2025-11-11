@@ -8,8 +8,8 @@ export interface AudioTrack {
 export const audioTracks: AudioTrack[] = [
   {
     id: 1,
-    title: "Meditação Cósmica",
-    url: "https://cdn.pixabay.com/audio/2023/03/23/mystical-music-270902.mp3", // URL corrigida
+    title: "Meditação Cósmica (Google Drive)",
+    url: "https://drive.google.com/file/d/1xn65YkU1K0PA7Ki9rdRIb38T3QeLwSKr/view?usp=sharing", 
   },
   {
     id: 2,
