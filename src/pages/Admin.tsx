@@ -3,10 +3,10 @@ import { Card } from '@/data/tarotDeck';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card as ShadCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
+import { Loader2, Image as ImageIcon, Upload, RotateCcw } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
-import { uploadImageToImgBB, POLLINATIONS_API_KEY } from '@/utils/api';
+import { uploadImageToImgBB, POLLINATIONS_API_KEY, generateAndUploadCardBackImage } from '@/utils/api';
 import GeneratedUrlsList from '@/components/GeneratedUrlsList';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
@@ -37,8 +37,11 @@ interface CardManagementState {
 // NOVO PROMPT: Focado em arte visionária contemporânea
 const BASE_PROMPT = "An ultra-high-resolution (8K) tarot card illustration of [ENGLISH_CARD_NAME], created in a contemporary visionary art style that merges symbolism, psychology, and modern design. Every symbolic element and object traditionally associated with this card is beautifully reinterpreted — rendered with exquisite precision, poetic composition, and emotional depth. The scene feels timeless yet modern: a balance of realism and abstraction, light and shadow, mystery and clarity. Materials appear tactile — glass, silk, stone, metal — glowing softly under cinematic natural light. The color palette is harmonious and expressive, evoking the emotional essence of the archetype (not the cliché). Backgrounds are atmospheric and minimalist to emphasize the figure and symbolic objects. Art direction inspired by fine art photography, digital painting, and contemporary fashion editorials. Every pixel radiates meaning — a modern reinterpretation of the tarot that feels human, elegant, and alive — the most artistically profound tarot deck ever conceived. NO TEXT, NO LABELS, NO WRITING, NO NUMBERS, NO LETTERS.";
 
+const CARD_BACK_PROMPT = "A mesmerizing 8K design for the back of a tarot card, created in a contemporary visionary art style that complements the entire deck. The design is symmetrical both vertically and horizontally, radiating balance and mystery. Subtle sacred geometry weaves through organic patterns — circles, spirals, constellations, and golden ratios — forming a timeless mandala that feels alive. The color palette blends deep indigo, ivory, soft gold, and subtle iridescent tones, evoking intuition and depth. No text or figures — only pure symbolic geometry and light. Textures appear tangible and refined, like brushed metal meeting watercolor, illuminated by a gentle glow. The result is elegant, mystical, and modern — a perfect, unforgettable tarot card back design, seamlessly matching the 78 visionary cards.";
+
+
 const Admin: React.FC = () => {
-  const { deck, updateCardImage } = useTarotDeck();
+  const { deck, updateCardImage, cardBackImage, updateCardBackImage } = useTarotDeck();
 
   // Usando nanobanana como padrão, mas o usuário pode mudar
   const [selectedModel, setSelectedModel] = React.useState<ImageModel>('nanobanana');
@@ -59,6 +62,9 @@ const Admin: React.FC = () => {
   });
 
   const [globalPrompt, setGlobalPrompt] = React.useState(BASE_PROMPT);
+  const [backPrompt, setBackPrompt] = React.useState(CARD_BACK_PROMPT);
+  const [isBackGenerating, setIsBackGenerating] = React.useState(false);
+
 
   // Função para gerar imagem (Pollinations.AI) e fazer upload (ImgBB)
   const generateAndUploadImage = async (card: Card) => {
@@ -83,7 +89,7 @@ const Admin: React.FC = () => {
     params.append('model', selectedModel);
     params.append('quality', '90');
     params.append('token', POLLINATIONS_API_KEY);
-    params.append('nologo', 'true'); // Alterado para nologo=true
+    params.append('nologo', 'true'); 
 
     const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?${params.toString()}`;
 
@@ -140,6 +146,20 @@ const Admin: React.FC = () => {
         ...prev,
         [card.id]: { ...prev[card.id], isGenerating: false }
       }));
+    }
+  };
+
+  const handleGenerateCardBack = async () => {
+    setIsBackGenerating(true);
+    try {
+      showSuccess("Gerando e hospedando o verso da carta...");
+      const permanentUrl = await generateAndUploadCardBackImage(backPrompt, selectedModel);
+      updateCardBackImage(permanentUrl);
+      showSuccess("Verso da carta gerado e atualizado com sucesso!");
+    } catch (error) {
+      showError("Falha ao gerar o verso da carta. Verifique o console.");
+    } finally {
+      setIsBackGenerating(false);
     }
   };
 
@@ -212,7 +232,64 @@ const Admin: React.FC = () => {
           Use o placeholder <code>[ENGLISH_CARD_NAME]</code>. O prompt foi ajustado para **evitar texto e números** na imagem, pois eles serão adicionados perfeitamente após a geração.
         </p>
       </div>
+      
+      {/* Seção de Geração do Verso da Carta */}
+      <ShadCard className="mb-8">
+        <CardHeader>
+          <CardTitle className="text-xl flex items-center">
+            <RotateCcw className="w-5 h-5 mr-2" />
+            Gerar Verso da Carta (Card Back)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="md:col-span-1">
+            <div className="relative w-full aspect-[2/3] bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden border-4 border-primary">
+              {isBackGenerating ? (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                  <Loader2 className="w-8 h-8 animate-spin text-white" />
+                </div>
+              ) : (
+                <img 
+                  src={cardBackImage} 
+                  alt="Verso da Carta Atual" 
+                  className="w-full h-full object-cover" 
+                  key={cardBackImage}
+                />
+              )}
+            </div>
+            <p className="text-xs text-center text-muted-foreground mt-2">Verso Atual</p>
+          </div>
+          <div className="md:col-span-2 space-y-4">
+            <Textarea
+              placeholder="Prompt para o verso da carta..."
+              value={backPrompt}
+              onChange={(e) => setBackPrompt(e.target.value)}
+              rows={6}
+              className="min-h-[150px]"
+            />
+            <Button 
+              onClick={handleGenerateCardBack} 
+              className="w-full"
+              disabled={isBackGenerating}
+            >
+              {isBackGenerating ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Gerando Verso...
+                </>
+              ) : (
+                <>
+                  <ImageIcon className="w-4 h-4 mr-2" />
+                  Gerar e Hospedar Novo Verso
+                </>
+              )}
+            </Button>
+          </div>
+        </CardContent>
+      </ShadCard>
 
+
+      <h2 className="text-2xl font-bold mb-4 text-primary">Gerenciamento das 78 Cartas</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {deck.map((card) => {
           const state = cardStates[card.id];

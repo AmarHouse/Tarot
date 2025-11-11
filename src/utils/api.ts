@@ -8,6 +8,7 @@ const IMGBB_API_KEY = "a8ddbba76fb73a08f9d36aa5b7b9cecf";
 const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
+const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/"; // Adicionando a URL base da API de Imagem
 
 /**
  * Interface para informações pessoais do usuário
@@ -72,6 +73,56 @@ export async function uploadImageToImgBB(base64Image: string, name: string): Pro
     throw new Error("Resposta do ImgBB inválida ou upload falhou.");
   }
 }
+
+/**
+ * Gera e faz upload da imagem do verso da carta.
+ * @param prompt O prompt de geração de imagem.
+ * @param model O modelo de IA a ser usado.
+ * @returns A URL permanente da imagem hospedada.
+ */
+export async function generateAndUploadCardBackImage(prompt: string, model: string = 'nanobanana'): Promise<string> {
+  const width = 300;
+  const height = 450;
+  const seed = Math.floor(Math.random() * 10000);
+  const encodedPrompt = encodeURIComponent(prompt);
+  
+  const params = new URLSearchParams();
+  params.append('width', width.toString());
+  params.append('height', height.toString());
+  params.append('seed', seed.toString());
+  params.append('model', model);
+  params.append('quality', '90');
+  params.append('token', POLLINATIONS_API_KEY);
+  params.append('nologo', 'true');
+
+  const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?${params.toString()}`;
+
+  try {
+    // 1. Buscar a imagem como Blob
+    const imageResponse = await fetch(imageUrl);
+    
+    if (!imageResponse.ok) {
+      const errorText = await imageResponse.text().catch(() => 'N/A');
+      console.error(`Pollinations.AI returned status ${imageResponse.status}. Response body:`, errorText);
+      throw new Error(`Falha ao buscar imagem da Pollinations.AI: Status ${imageResponse.status}. Tente um modelo diferente (Flux/Turbo) se o erro 403 persistir.`);
+    }
+    
+    const imageBlob = await imageResponse.blob();
+    
+    // 2. Converter o Blob para Base64 (necessário para ImgBB)
+    const base64Image = await blobToBase64(imageBlob);
+
+    // 3. Fazer upload para ImgBB
+    const permanentUrl = await uploadImageToImgBB(base64Image, 'Card_Back_Design');
+    
+    return permanentUrl;
+
+  } catch (error) {
+    console.error("Erro no fluxo de geração/upload do verso da carta:", error);
+    throw new Error(`Falha crítica ao gerar/hospedar imagem do verso da carta.`);
+  }
+}
+
 
 /**
  * Constrói o prompt de sistema para a IA, baseado em um livro clássico de tarot.
