@@ -304,7 +304,7 @@ const ReadingArea: React.FC = () => {
               className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-xl mt-8 text-lg px-8 py-6"
               disabled={isDrawing || isWaitingForAI || isComplete}
             >
-              Clique para tirar 3 cartas
+              Tirar 3 cartas
             </Button>
           </div>
         )}
