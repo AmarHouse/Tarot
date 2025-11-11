@@ -23,7 +23,8 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
 
   return (
     <div className="flex flex-col items-center space-y-3 w-full max-w-[200px] mx-auto">
-      <h3 className="text-lg font-serif font-semibold text-primary-foreground bg-secondary px-4 py-1 rounded-full shadow-md border border-primary/50">
+      {/* Usando bg-primary (dourado) e text-primary-foreground (escuro) para alto contraste */}
+      <h3 className="text-lg font-serif font-semibold text-primary-foreground bg-primary px-4 py-1 rounded-full shadow-md border border-primary/50">
         {position}
       </h3>
       
