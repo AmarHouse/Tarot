@@ -1,16 +1,14 @@
 import React from 'react';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 import { Button } from '@/components/ui/button';
-import { Volume2, VolumeX, Music } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const MusicPlayer: React.FC = () => {
-  const { currentTrack, isMuted, toggleMute, playNextTrack } = useBackgroundMusic();
-
-  if (!currentTrack) return null;
+  const { isMuted, toggleMute } = useBackgroundMusic();
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex items-center space-x-2 p-2 bg-card/80 backdrop-blur-sm rounded-full shadow-lg border border-primary/30">
+    <div className="fixed bottom-4 left-4 z-50">
       
       {/* Botão de Mute/Unmute */}
       <Button 
@@ -18,30 +16,17 @@ const MusicPlayer: React.FC = () => {
         variant="ghost" 
         size="icon"
         className={cn(
-          "rounded-full transition-colors",
-          isMuted ? "text-muted-foreground hover:text-primary" : "text-primary hover:bg-primary/10"
+          "rounded-full transition-colors p-2 h-10 w-10", // Tamanho pequeno
+          isMuted 
+            ? "text-muted-foreground hover:text-primary bg-card/50 backdrop-blur-sm" 
+            : "text-primary hover:bg-primary/10 bg-card/80 backdrop-blur-sm",
+          "shadow-lg border border-primary/30"
         )}
+        title={isMuted ? "Desmutar Música de Fundo" : "Mutar Música de Fundo"}
       >
         {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
       </Button>
       
-      {/* Informação da Faixa */}
-      <div className="hidden sm:block text-sm text-muted-foreground pr-2">
-        <p className="flex items-center">
-          <Music className="w-4 h-4 mr-1 text-primary" />
-          {currentTrack.title}
-        </p>
-      </div>
-      
-      {/* Botão Próxima Faixa (Opcional, mas útil para controle) */}
-      {/* <Button 
-        onClick={playNextTrack} 
-        variant="ghost" 
-        size="icon"
-        className="rounded-full text-muted-foreground hover:text-primary"
-      >
-        <SkipForward className="w-4 h-4" />
-      </Button> */}
     </div>
   );
 };
