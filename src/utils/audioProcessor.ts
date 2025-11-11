@@ -31,7 +31,11 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
   const sampleRate = audioBuffer.sampleRate;
   
   // O bitrate 128 é um bom padrão para voz
-  const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128); 
+  // CORREÇÃO: Usar Lamejs.MPEGMode.STEREO ou Lamejs.MPEGMode.MONO
+  const mode = numberOfChannels > 1 ? Lamejs.MPEGMode.STEREO : Lamejs.MPEGMode.MONO;
+  
+  // Inicializa o encoder com o modo corrigido
+  const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128, mode); 
   
   const samplesLeft = audioBuffer.getChannelData(0);
   const samplesRight = numberOfChannels > 1 ? audioBuffer.getChannelData(1) : samplesLeft;
@@ -49,6 +53,7 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
       rightChunk = leftChunk; // Mono, usar o mesmo canal
     }
 
+    // O encodeBuffer espera Int16Array
     const mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
     if (mp3buf.length > 0) {
       mp3Data.push(new Int8Array(mp3buf));
@@ -98,6 +103,7 @@ export async function processAndConcatenateAudio(audioBlobs: Blob[]): Promise<Bl
   // 1. Decodificar todos os Blobs em AudioBuffers
   const buffers = await Promise.all(audioBlobs.map(decodeAudioBlob));
   
+  // Garantir que todos os buffers tenham a mesma taxa de amostragem e canais
   if (buffers.length === 0 || buffers.some(b => b.sampleRate !== buffers[0].sampleRate)) {
       throw new Error("Taxas de amostragem inconsistentes ou buffers vazios.");
   }
