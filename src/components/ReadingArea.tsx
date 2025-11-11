@@ -68,6 +68,7 @@ const ReadingArea: React.FC = () => {
 
   // Submissão do formulário de informações pessoais
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
+    console.log('DEBUG: Submitando info pessoal:', info);
     setPersonalInfo(info);
     setAppState('IDLE');
     showSuccess(`Bem-vindo(a), ${info.name}! Seu mapa astral foi calculado.`);
@@ -75,73 +76,115 @@ const ReadingArea: React.FC = () => {
 
   // Embaralhar Deck COM ANIMAÇÃO
   const shuffleDeck = useCallback(async () => {
-    if (appState !== 'IDLE') return;
+    console.log('DEBUG: shuffleDeck called, current state:', appState);
+    
+    if (appState !== 'IDLE') {
+      console.log('DEBUG: State not IDLE, aborting shuffle');
+      return;
+    }
 
-    setAppState('SHUFFLING');
-    showSuccess("Embaralhando o baralho misticamente...");
-    
-    // Animação de shuffle - 2 segundos
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    const newDeck = shuffle(deck.length > 0 ? deck : []);
-    setDeck(newDeck);
-    setAppState('IDLE');
-    showSuccess("Baralho pronto para a leitura!");
+    try {
+      console.log('DEBUG: Starting shuffle process');
+      setAppState('SHUFFLING');
+      showSuccess("Embaralhando o baralho misticamente...");
+      
+      // Animação de shuffle - 2 segundos
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const newDeck = shuffle(deck.length > 0 ? deck : []);
+      console.log('DEBUG: New deck generated:', newDeck.length, 'cards');
+      setDeck(newDeck);
+      setAppState('IDLE');
+      showSuccess("Baralho pronto para a leitura!");
+      console.log('DEBUG: Shuffle completed successfully');
+    } catch (error) {
+      console.error('DEBUG: Error in shuffle:', error);
+      showError("Erro ao embaralhar o baralho.");
+      setAppState('IDLE');
+    }
   }, [appState, deck]);
 
   // Sortear Cartas
   const drawCards = useCallback(async () => {
-    if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') return;
-
-    // Limpar estado anterior
-    setAppState('DRAWING');
-    setInterpretationText('');
-    setDisplayedText('');
-    setRevealedIndices([]);
-    setAudioUrl(null);
-    if (audioElement) {
-      audioElement.pause();
-      setAudioElement(null);
+    console.log('DEBUG: drawCards called, current state:', appState);
+    
+    if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') {
+      console.log('DEBUG: State not IDLE/COMPLETE, aborting draw');
+      return;
     }
 
-    // Simular o sorteio das cartas
-    showSuccess("Escolhendo suas três cartas do destino...");
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      console.log('DEBUG: Starting draw process');
+      setAppState('DRAWING');
+      setInterpretationText('');
+      setDisplayedText('');
+      setRevealedIndices([]);
+      setAudioUrl(null);
+      if (audioElement) {
+        audioElement.pause();
+        setAudioElement(null);
+      }
 
-    const cards = drawThreeCards(deck.length > 0 ? deck : shuffle(deck));
-    setDrawnCards(cards);
-    setAppState('IDLE'); // Volta para IDLE para permitir revelação manual
-    showSuccess("Três cartas reveladas! Toque em cada uma para descobrir seu destino.");
+      // Simular o sorteio das cartas
+      showSuccess("Escolhendo suas três cartas do destino...");
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      const deckToUse = deck.length > 0 ? deck : [];
+      const cards = drawThreeCards(deckToUse);
+      console.log('DEBUG: Cards drawn:', cards);
+      setDrawnCards(cards);
+      setAppState('IDLE'); // Volta para IDLE para permitir revelação manual
+      showSuccess("Três cartas reveladas! Toque em cada uma para descobrir seu destino.");
+      console.log('DEBUG: Draw completed successfully');
+    } catch (error) {
+      console.error('DEBUG: Error in draw:', error);
+      showError("Erro ao sortear as cartas.");
+      setAppState('IDLE');
+    }
   }, [appState, deck, audioElement]);
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
-    if (appState !== 'IDLE' || !drawnCards[index] || revealedIndices.includes(index)) return;
+    console.log('DEBUG: revealCard called for index:', index, 'current state:', appState);
     
-    // Revelar a carta específica
-    const newRevealedIndices = [...revealedIndices, index];
-    setRevealedIndices(newRevealedIndices);
+    if (appState !== 'IDLE' || !drawnCards[index] || revealedIndices.includes(index)) {
+      console.log('DEBUG: Cannot reveal card - conditions not met');
+      return;
+    }
     
-    showSuccess(`Carta revelada: ${drawnCards[index].name}!`);
-    
-    // Se todas as cartas foram reveladas, iniciar interpretação da IA
-    if (newRevealedIndices.length === 3) {
-      setAppState('WAITING_FOR_AI');
-      generateInterpretation(drawnCards, personalInfo)
-        .then(text => {
-          setInterpretationText(text);
-          setAppState('TYPING');
-        })
-        .catch(error => {
-          console.error("Erro na leitura da IA:", error);
-          showError("O oráculo está momentaneamente indisponível. Tente novamente.");
-          setAppState('IDLE');
-        });
+    try {
+      // Revelar a carta específica
+      const newRevealedIndices = [...revealedIndices, index];
+      console.log('DEBUG: New revealed indices:', newRevealedIndices);
+      setRevealedIndices(newRevealedIndices);
+      
+      showSuccess(`Carta revelada: ${drawnCards[index].name}!`);
+      
+      // Se todas as cartas foram reveladas, iniciar interpretação da IA
+      if (newRevealedIndices.length === 3) {
+        console.log('DEBUG: All cards revealed, starting AI interpretation');
+        setAppState('WAITING_FOR_AI');
+        generateInterpretation(drawnCards, personalInfo)
+          .then(text => {
+            console.log('DEBUG: AI interpretation received:', text.length, 'characters');
+            setInterpretationText(text);
+            setAppState('TYPING');
+          })
+          .catch(error => {
+            console.error("DEBUG: Error in AI reading:", error);
+            showError("O oráculo está momentaneamente indisponível. Tente novamente.");
+            setAppState('IDLE');
+          });
+      }
+    } catch (error) {
+      console.error('DEBUG: Error in revealCard:', error);
+      showError("Erro ao revelar a carta.");
     }
   }, [appState, drawnCards, revealedIndices, personalInfo]);
 
   // Reset da Leitura
   const resetReading = useCallback(() => {
+    console.log('DEBUG: resetReading called');
     setAppState('IDLE');
     setDrawnCards([]);
     setRevealedIndices([]);
@@ -184,6 +227,14 @@ const ReadingArea: React.FC = () => {
   const isAudioReady = isComplete && audioUrl && audioElement;
   const hasDrawnCards = drawnCards.length > 0;
   const showCards = hasDrawnCards;
+
+  console.log('DEBUG: Current render state:', {
+    appState,
+    isReadingActive,
+    hasDrawnCards,
+    revealedIndices,
+    deckLength: deck.length
+  });
 
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
