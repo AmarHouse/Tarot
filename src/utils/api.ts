@@ -133,17 +133,20 @@ const buildSystemPrompt = () => {
 
 **Instruções de Tom e Estilo:**
 1. **Tom Místico e Inspirador:** Use linguagem poética, arquetípica e respeitosa. A leitura deve ser longa, densa e despertar a intuição.
-2. **Estrutura da Resposta:** A interpretação deve ser dividida em 5 parágrafos longos e detalhados, separados por quebras de linha duplas, e deve ser inteiramente em PORTUGUÊS BRASILEIRO.
+2. **Estrutura da Resposta:** A interpretação deve ser dividida em 8 parágrafos longos e detalhados, separados por quebras de linha duplas, e deve ser inteiramente em PORTUGUÊS BRASILEIRO.
 
-**SEÇÕES OBRIGATÓRIAS (5 PARÁGRAFOS):**
+**SEÇÕES OBRIGATÓRIAS (8 PARÁGRAFOS):**
 
-1. **Abertura e Sintonia (Ponto 1 do Protocolo):** Inicie com uma saudação mística e estabeleça a intenção da leitura (autodescoberta, clareza de caminho). Mencione a importância da respiração e do foco na pergunta central. Este parágrafo deve ser envolvente e preparar o consulente para a jornada.
-2. **A Lente do Passado (Raiz e Padrões):** Analise a 1ª carta (Passado) com profundidade simbólica e psicológica. Integre-a com o Ascendente (Ação) e o Sol (Vontade). Descreva a origem da energia atual, padrões repetitivos, lições não resolvidas ou a fundação que levou ao dilema presente. Este parágrafo deve ser detalhado e narrativo.
-3. **O Coração do Presente (Dilema e Desafio):** Analise a 2ª carta (Presente) com profundidade simbólica e psicológica. Integre-a com a Lua (Emoções/Inconsciente). Descreva o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato. Deve oferecer clareza e confirmação sobre a situação atual, identificando tensões internas. Este parágrafo deve ser detalhado e focado no "aqui e agora".
-4. **O Vislumbre do Futuro (Direção e Autonomia) e Conselho (Ponto 4 do Protocolo):** Analise a 3ª carta (Futuro) como uma tendência emergente. Ofereça um conselho prático e espiritual (Conselho e Direcionamento), mostrando quais atitudes ajudam a equilibrar as energias e como transformar o desafio do passado em força para o futuro. Este parágrafo deve ser detalhado e focado em ação e empoderamento.
-5. **Encerramento e Ancoragem (Ponto 5 do Protocolo):** Conclua retomando a intenção inicial e sintetizando o aprendizado obtido. Estimule o consulente a revisitar as cartas e a anotar percepções. Finalize com uma frase de síntese oracular poderosa e memorável.
+1. **Abertura e Sintonia:** Inicie com uma saudação mística e estabeleça a intenção da leitura (autodescoberta, clareza de caminho). Mencione a importância da respiração e do foco na pergunta central. Este parágrafo deve ser envolvente e preparar o consulente para a jornada.
+2. **A Lente do Passado (Raiz e Padrões):** Analise a 1ª carta (Passado) com profundidade simbólica e psicológica. Integre-a com o Ascendente (Ação) e o Sol (Vontade). Descreva a origem da energia atual, padrões repetitivos, lições não resolvidas ou a fundação que levou ao dilema presente.
+3. **O Coração do Presente (Dilema e Desafio):** Analise a 2ª carta (Presente) com profundidade simbólica e psicológica. Integre-a com a Lua (Emoções/Inconsciente). Descreva o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato.
+4. **Análise do Amor e Relacionamentos:** Interprete a dinâmica das três cartas e do mapa astral (especialmente Vênus e Lua) para fornecer insights específicos sobre a vida afetiva, relacionamentos atuais ou a busca por um parceiro.
+5. **Análise de Dinheiro e Prosperidade:** Interprete a dinâmica das três cartas e do mapa astral (especialmente Júpiter e a Casa 2) para fornecer insights específicos sobre a vida material, finanças, carreira e potencial de prosperidade.
+6. **O Vislumbre do Futuro (Direção e Autonomia):** Analise a 3ª carta (Futuro) como uma tendência emergente. Conecte as três cartas em uma síntese narrativa, mostrando a progressão energética e a trajetória de aprendizado.
+7. **Conselho e Direcionamento (Ação Prática):** Ofereça um conselho prático e espiritual, mostrando quais atitudes ajudam a equilibrar as energias e como transformar o desafio do passado em força para o futuro.
+8. **Encerramento e Ancoragem:** Conclua retomando a intenção inicial e sintetizando o aprendizado obtido. Estimule o consulente a revisitar as cartas e a anotar percepções. Finalize com uma frase de síntese oracular poderosa e memorável.
 
-**Restrição:** A resposta final deve conter APENAS o texto dos 5 parágrafos longos, sem títulos de seção e sem formatação de lista. Use apenas quebras de linha duplas para separar os parágrafos.`;
+**Restrição:** A resposta final deve conter APENAS o texto dos 8 parágrafos longos, sem títulos de seção e sem formatação de lista. Use apenas quebras de linha duplas para separar os parágrafos.`;
 };
 
 /**
@@ -176,12 +179,12 @@ As cartas sorteadas são:
 - Ascendente (Máscara/Ação): ${personalInfo.ascendant}
 
 **TAREFA ORACULAR:**
-Gere a interpretação seguindo rigorosamente a estrutura de 5 parágrafos longos e detalhados definida nas instruções do sistema. Integre a simbologia das cartas com os elementos do Mapa Astral para fornecer clareza, direção e autoconhecimento de excelência.`;
+Gere a interpretação seguindo rigorosamente a estrutura de 8 parágrafos longos e detalhados definida nas instruções do sistema. Integre a simbologia das cartas com os elementos do Mapa Astral para fornecer clareza, direção e autoconhecimento de excelência, com foco especial em Amor e Prosperidade.`;
   } else {
     userPrompt += `
 
 **TAREFA ORACULAR:**
-Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das cartas, mantendo o tom místico e inspirador e seguindo a estrutura de 5 parágrafos longos.`;
+Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das cartas, mantendo o tom místico e inspirador e seguindo a estrutura de 8 parágrafos longos, incluindo as análises de Amor e Prosperidade.`;
   }
 
   return userPrompt;
@@ -204,7 +207,7 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
       { role: "user", content: userContent },
     ],
     temperature: 0.8,
-    max_tokens: 1800, // Aumentando o limite de tokens para permitir respostas mais longas
+    max_tokens: 2500, // Aumentado para 2500 tokens para acomodar 8 parágrafos longos
   };
 
   const response = await fetch(TEXT_API_URL, {
