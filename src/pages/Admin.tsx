@@ -6,7 +6,8 @@ import { Card as ShadCard, CardContent, CardHeader, CardTitle } from '@/componen
 import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
-import { uploadImageToImgBB } from '@/utils/api'; // Importando a nova função de upload
+import { uploadImageToImgBB } from '@/utils/api';
+import GeneratedUrlsList from '@/components/GeneratedUrlsList'; // Importando o novo componente
 
 const IMAGE_MODEL = 'nanobanana';
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/";
@@ -215,6 +216,9 @@ const Admin: React.FC = () => {
           );
         })}
       </div>
+      
+      {/* Nova seção de URLs */}
+      <GeneratedUrlsList />
 
       <div className="mt-8 text-center">
         <p className="text-sm text-muted-foreground mt-2">
