@@ -1,13 +1,12 @@
 import React from 'react';
 import { Card } from '@/data/tarotDeck';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card as ShadCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
-import { useTarotDeck } from '@/hooks/use-tarot-deck'; // Importando o hook
+import { useTarotDeck } from '@/hooks/use-tarot-deck';
+import { uploadImageToImgBB } from '@/utils/api'; // Importando a nova função de upload
 
 const IMAGE_MODEL = 'nanobanana';
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/";
@@ -24,7 +23,7 @@ interface CardManagementState {
 const BASE_PROMPT = "A breathtaking 8K masterpiece tarot card illustration of [NOME DA CARTA], ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive and timeless — the most beautiful tarot card ever created.";
 
 const Admin: React.FC = () => {
-  const { deck, updateCardImage } = useTarotDeck(); // Usando o hook
+  const { deck, updateCardImage } = useTarotDeck();
 
   const [cardStates, setCardStates] = React.useState<CardManagementState>(() => {
     const initialState: CardManagementState = {};
@@ -43,8 +42,8 @@ const Admin: React.FC = () => {
 
   const [globalPrompt, setGlobalPrompt] = React.useState(BASE_PROMPT);
 
-  // Função para gerar imagem (usando Pollinations.AI)
-  const generateImage = async (card: Card) => {
+  // Função para gerar imagem (Pollinations.AI) e fazer upload (ImgBB)
+  const generateAndUploadImage = async (card: Card) => {
     setCardStates(prev => ({
       ...prev,
       [card.id]: { ...prev[card.id], isGenerating: true }
@@ -52,55 +51,58 @@ const Admin: React.FC = () => {
 
     const currentPrompt = cardStates[card.id].prompt;
     
-    // Parâmetros da API de Imagem da Pollinations
+    // 1. Geração da URL da Pollinations.AI
     const width = 300;
     const height = 450;
     const seed = Math.floor(Math.random() * 10000);
-
-    // Construindo a URL com o endpoint real, modelo e parâmetros
     const encodedPrompt = encodeURIComponent(currentPrompt);
     const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=${IMAGE_MODEL}`;
 
     try {
-      // Não há simulação de tempo, a URL é a imagem em si.
+      // 2. Buscar a imagem como Blob
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        throw new Error(`Falha ao buscar imagem da Pollinations.AI: ${imageResponse.statusText}`);
+      }
+      const imageBlob = await imageResponse.blob();
       
-      // Verificação de status (opcional, mas bom para garantir que a URL é válida)
-      // Como a Pollinations retorna a imagem diretamente, vamos apenas atualizar o estado.
+      // 3. Converter para Base64 (necessário para ImgBB)
+      const base64Image = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = reader.result as string;
+          // Remove o prefixo 'data:image/jpeg;base64,'
+          resolve(result.split(',')[1]);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(imageBlob);
+      });
+
+      // 4. Fazer upload para ImgBB
+      const permanentUrl = await uploadImageToImgBB(base64Image, card.name);
       
+      // 5. Atualizar o estado local e global
       setCardStates(prev => ({
         ...prev,
         [card.id]: { 
           ...prev[card.id], 
-          imageUrl: imageUrl, 
+          imageUrl: permanentUrl, 
           isGenerating: false 
         }
       }));
-      showSuccess(`URL de imagem para ${card.name} gerada com sucesso!`);
+      
+      // 6. Atualizar o deck global
+      updateCardImage(card.id, permanentUrl);
+
+      showSuccess(`Imagem para ${card.name} gerada e hospedada permanentemente!`);
+
     } catch (error) {
-      console.error("Erro ao gerar URL de imagem:", error);
-      showError(`Falha ao gerar URL de imagem para ${card.name}.`);
+      console.error("Erro no fluxo de geração/upload:", error);
+      showError(`Falha crítica ao gerar/hospedar imagem para ${card.name}. Verifique o console.`);
       setCardStates(prev => ({
         ...prev,
         [card.id]: { ...prev[card.id], isGenerating: false }
       }));
-    }
-  };
-
-  // Função para salvar todas as URLs no estado global do baralho
-  const saveAllUrls = () => {
-    let updatedCount = 0;
-    deck.forEach(card => {
-      const newUrl = cardStates[card.id]?.imageUrl;
-      if (newUrl && newUrl !== card.image) {
-        updateCardImage(card.id, newUrl);
-        updatedCount++;
-      }
-    });
-    
-    if (updatedCount > 0) {
-      showSuccess(`${updatedCount} URLs de cartas atualizadas no baralho da aplicação!`);
-    } else {
-      showSuccess("Nenhuma URL nova para salvar.");
     }
   };
 
@@ -171,6 +173,8 @@ const Admin: React.FC = () => {
                       src={state.imageUrl} 
                       alt={card.name} 
                       className="w-full h-full object-cover" 
+                      // Adicionando key para forçar recarregamento se a URL mudar
+                      key={state.imageUrl}
                     />
                   )}
                 </div>
@@ -183,19 +187,19 @@ const Admin: React.FC = () => {
                 />
                 
                 <Button 
-                  onClick={() => generateImage(card)} 
+                  onClick={() => generateAndUploadImage(card)} 
                   className="w-full"
                   disabled={state.isGenerating}
                 >
                   {state.isGenerating ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Gerando...
+                      Gerando e Hospedando...
                     </>
                   ) : (
                     <>
                       <ImageIcon className="w-4 h-4 mr-2" />
-                      Gerar Imagem (Pollinations)
+                      Gerar e Hospedar Imagem
                     </>
                   )}
                 </Button>
@@ -206,12 +210,8 @@ const Admin: React.FC = () => {
       </div>
 
       <div className="mt-8 text-center">
-        <Button onClick={saveAllUrls} size="lg" className="bg-green-600 hover:bg-green-700">
-          <Upload className="w-5 h-5 mr-2" />
-          Salvar Todas as URLs (Simulação)
-        </Button>
         <p className="text-sm text-muted-foreground mt-2">
-          Na produção, este botão enviaria as novas URLs para o ImgBB e atualizaria o banco de dados.
+          As URLs das imagens são salvas no baralho da aplicação imediatamente após o upload bem-sucedido para o ImgBB.
         </p>
       </div>
     </div>

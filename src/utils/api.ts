@@ -1,10 +1,13 @@
 import { Card } from "@/data/tarotDeck";
+import { showError } from "./toast";
 
-// Chave de API fornecida pelo usuário, usada para autenticação no endpoint OpenAI
+// Chaves de API
 const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
+const IMGBB_API_KEY = "a8ddbba76fb73a08f9d36aa5b7b9cecf";
 
 const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
+const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
 
 /**
  * Interface para informações pessoais do usuário
@@ -19,6 +22,55 @@ interface PersonalInfo {
   zodiacSign: string;
   moonSign: string;
   ascendant: string;
+}
+
+/**
+ * Converte um Blob (arquivo binário) em uma string Base64.
+ */
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      // O resultado é uma string como "data:image/jpeg;base64,..."
+      // Precisamos remover o prefixo "data:image/jpeg;base64,"
+      const base64String = (reader.result as string).split(',')[1];
+      resolve(base64String);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * Faz o upload de uma imagem (em Base64) para o ImgBB.
+ * @param base64Image A imagem codificada em Base64.
+ * @param name O nome da carta para o nome do arquivo.
+ * @returns A URL permanente da imagem hospedada.
+ */
+export async function uploadImageToImgBB(base64Image: string, name: string): Promise<string> {
+  const formData = new FormData();
+  formData.append("key", IMGBB_API_KEY);
+  formData.append("image", base64Image);
+  formData.append("name", name.replace(/\s/g, '_')); // Nome do arquivo
+
+  const response = await fetch(IMGBB_UPLOAD_URL, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ error: 'Unknown ImgBB error' }));
+    console.error("ImgBB Upload Error:", errorData);
+    throw new Error(`Falha ao fazer upload para ImgBB: ${errorData.error?.message || response.statusText}`);
+  }
+
+  const data = await response.json();
+  
+  if (data.success && data.data?.url) {
+    return data.data.url;
+  } else {
+    throw new Error("Resposta do ImgBB inválida ou upload falhou.");
+  }
 }
 
 /**
