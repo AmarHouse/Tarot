@@ -35,14 +35,14 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         
-        // Efeito de alto contraste para o nome: Branco com contorno preto
+        // Configuração para texto APENAS BRANCO (removendo contorno e sombra)
         ctx.fillStyle = 'white'; 
-        ctx.strokeStyle = 'black';
-        ctx.lineWidth = 3; // Contorno mais grosso
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-        ctx.shadowBlur = 5;
-        ctx.shadowOffsetX = 1;
-        ctx.shadowOffsetY = 1;
+        ctx.strokeStyle = 'transparent'; // Removido
+        ctx.lineWidth = 0; // Removido
+        ctx.shadowColor = 'transparent'; // Removido
+        ctx.shadowBlur = 0; // Removido
+        ctx.shadowOffsetX = 0; // Removido
+        ctx.shadowOffsetY = 0; // Removido
 
         // 3. Adicionar o nome da carta (Português)
         const text = cardName.toUpperCase();
@@ -50,11 +50,11 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
         const y = img.height - (fontSize * 1.5); // Posição próxima à base
 
         ctx.fillText(text, x, y);
-        ctx.strokeText(text, x, y); // Adiciona contorno preto
+        // ctx.strokeText(text, x, y); // Contorno removido
 
         // 4. Configurar o estilo do texto para o NÚMERO DA CARTA
         
-        // Limpar sombras para o número
+        // Limpar sombras para o número (já limpo acima, mas garantindo)
         ctx.shadowBlur = 0;
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 0;
@@ -65,7 +65,7 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
             
             ctx.font = `bold ${numberFontSize}px sans-serif`; 
             ctx.fillStyle = 'white';
-            ctx.strokeStyle = '#333333'; // Contorno escuro
+            ctx.strokeStyle = '#333333'; // Mantendo contorno escuro para o número para legibilidade
             ctx.lineWidth = 3;
             
             // Posição no canto superior esquerdo
