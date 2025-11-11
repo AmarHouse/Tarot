@@ -83,7 +83,7 @@ const Admin: React.FC = () => {
     params.append('model', selectedModel);
     params.append('quality', '90');
     params.append('token', POLLINATIONS_API_KEY);
-    
+    params.append('logo', 'false'); // Adicionando parâmetro para remover o logo
 
     const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?${params.toString()}`;
 
