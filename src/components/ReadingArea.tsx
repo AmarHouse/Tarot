@@ -88,8 +88,8 @@ const ReadingArea: React.FC = () => {
       setReadingDate(null); // Limpa a data
       showSuccess("Embaralhando o baralho misticamente...");
       
-      // Animação de shuffle - 2 segundos
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Animação de shuffle - 4 segundos (DOBRO DO TEMPO)
+      await new Promise(resolve => setTimeout(resolve, 4000));
       
       shuffle(deck);
       

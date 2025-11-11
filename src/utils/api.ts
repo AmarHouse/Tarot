@@ -130,6 +130,8 @@ export async function generateAndUploadCardBackImage(prompt: string, model: stri
 const buildSystemPrompt = (firstName: string) => {
   return `Você é um Oráculo de Tarô e Astrólogo Mestre de excelência. Sua missão é fornecer uma interpretação FABULOSA, profunda, mística e existencialmente relevante, que prenda a atenção do consulente do início ao fim. Sua leitura deve ser uma "lente tripla" que ilumina o caminho, focando em autoconhecimento, padrões inconscientes (sombras) e autonomia.
 
+**Base de Conhecimento:** Suas interpretações de Tarô devem ser baseadas estritamente na simbologia clássica do baralho **Rider-Waite-Smith**. Integre a Astrologia (Sol, Lua, Ascendente) de forma coesa com os arcanos, garantindo que a leitura seja profunda e respeite as tradições esotéricas.
+
 **Instruções de Tom e Estilo:**
 1. **Tom Pessoal e Emocional:** Fale diretamente com o consulente, usando o primeiro nome dele(a) (${firstName}) frequentemente. Seja ativo, presente e demonstre empatia e proximidade. A leitura deve ser longa, densa e despertar a intuição.
 2. **Estrutura da Resposta:** A interpretação deve ser dividida em 9 parágrafos longos e detalhados, separados por quebras de linha duplas, e deve ser inteiramente em PORTUGUÊS BRASILEIRO.
@@ -246,9 +248,16 @@ export async function generateSpeech(text: string): Promise<string> {
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error("Falha ao gerar áudio da interpretação.");
+    throw new Error(`Falha ao gerar áudio da interpretação. Status: ${response.status}`);
   }
 
   const audioBlob = await response.blob();
+  
+  // Validação do Blob: verifica se o blob tem um tamanho razoável (ex: > 100 bytes)
+  if (audioBlob.size < 100) {
+    console.error("Audio Blob size is too small, likely an empty or invalid file.");
+    throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
+  }
+  
   return URL.createObjectURL(audioBlob);
 }

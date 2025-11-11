@@ -21,24 +21,27 @@ export async function downloadReadingAsPDF(elementId: string, filename: string) 
   });
 
   const imgData = canvas.toDataURL('image/jpeg', 1.0);
-  const pdf = new jsPDF('p', 'mm', 'a4');
   
-  const imgWidth = 210; // A4 width in mm
-  const pageHeight = 297; // A4 height in mm
-  const imgHeight = (canvas.height * imgWidth) / canvas.width;
+  // Dimensões A4 em mm
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const pdfWidth = pdf.internal.pageSize.getWidth();
+  const pdfHeight = pdf.internal.pageSize.getHeight();
+  
+  // Calcular a altura da imagem no PDF mantendo a proporção
+  const imgHeight = (canvas.height * pdfWidth) / canvas.width;
   let heightLeft = imgHeight;
   let position = 0;
 
   // 2. Adicionar a primeira página
-  pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-  heightLeft -= pageHeight;
+  pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeight);
+  heightLeft -= pdfHeight;
 
   // 3. Adicionar páginas adicionais se o conteúdo for maior que A4
-  while (heightLeft >= 0) {
+  while (heightLeft > 0) {
     position = heightLeft - imgHeight;
     pdf.addPage();
-    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
+    pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, imgHeight);
+    heightLeft -= pdfHeight;
   }
 
   // 4. Baixar o PDF
