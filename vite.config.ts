@@ -14,4 +14,7 @@ export default defineConfig(() => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  optimizeDeps: {
+    include: ["lamejs"], // Adicionando lamejs aos deps a serem otimizados
+  },
 }));
