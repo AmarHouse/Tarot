@@ -53,6 +53,7 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
   const sampleRate = audioBuffer.sampleRate;
   
   // O bitrate 128 é um bom padrão para voz
+  // A inicialização do Mp3Encoder deve resolver a dependência interna do MPEGMode
   const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128); 
   
   const samplesLeft = audioBuffer.getChannelData(0);
@@ -112,6 +113,12 @@ export async function processAndConcatenateAudio(audioBlobs: Blob[]): Promise<Bl
   }
 
   const buffers = await Promise.all(audioBlobs.map(decodeAudioBlob));
+  
+  // Verifica se há buffers e se a taxa de amostragem é consistente
+  if (buffers.length === 0 || buffers.some(b => b.sampleRate !== buffers[0].sampleRate)) {
+      throw new Error("Taxas de amostragem inconsistentes ou buffers vazios.");
+  }
+  
   const sampleRate = buffers[0].sampleRate;
 
   const concatenatedBuffer = concatenateAudioBuffers(buffers, sampleRate);
