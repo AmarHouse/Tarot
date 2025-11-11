@@ -30,9 +30,16 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
   
+  // 1. Definir o modo de áudio numericamente para evitar ReferenceError: MPEGMode is not defined
+  // 1 (Mono) ou 3 (Stereo) são os valores internos que o lamejs espera.
+  const LAME_MODE_MONO = 1;
+  const LAME_MODE_STEREO = 3;
+  
+  const mode = numberOfChannels === 1 ? LAME_MODE_MONO : LAME_MODE_STEREO;
+  
   // O bitrate 128 é um bom padrão para voz
-  // Tentativa de inicialização com 3 argumentos, deixando o lamejs inferir o modo
-  const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128); 
+  // 2. Inicialização com 4 argumentos (channels, samplerate, kbps, mode)
+  const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128, mode); 
   
   const samplesLeft = audioBuffer.getChannelData(0);
   const samplesRight = numberOfChannels > 1 ? audioBuffer.getChannelData(1) : samplesLeft;
