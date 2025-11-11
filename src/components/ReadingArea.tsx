@@ -74,6 +74,7 @@ const ReadingArea: React.FC = () => {
               if (!audioPlayerRef.current) {
                 audioPlayerRef.current = new Audio();
                 audioPlayerRef.current.volume = 1.0;
+                audioPlayerRef.current.loop = true; // <--- Adicionado loop aqui
               }
               audioPlayerRef.current.src = url;
               audioPlayerRef.current.load();
