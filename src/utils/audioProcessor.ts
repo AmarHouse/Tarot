@@ -1,5 +1,5 @@
 // Importa a biblioteca lamejs
-import { Mp3Encoder } from 'lamejs';
+import * as Lamejs from 'lamejs';
 
 function decodeAudioBlob(audioBlob: Blob): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
@@ -48,13 +48,13 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
  * @returns O Blob MP3.
  */
 function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  // Usando Mp3Encoder diretamente da importação
+  // Usando Lamejs.Mp3Encoder
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
   
   // O bitrate 128 é um bom padrão para voz
-  // A inicialização do Mp3Encoder deve resolver a dependência interna do MPEGMode
-  const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128); 
+  // Usando Lamejs.Mp3Encoder
+  const mp3encoder = new Lamejs.Mp3Encoder(numberOfChannels, sampleRate, 128); 
   
   const samplesLeft = audioBuffer.getChannelData(0);
   const samplesRight = numberOfChannels > 1 ? audioBuffer.getChannelData(1) : samplesLeft;
