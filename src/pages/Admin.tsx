@@ -34,9 +34,8 @@ interface CardManagementState {
   };
 }
 
-// Prompt modificado para focar na arte e evitar texto/rótulos
-// O placeholder agora usa o nome em inglês (englishName)
-const BASE_PROMPT = "A breathtaking 8K masterpiece illustration of [ENGLISH_CARD_NAME] tarot card, ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive e timeless, NO TEXT, NO LABELS, NO WRITING, NO NUMBERS, NO LETTERS — the most beautiful tarot card ever created.";
+// NOVO PROMPT: Focado em iconografia e simbolismo Rider-Waite-Smith
+const BASE_PROMPT = "A highly detailed, 8K masterpiece illustration of the [ENGLISH_CARD_NAME] tarot card, strictly adhering to the traditional Rider-Waite-Smith iconography and symbolism. Ensure all essential elements (e.g., objects, figures, setting) are clearly visible and accurate to the classic deck. Style: ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism. NO TEXT, NO LABELS, NO WRITING, NO NUMBERS, NO LETTERS — the most beautiful and accurate tarot card ever created.";
 
 const Admin: React.FC = () => {
   const { deck, updateCardImage } = useTarotDeck();

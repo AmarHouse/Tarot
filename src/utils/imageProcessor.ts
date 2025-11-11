@@ -35,12 +35,12 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         
-        // Efeito Dourado/Místico para o nome
-        ctx.fillStyle = '#FFD700'; // Ouro
+        // Efeito de alto contraste para o nome: Branco com contorno preto
+        ctx.fillStyle = 'white'; 
         ctx.strokeStyle = 'black';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 3; // Contorno mais grosso
         ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 5;
         ctx.shadowOffsetX = 1;
         ctx.shadowOffsetY = 1;
 
@@ -63,7 +63,7 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
             const numberText = cardNumber.toString().padStart(2, '0');
             const numberFontSize = Math.floor(img.height * 0.08); // Maior
             
-            ctx.font = `bold ${numberFontSize}px sans-serif`; // Mantendo sans-serif para números, mas maior
+            ctx.font = `bold ${numberFontSize}px sans-serif`; 
             ctx.fillStyle = 'white';
             ctx.strokeStyle = '#333333'; // Contorno escuro
             ctx.lineWidth = 3;
