@@ -9,9 +9,8 @@ import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { useTarotDeck } from '@/hooks/use-tarot-deck'; // Importando o hook
 
-// Simulação de variável de ambiente para a chave de API
-const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
 const IMAGE_MODEL = 'nanobanana';
+const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/";
 
 // Estado local para simular o gerenciamento de cartas
 interface CardManagementState {
@@ -44,7 +43,7 @@ const Admin: React.FC = () => {
 
   const [globalPrompt, setGlobalPrompt] = React.useState(BASE_PROMPT);
 
-  // Função simulada para gerar imagem (usando Pollinations.AI)
+  // Função para gerar imagem (usando Pollinations.AI)
   const generateImage = async (card: Card) => {
     setCardStates(prev => ({
       ...prev,
@@ -58,12 +57,15 @@ const Admin: React.FC = () => {
     const height = 450;
     const seed = Math.floor(Math.random() * 10000);
 
-    // Construindo a URL com o novo modelo e a chave de API
-    const imageUrl = `https://pollinations.ai/p/${encodeURIComponent(currentPrompt)}?width=${width}&height=${height}&seed=${seed}&model=${IMAGE_MODEL}&token=${POLLINATIONS_API_KEY}`;
+    // Construindo a URL com o endpoint real, modelo e parâmetros
+    const encodedPrompt = encodeURIComponent(currentPrompt);
+    const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=${IMAGE_MODEL}`;
 
     try {
-      // Simulação de tempo de geração
-      await new Promise(resolve => setTimeout(resolve, 3000)); 
+      // Não há simulação de tempo, a URL é a imagem em si.
+      
+      // Verificação de status (opcional, mas bom para garantir que a URL é válida)
+      // Como a Pollinations retorna a imagem diretamente, vamos apenas atualizar o estado.
       
       setCardStates(prev => ({
         ...prev,
@@ -73,10 +75,10 @@ const Admin: React.FC = () => {
           isGenerating: false 
         }
       }));
-      showSuccess(`Imagem para ${card.name} gerada com sucesso!`);
+      showSuccess(`URL de imagem para ${card.name} gerada com sucesso!`);
     } catch (error) {
-      console.error("Erro ao gerar imagem:", error);
-      showError(`Falha ao gerar imagem para ${card.name}.`);
+      console.error("Erro ao gerar URL de imagem:", error);
+      showError(`Falha ao gerar URL de imagem para ${card.name}.`);
       setCardStates(prev => ({
         ...prev,
         [card.id]: { ...prev[card.id], isGenerating: false }
