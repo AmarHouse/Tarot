@@ -109,7 +109,7 @@
     );
     background-size: 600% 600%; /* Aumenta o tamanho para criar 'riscos' ou grandes manchas */
     animation: cosmic-flow 15s ease infinite; /* Animação mais rápida (15s) */
-    @apply text-foreground min-h-screen;
+    @apply text-foreground min-h-screen text-sm sm:text-base; /* Ajuste de tamanho de fonte base */
   }
 }
 

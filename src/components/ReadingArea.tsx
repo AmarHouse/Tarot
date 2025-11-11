@@ -254,9 +254,9 @@ const ReadingArea: React.FC = () => {
   if (appState === 'PERSONAL_INFO') {
     return (
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-serif mb-4 text-primary">Oráculo de Tarô Digital</h1>
-          <p className="text-lg text-muted-foreground">
+        <div className="text-center mb-6 sm:mb-8">
+          <h1 className="text-3xl sm:text-4xl font-serif mb-2 sm:mb-4 text-primary">Oráculo de Tarô Digital</h1>
+          <p className="text-base sm:text-lg text-muted-foreground">
             Bem-vindo ao seu consultório místico. Para uma leitura personalizada completa, precisamos de suas informações astrológicas precisas.
           </p>
         </div>
@@ -269,14 +269,14 @@ const ReadingArea: React.FC = () => {
   }
 
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto">
+    <div className="p-2 md:p-8 max-w-6xl mx-auto"> {/* Reduzindo padding em mobile */}
       {/* Saudação personalizada com mapa astral */}
       {personalInfo && (
-        <div className="text-center mb-6 space-y-2 p-3 border-b border-primary/20">
+        <div className="text-center mb-4 sm:mb-6 space-y-1 p-3 border-b border-primary/20">
           <p className="text-lg font-serif text-primary">
             {personalInfo.name}
           </p>
-          <p className="text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
+          <p className="text-xs sm:text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
             <span>☀️ Sol: {personalInfo.zodiacSign}</span>
             <span>🌙 Lua: {personalInfo.moonSign}</span>
             <span>⬆️ Asc: {personalInfo.ascendant}</span>
@@ -296,8 +296,8 @@ const ReadingArea: React.FC = () => {
             id="start-screen" 
             className="text-center transition-opacity duration-500"
           >
-            <h2 className="text-3xl font-serif mb-4 text-primary">O Baralho Cósmico Está em Movimento</h2>
-            <p className="text-lg mb-8 text-muted-foreground">
+            <h2 className="text-2xl sm:text-3xl font-serif mb-3 text-primary">O Baralho Cósmico Está em Movimento</h2>
+            <p className="text-base sm:text-lg mb-6 text-muted-foreground">
               Concentre-se em sua pergunta mais profunda. O momento certo para a revelação é guiado pela sua intuição.
             </p>
             
@@ -305,15 +305,15 @@ const ReadingArea: React.FC = () => {
             <img 
               src={ORACLE_IMAGE_URL} 
               alt="Oráculo" 
-              className="w-24 h-24 rounded-full object-cover mx-auto mb-8 border-4 border-primary shadow-xl animate-pulse"
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-6 border-4 border-primary shadow-xl animate-pulse"
             />
 
-            <div className="flex justify-center items-center h-64 my-10 relative">
+            <div className="flex justify-center items-center h-56 sm:h-64 my-8 relative"> {/* Altura ajustada */}
               {/* Simulação de pilha de cartas se movendo e sobrepondo */}
               {[...Array(5)].map((_, i) => (
                 <div 
                   key={i}
-                  className="absolute w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50 shuffling-animation"
+                  className="absolute w-[120px] h-[180px] sm:w-[150px] sm:h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50 shuffling-animation"
                   style={{
                     // Ajustando a posição inicial para criar a pilha
                     transform: `translate(${i * 2 - 4}px, ${i * 2 - 4}px) rotate(${i * 1 - 2}deg)`,
@@ -331,7 +331,7 @@ const ReadingArea: React.FC = () => {
               id="draw-btn"
               onClick={drawCards} 
               size="lg" 
-              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-xl mt-8 text-lg px-8 py-6"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-xl mt-6 text-base sm:text-lg px-6 py-5"
               disabled={isDrawing || isWaitingForAI || isComplete}
             >
               Tirar 3 cartas
@@ -342,8 +342,8 @@ const ReadingArea: React.FC = () => {
         {/* Cartas Sorteadas */}
         {(hasDrawnCards || isDrawing || isRevealing || isWaitingForAI || isComplete) && !isShufflingIdle && (
           <>
-            <h2 className="text-3xl font-serif font-bold text-center mb-8 text-primary">O Caminho Revelado</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-8 mb-10">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-center mb-6 text-primary">O Caminho Revelado</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-6 sm:gap-8 mb-8 sm:mb-10">
               {['Passado', 'Presente', 'Futuro'].map((position, index) => (
                 <TarotCard
                   key={index}
@@ -359,38 +359,38 @@ const ReadingArea: React.FC = () => {
 
         {/* Loading da IA */}
         {isWaitingForAI && (
-          <div id="ai-loading" className="text-center my-8 p-6 bg-secondary border border-primary/50 rounded-lg shadow-inner">
-            <Loader2 className="w-8 h-8 animate-spin inline-block mr-3 text-primary" />
-            <span className="text-lg font-medium text-secondary-foreground">O Oráculo está tecendo a tapeçaria do seu destino...</span>
+          <div id="ai-loading" className="text-center my-6 p-4 bg-secondary border border-primary/50 rounded-lg shadow-inner">
+            <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin inline-block mr-3 text-primary" />
+            <span className="text-base sm:text-lg font-medium text-secondary-foreground">O Oráculo está tecendo a tapeçaria do seu destino...</span>
           </div>
         )}
 
         {/* Interpretação */}
         {(displayedText.length > 0 || isComplete) && (
-          <div className="mt-10 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl">
-            <h3 className="text-2xl font-serif font-bold mb-4 text-primary border-b border-primary/50 pb-2">A Mensagem do Oráculo:</h3>
-            <p id="interpretation" className="interpretation whitespace-pre-wrap text-card-foreground leading-relaxed min-h-16 text-lg">
+          <div className="mt-8 p-4 sm:p-8 bg-card border border-primary/30 rounded-xl shadow-2xl">
+            <h3 className="text-xl sm:text-2xl font-serif font-bold mb-3 text-primary border-b border-primary/50 pb-2">A Mensagem do Oráculo:</h3>
+            <p id="interpretation" className="interpretation whitespace-pre-wrap text-card-foreground leading-relaxed min-h-16 text-base sm:text-lg">
               {displayedText}
             </p>
             
-            <div className="flex justify-end space-x-4 mt-8 flex-wrap gap-2">
+            <div className="flex justify-end space-x-2 sm:space-x-4 mt-6 sm:mt-8 flex-wrap gap-2">
               {/* Botão Baixar Consulta (PDF) */}
               <Button
                 id="download-pdf-btn"
                 onClick={handleDownloadPDF}
                 disabled={!isComplete || isPdfGenerating}
                 variant="secondary"
-                className="border border-primary/50 text-primary hover:bg-secondary/80"
+                className="border border-primary/50 text-primary hover:bg-secondary/80 text-xs sm:text-sm"
               >
                 {isPdfGenerating ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Processando Consulta...
+                    Processando...
                   </>
                 ) : (
                   <>
                     <Download className="w-4 h-4 mr-2" />
-                    Baixar Consulta (PDF)
+                    Baixar PDF
                   </>
                 )}
               </Button>
@@ -401,14 +401,14 @@ const ReadingArea: React.FC = () => {
                 onClick={handlePlayAudio}
                 disabled={!isAudioReady || isAudioGenerating}
                 className={cn(
-                  "text-white",
+                  "text-white text-xs sm:text-sm",
                   isAudioReady ? "bg-green-600 hover:bg-green-700" : "bg-gray-500 cursor-not-allowed"
                 )}
               >
                 {isAudioGenerating ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Processando Áudio...
+                    Áudio...
                   </>
                 ) : (
                   <>
@@ -424,7 +424,7 @@ const ReadingArea: React.FC = () => {
                 onClick={handleDownloadAudio}
                 disabled={!isAudioReady || isAudioGenerating}
                 variant="outline"
-                className="border border-primary/50 text-primary hover:bg-secondary/80"
+                className="border border-primary/50 text-primary hover:bg-secondary/80 text-xs sm:text-sm"
               >
                 <Music className="w-4 h-4 mr-2" />
                 Baixar Áudio
@@ -435,8 +435,8 @@ const ReadingArea: React.FC = () => {
 
         {/* Instruções quando cartas estão sorteadas mas não reveladas */}
         {isRevealing && revealedIndices.length < 3 && (
-          <div className="text-center my-8 p-4 bg-secondary border border-primary/50 rounded-lg shadow-md">
-            <p className="text-xl font-serif text-primary mb-2">✨ Toque em qualquer carta para revelar seu destino!</p>
+          <div className="text-center my-6 p-3 bg-secondary border border-primary/50 rounded-lg shadow-md">
+            <p className="text-base sm:text-xl font-serif text-primary mb-1">✨ Toque em qualquer carta para revelar seu destino!</p>
           </div>
         )}
       </div>

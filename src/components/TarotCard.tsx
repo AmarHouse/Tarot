@@ -22,9 +22,9 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
   });
 
   return (
-    <div className="flex flex-col items-center space-y-3 w-full max-w-[200px] mx-auto">
+    <div className="flex flex-col items-center space-y-2 sm:space-y-3 w-full max-w-[180px] sm:max-w-[200px] mx-auto"> {/* Reduzindo max-width em mobile */}
       {/* Usando bg-primary (dourado) e text-primary-foreground (escuro) para alto contraste */}
-      <h3 className="text-lg font-serif font-semibold text-primary-foreground bg-primary px-4 py-1 rounded-full shadow-md border border-primary/50">
+      <h3 className="text-base sm:text-lg font-serif font-semibold text-primary-foreground bg-primary px-3 py-0.5 sm:px-4 sm:py-1 rounded-full shadow-md border border-primary/50">
         {position}
       </h3>
       
@@ -38,7 +38,7 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
           onReveal();
         }}
       >
-        <div className="card-inner relative w-full h-64 sm:h-72">
+        <div className="card-inner relative w-full h-56 sm:h-72"> {/* Altura ajustada para mobile */}
           {/* Verso da Carta */}
           <div className="card-back absolute inset-0 border-4 border-primary/50 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
             {cardBackImage ? (
@@ -52,7 +52,7 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
                 }}
               />
             ) : (
-              <Sparkles className="w-12 h-12 text-primary opacity-70 animate-pulse" />
+              <Sparkles className="w-10 h-10 sm:w-12 sm:h-12 text-primary opacity-70 animate-pulse" />
             )}
           </div>
 
@@ -72,7 +72,7 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
               ) : (
                 <div className="w-full h-full bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
                   <div className="text-center">
-                    <Sparkles className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-primary mx-auto mb-1 sm:mb-2" />
                     <p className="text-xs text-primary">Toque para Revelar</p>
                   </div>
                 </div>
@@ -87,7 +87,7 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
       </div>
       
       {/* Nome da Carta (Visível apenas quando revelada) */}
-      <p className={cn("text-center font-serif font-medium transition-opacity duration-500 min-h-6 text-primary", isRevealed ? "opacity-100" : "opacity-0")}>
+      <p className={cn("text-sm sm:text-base text-center font-serif font-medium transition-opacity duration-500 min-h-5 text-primary", isRevealed ? "opacity-100" : "opacity-0")}>
         {card?.name || '...'}
       </p>
       
