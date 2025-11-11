@@ -149,7 +149,10 @@ const buildSystemPrompt = (firstName: string) => {
 8. **Encerramento e Ancoragem:** Conclua retomando a intenção inicial e sintetizando o aprendizado obtido. Estimule o consulente a revisitar as cartas e a anotar percepções. Finalize com uma frase de síntese oracular poderosa e memorável.
 9. **Síntese Astrológica Final (Conhecimento e Saciedade):** Dedique este parágrafo final para re-cercar os assuntos de interesse do consulente (Amor, Dinheiro, Propósito) através da lente astrológica. Fale sobre como o Sol, a Lua e o Ascendente de ${firstName} interagem com as energias das cartas sorteadas, fornecendo um conhecimento adicional e profundo sobre o mapa natal e como ele influencia a jornada atual.
 
-**Restrição Final para Narração:** A resposta final deve conter APENAS o texto dos 9 parágrafos longos, sem títulos de seção, sem formatação de lista, e sem qualquer introdução ou comentário que não seja parte da interpretação mística. O texto deve ser puro e pronto para ser lido em voz alta. Use apenas quebras de linha duplas para separar os parágrafos.`;
+**Restrição Final para Narração:** A resposta final deve conter APENAS o texto dos 9 parágrafos longos, sem títulos de seção, sem formatação de lista, e sem qualquer introdução ou comentário que não seja parte da interpretação mística. O texto deve ser puro e pronto para ser lido em voz alta. Use apenas quebras de linha duplas para separar os parágrafos.
+
+**INSTRUÇÃO DE VOZ:** Você é um motor de narração para português brasileiro. Sua função é ler o texto fornecido em voz alta. Não adicione comentários, introduções ou conclusões. Apenas narre o conteúdo como um oráculo de tarôt.
+`;
 };
 
 /**
@@ -243,9 +246,12 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
  * @returns Uma Promise que resolve para a URL do Blob WAV concatenado.
  */
 export async function generateSpeech(text: string): Promise<string> {
+  // Limpa o texto de qualquer formatação Markdown ou espaços extras
+  const cleanedText = text.replace(/\*\*/g, '').trim();
+  
   // Divide o texto em parágrafos, usando quebras de linha duplas como delimitador
   // Filtra parágrafos vazios e garante que o texto não seja muito longo para a URL
-  const paragraphs = text.split('\n\n')
+  const paragraphs = cleanedText.split('\n\n')
     .map(p => p.trim())
     .filter(p => p.length > 0);
   
@@ -253,6 +259,7 @@ export async function generateSpeech(text: string): Promise<string> {
     throw new Error("O texto da interpretação está vazio ou não pôde ser dividido em parágrafos.");
   }
 
+  // Usando a voz 'nova' (OpenAI) e definindo o idioma como PT-BR no prompt de texto
   const voice = "nova";
   const speed = 0.9;
   
@@ -261,7 +268,8 @@ export async function generateSpeech(text: string): Promise<string> {
   for (const paragraph of paragraphs) {
     const encodedText = encodeURIComponent(paragraph);
     // Endpoint de áudio da Pollinations
-    const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}`;
+    // Adicionando o parâmetro 'language=pt-BR' para tentar forçar o idioma, embora a documentação da Pollinations não o mencione explicitamente para o modelo openai-audio, pode ajudar.
+    const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR`;
 
     try {
       const response = await fetch(url);
