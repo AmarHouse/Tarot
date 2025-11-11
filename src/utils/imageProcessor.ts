@@ -27,22 +27,22 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
         ctx.drawImage(img, 0, 0, img.width, img.height);
 
         // 2. Configurar o estilo do texto para o NOME DA CARTA (Místico)
-        const fontSize = Math.floor(img.height * 0.05); // 5% da altura
+        const fontSize = Math.floor(img.height * 0.055); // Aumentando um pouco o tamanho (de 0.05 para 0.055)
         const fontStyle = 'bold';
-        const fontFamily = 'Georgia, serif'; // Fonte mais clássica e elegante
+        const fontFamily = 'Arial, sans-serif'; // Alterando para uma fonte sans-serif limpa
         
         ctx.font = `${fontStyle} ${fontSize}px ${fontFamily}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         
-        // Configuração para texto APENAS BRANCO (removendo contorno e sombra)
+        // Configuração para texto APENAS BRANCO (sem contorno e sombra)
         ctx.fillStyle = 'white'; 
-        ctx.strokeStyle = 'transparent'; // Removido
-        ctx.lineWidth = 0; // Removido
-        ctx.shadowColor = 'transparent'; // Removido
-        ctx.shadowBlur = 0; // Removido
-        ctx.shadowOffsetX = 0; // Removido
-        ctx.shadowOffsetY = 0; // Removido
+        ctx.strokeStyle = 'transparent'; 
+        ctx.lineWidth = 0; 
+        ctx.shadowColor = 'transparent'; 
+        ctx.shadowBlur = 0; 
+        ctx.shadowOffsetX = 0; 
+        ctx.shadowOffsetY = 0; 
 
         // 3. Adicionar o nome da carta (Português)
         const text = cardName.toUpperCase();
@@ -50,7 +50,6 @@ export function addTextToImage(imageBlob: Blob, cardName: string, cardNumber: nu
         const y = img.height - (fontSize * 1.5); // Posição próxima à base
 
         ctx.fillText(text, x, y);
-        // ctx.strokeText(text, x, y); // Contorno removido
 
         // 4. Configurar o estilo do texto para o NÚMERO DA CARTA
         
