@@ -48,13 +48,14 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
  * @returns O Blob MP3.
  */
 function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  // Usando Lamejs.Mp3Encoder
+  // Acessando Mp3Encoder através do objeto Lamejs importado
+  const Mp3Encoder = Lamejs.Mp3Encoder;
+  
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
   
   // O bitrate 128 é um bom padrão para voz
-  // Usando Lamejs.Mp3Encoder
-  const mp3encoder = new Lamejs.Mp3Encoder(numberOfChannels, sampleRate, 128); 
+  const mp3encoder = new Mp3Encoder(numberOfChannels, sampleRate, 128); 
   
   const samplesLeft = audioBuffer.getChannelData(0);
   const samplesRight = numberOfChannels > 1 ? audioBuffer.getChannelData(1) : samplesLeft;
