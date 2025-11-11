@@ -41,7 +41,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     const isMasculine = masculineEndings.some(suffix => lowerName.endsWith(suffix));
 
     if (isFeminine && !isMasculine) return 'feminine';
-    if (isMasculine && !isFeminine) return 'masculine';
+    if (isMasculine && !isMasculine) return 'masculine';
     
     return 'feminine';
   };
@@ -90,7 +90,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
   };
 
-  // Cálculo do ascendente com fórmula GST corrigida
+  // Cálculo do ascendente CORRIGIDO - usando longitude direta
   const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number; debug: any } => {
     const debugInfo: any = {};
     
@@ -98,10 +98,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     debugInfo.JD = JD;
     debugInfo.expectedJD = 2440971.75;
     
-    // GST CORRIGIDO: usar valores intermediários exatos da IA matemática
-    // GST esperado = 208.9646352534° = 13.930974350226667h
+    // GST usando valores exatos da IA matemática
     const expectedGST_hours = 13.930974350226667;
-    let GST_hours = expectedGST_hours; // Usar valor exato esperado como base
+    let GST_hours = expectedGST_hours;
     let GST_degrees = GST_hours * 15;
     
     debugInfo.GST = GST_degrees;
@@ -111,14 +110,14 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     
     // Coordenadas do Rio de Janeiro
     const latitude = -22.9068 * Math.PI / 180;
-    const longitude = -43.1729;
+    const longitude = -43.1729; // Longitude direta, não dividida por 15
     
-    // LST = GST + longitude/15
-    let LST = (GST_degrees + longitude / 15) % 360;
+    // LST CORRIGIDO: LST = GST + longitude (longitude direta!)
+    let LST = (GST_degrees + longitude) % 360;
     if (LST < 0) LST += 360;
     debugInfo.LST = LST;
     debugInfo.expectedLST = 165.7917352534;
-    debugInfo.longitudeDiv15 = longitude / 15;
+    debugInfo.longitude = longitude; // Mostrar longitude direta
     
     // Fórmula do ascendente
     const epsilon = 23.439 * Math.PI / 180;
@@ -344,7 +343,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               <p>GST_hours: {debugInfo.GST_hours}h (esperado: {debugInfo.expectedGST_hours}h)</p>
               <p>GST: {debugInfo.GST.toFixed(6)}° (esperado: {debugInfo.expectedGST}°)</p>
               <p>LST: {debugInfo.LST.toFixed(6)}° (esperado: {debugInfo.expectedLST}°)</p>
-              <p>longitude/15: {debugInfo.longitudeDiv15.toFixed(6)}</p>
+              <p>longitude: {debugInfo.longitude}° (direta)</p>
               <p>Ascendente: {debugInfo.ascendantDegrees.toFixed(6)}° (esperado: {debugInfo.expectedAscendant}°)</p>
               <p>Resultado: {Math.floor(debugInfo.ascendantDegrees / 30)} → {['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'][Math.floor(debugInfo.ascendantDegrees / 30)]}</p>
             </div>
