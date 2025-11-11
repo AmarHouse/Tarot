@@ -1,20 +1,3 @@
-import * as lamejs from 'lamejs';
-
-// --- FIX para lamejs ReferenceError: Constantes globais ---
-// O lamejs espera que certas constantes estejam globalmente disponíveis.
-// Definimos todas as constantes necessárias (MPEGMode, MPEGChannelMode, Lame)
-// no escopo global (globalThis) usando as referências do objeto lamejs importado.
-if (typeof globalThis.MPEGMode === 'undefined') {
-  globalThis.MPEGMode = lamejs.MPEGMode;
-}
-if (typeof globalThis.MPEGChannelMode === 'undefined') {
-  globalThis.MPEGChannelMode = lamejs.MPEGChannelMode;
-}
-if (typeof globalThis.Lame === 'undefined') {
-    globalThis.Lame = lamejs.Lame;
-}
-// -------------------------------------------------------------
-
 /**
  * Decodifica um Blob de áudio (MP3) em um AudioBuffer.
  * @param audioBlob O Blob de áudio.
@@ -45,11 +28,13 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
     throw new Error("Nenhum buffer de áudio para concatenar.");
   }
 
+  // @ts-ignore
+  const audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate });
+  
   // Calcula o comprimento total
   const totalLength = buffers.reduce((sum, buffer) => sum + buffer.length, 0);
 
-  // @ts-ignore
-  const outputBuffer = new (window.AudioContext || window.webkitAudioContext)({ sampleRate }).createBuffer(
+  const outputBuffer = audioContext.createBuffer(
     buffers[0].numberOfChannels,
     totalLength,
     sampleRate
@@ -68,68 +53,75 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
 }
 
 /**
- * Codifica um AudioBuffer em um Blob MP3 usando lamejs.
- * @param audioBuffer O AudioBuffer a ser codificado.
- * @returns Uma Promise que resolve para o Blob MP3.
+ * Escreve o cabeçalho WAV.
+ * @param view DataView para escrever.
+ * @param offset O deslocamento inicial.
+ * @param string A string a ser escrita.
  */
-function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  // Usando lamejs.Mp3Encoder
-  const mp3Encoder = new lamejs.Mp3Encoder(
-    audioBuffer.numberOfChannels, 
-    audioBuffer.sampleRate, 
-    128 // Bitrate (kbps)
-  );
-
-  const mp3Data: Int8Array[] = [];
-  const channelData = [];
-  for (let i = 0; i < audioBuffer.numberOfChannels; i++) {
-    channelData.push(audioBuffer.getChannelData(i));
+function writeString(view: DataView, offset: number, string: string) {
+  for (let i = 0; i < string.length; i++) {
+    view.setUint8(offset + i, string.charCodeAt(i));
   }
-
-  const blockSize = 1152; // Tamanho de bloco padrão para lamejs
-  const numSamples = audioBuffer.length;
-  
-  for (let i = 0; i < numSamples; i += blockSize) {
-    const sample = [];
-    for (let c = 0; c < audioBuffer.numberOfChannels; c++) {
-      // Pega o bloco de amostras para cada canal
-      sample.push(channelData[c].subarray(i, i + blockSize));
-    }
-
-    // Converte float32 para int16 (necessário para lamejs)
-    const left = sample[0];
-    const right = audioBuffer.numberOfChannels > 1 ? sample[1] : left;
-    
-    // lamejs espera Int16Array
-    const left16 = new Int16Array(left.length);
-    const right16 = new Int16Array(right.length);
-    
-    for (let k = 0; k < left.length; k++) {
-        left16[k] = Math.max(-32768, Math.min(32767, left[k] * 32767));
-        right16[k] = Math.max(-32768, Math.min(32767, right[k] * 32767));
-    }
-
-    const mp3buf = mp3Encoder.encode(left16, right16);
-    if (mp3buf.length > 0) {
-      mp3Data.push(new Int8Array(mp3buf));
-    }
-  }
-
-  // Flush final
-  const mp3buf = mp3Encoder.flush();
-  if (mp3buf.length > 0) {
-    mp3Data.push(new Int8Array(mp3buf));
-  }
-
-  // Cria o Blob MP3
-  const blob = new Blob(mp3Data, { type: 'audio/mp3' });
-  return blob;
 }
 
 /**
- * Processa uma lista de Blobs de áudio (MP3s individuais) em um único Blob MP3 concatenado.
+ * Codifica um AudioBuffer em um Blob WAV.
+ * @param audioBuffer O AudioBuffer a ser codificado.
+ * @returns O Blob WAV.
+ */
+function encodeToWav(audioBuffer: AudioBuffer): Blob {
+  const numberOfChannels = audioBuffer.numberOfChannels;
+  const sampleRate = audioBuffer.sampleRate;
+  const format = 1; // PCM
+  const bitDepth = 16;
+  
+  const buffer = audioBuffer.getChannelData(0);
+  const bufferLength = audioBuffer.length;
+  const dataLength = bufferLength * numberOfChannels * (bitDepth / 8);
+  const fileLength = 44 + dataLength; // 44 bytes para o cabeçalho
+
+  const output = new DataView(new ArrayBuffer(fileLength));
+  
+  // RIFF chunk
+  writeString(output, 0, 'RIFF');
+  output.setUint32(4, fileLength - 8, true);
+  writeString(output, 8, 'WAVE');
+
+  // FMT chunk
+  writeString(output, 12, 'fmt ');
+  output.setUint32(16, 16, true); // Sub-chunk size (16 para PCM)
+  output.setUint16(20, format, true); // Audio format (1 para PCM)
+  output.setUint16(22, numberOfChannels, true);
+  output.setUint32(24, sampleRate, true);
+  output.setUint32(28, sampleRate * numberOfChannels * (bitDepth / 8), true); // Byte rate
+  output.setUint16(32, numberOfChannels * (bitDepth / 8), true); // Block align
+  output.setUint16(34, bitDepth, true); // Bit depth
+
+  // DATA chunk
+  writeString(output, 36, 'data');
+  output.setUint32(40, dataLength, true);
+
+  // Escrever dados de áudio (intercalados se estéreo)
+  let offset = 44;
+  const volume = 32767; // 2^15 - 1 (para 16-bit)
+  
+  for (let i = 0; i < bufferLength; i++) {
+    for (let channel = 0; channel < numberOfChannels; channel++) {
+      const sample = audioBuffer.getChannelData(channel).at(i) || 0;
+      // Converte float para Int16
+      const int16Sample = Math.max(-1, Math.min(1, sample)) * volume;
+      output.setInt16(offset, int16Sample, true);
+      offset += 2;
+    }
+  }
+
+  return new Blob([output], { type: 'audio/wav' });
+}
+
+/**
+ * Processa uma lista de Blobs de áudio (MP3s individuais) em um único Blob WAV concatenado.
  * @param audioBlobs Array de Blobs de áudio (MP3).
- * @returns Uma Promise que resolve para o Blob MP3 final.
+ * @returns Uma Promise que resolve para o Blob WAV final.
  */
 export async function processAndConcatenateAudio(audioBlobs: Blob[]): Promise<Blob> {
   if (audioBlobs.length === 0) {
@@ -145,8 +137,8 @@ export async function processAndConcatenateAudio(audioBlobs: Blob[]): Promise<Bl
   // 2. Concatenar os AudioBuffers
   const concatenatedBuffer = concatenateAudioBuffers(buffers, sampleRate);
 
-  // 3. Codificar o AudioBuffer concatenado em MP3
-  const mp3Blob = encodeToMp3(concatenatedBuffer);
+  // 3. Codificar o AudioBuffer concatenado em WAV
+  const wavBlob = encodeToWav(concatenatedBuffer);
 
-  return mp3Blob;
+  return wavBlob;
 }

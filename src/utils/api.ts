@@ -276,9 +276,9 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
 }
 
 /**
- * Orquestra a geração de áudio: divide o texto, busca Blobs individuais e os concatena em um único MP3.
+ * Orquestra a geração de áudio: divide o texto, busca Blobs individuais e os concatena em um único WAV.
  * @param text O texto completo da interpretação.
- * @returns Uma Promise que resolve para a URL do Blob MP3 concatenado.
+ * @returns Uma Promise que resolve para a URL do Blob WAV concatenado.
  */
 export async function generateConcatenatedSpeech(text: string): Promise<string> {
   // Divide o texto em parágrafos (separados por quebra de linha dupla)
@@ -288,13 +288,13 @@ export async function generateConcatenatedSpeech(text: string): Promise<string> 
     throw new Error("Interpretação vazia ou mal formatada.");
   }
 
-  // 1. Buscar todos os Blobs de áudio em paralelo
+  // 1. Buscar todos os Blobs de áudio (MP3) em paralelo
   const audioBlobPromises = paragraphs.map(fetchAudioBlob);
   const audioBlobs = await Promise.all(audioBlobPromises);
 
-  // 2. Processar e concatenar os Blobs em um único MP3
-  const finalMp3Blob = await processAndConcatenateAudio(audioBlobs);
+  // 2. Processar e concatenar os Blobs em um único WAV
+  const finalWavBlob = await processAndConcatenateAudio(audioBlobs);
 
-  // 3. Criar uma URL para o Blob MP3 final
-  return URL.createObjectURL(finalMp3Blob);
+  // 3. Criar uma URL para o Blob WAV final
+  return URL.createObjectURL(finalWavBlob);
 }

@@ -44,7 +44,7 @@ const ReadingArea: React.FC = () => {
   const [isPdfGenerating, setIsPdfGenerating] = useState(false);
   const [isAudioGenerating, setIsAudioGenerating] = useState(false);
   
-  // Estado para armazenar a URL do áudio (agora MP3)
+  // Estado para armazenar a URL do áudio (agora WAV)
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   
@@ -71,7 +71,7 @@ const ReadingArea: React.FC = () => {
       })
       .catch(error => {
         console.error("Erro ao gerar áudio:", error);
-        showError("Falha ao gerar áudio. O texto pode ser muito longo ou houve um erro na codificação MP3.");
+        showError("Falha ao gerar áudio. O texto pode ser muito longo ou houve um erro na codificação WAV.");
         setAppState('READING_COMPLETE');
       })
       .finally(() => {
@@ -210,8 +210,8 @@ const ReadingArea: React.FC = () => {
     if (audioUrl) {
       const link = document.createElement('a');
       link.href = audioUrl;
-      // Usando a extensão .mp3, que é o formato final após a codificação
-      const filename = `Consulta_Tarot_Audio_${personalInfo?.name || 'Anonimo'}_${readingDate?.toISOString().split('T')[0] || 'data'}.mp3`;
+      // Usando a extensão .wav, que é o formato final após a concatenação
+      const filename = `Consulta_Tarot_Audio_${personalInfo?.name || 'Anonimo'}_${readingDate?.toISOString().split('T')[0] || 'data'}.wav`;
       link.setAttribute('download', filename);
       document.body.appendChild(link);
       link.click();
