@@ -1,5 +1,5 @@
 // Importa a biblioteca lamejs
-import * as Lamejs from 'lamejs';
+import { Mp3Encoder } from 'lamejs';
 
 function decodeAudioBlob(audioBlob: Blob): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
@@ -48,8 +48,7 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
  * @returns O Blob MP3.
  */
 function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  // Acessando Mp3Encoder através do objeto Lamejs importado
-  const Mp3Encoder = Lamejs.Mp3Encoder;
+  // Acessando Mp3Encoder diretamente da importação
   
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
