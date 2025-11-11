@@ -2,7 +2,7 @@ import { Card } from "@/data/tarotDeck";
 import { showError } from "./toast";
 
 // Chaves de API
-const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
+export const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
 const IMGBB_API_KEY = "a8ddbba76fb73a08f9d36aa5b7b9cecf";
 
 const TEXT_API_URL = "https://text.pollinations.ai/openai";

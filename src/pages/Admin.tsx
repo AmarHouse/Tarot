@@ -6,8 +6,8 @@ import { Card as ShadCard, CardContent, CardHeader, CardTitle } from '@/componen
 import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
-import { uploadImageToImgBB } from '@/utils/api';
-import GeneratedUrlsList from '@/components/GeneratedUrlsList'; // Importando o novo componente
+import { uploadImageToImgBB, POLLINATIONS_API_KEY } from '@/utils/api'; // Importando a chave de API
+import GeneratedUrlsList from '@/components/GeneratedUrlsList';
 
 const IMAGE_MODEL = 'nanobanana';
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/";
@@ -58,8 +58,20 @@ const Admin: React.FC = () => {
     const seed = Math.floor(Math.random() * 10000);
     const encodedPrompt = encodeURIComponent(currentPrompt);
     
-    // Adicionando 'quality=90' para tentar resolver o 403, embora seja especulativo.
-    const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=${IMAGE_MODEL}&quality=90`;
+    // Construindo a URL com o token de API para modelos restritos
+    const params = new URLSearchParams();
+    params.append('width', width.toString());
+    params.append('height', height.toString());
+    params.append('seed', seed.toString());
+    params.append('model', IMAGE_MODEL);
+    params.append('quality', '90');
+    
+    // Adiciona o token de API, que é necessário para o modelo 'nanobanana'
+    if (IMAGE_MODEL === 'nanobanana' || IMAGE_MODEL === 'seedream') {
+      params.append('token', POLLINATIONS_API_KEY);
+    }
+
+    const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?${params.toString()}`;
 
     try {
       // 2. Buscar a imagem como Blob
