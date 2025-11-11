@@ -86,13 +86,29 @@
   }
 }
 
+/* Animação de fluxo cósmico */
+@keyframes cosmic-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
 @layer base {
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground;
+    /* Aplicando o fundo animado */
+    background: linear-gradient(-45deg, 
+      hsl(var(--background)), 
+      hsl(240 15% 10%), /* Roxo escuro */
+      hsl(260 20% 8%),  /* Índigo profundo */
+      hsl(var(--background))
+    );
+    background-size: 400% 400%;
+    animation: cosmic-flow 30s ease infinite; /* Animação lenta e suave */
+    @apply text-foreground min-h-screen;
   }
 }
 
