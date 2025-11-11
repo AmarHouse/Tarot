@@ -1,19 +1,21 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Card } from '@/data/tarotDeck';
-import { drawThreeCards } from '@/utils/tarotLogic';
+import { drawThreeCards, shuffle } from '@/utils/tarotLogic';
 import { generateInterpretation, generateSpeech } from '@/utils/api';
 import TarotCard from './TarotCard';
 import { Button } from '@/components/ui/button';
-import { Loader2, Volume2, RotateCcw } from 'lucide-react';
+import { Loader2, Volume2, RotateCcw, Shuffle } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 
-type AppState = 'IDLE' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
+type AppState = 'IDLE' | 'SHUFFLING' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
 
 const ReadingArea: React.FC = () => {
   const [appState, setAppState] = useState<AppState>('IDLE');
+  const [deck, setDeck] = useState<Card[]>([]); // Baralho atual (pode ser embaralhado)
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
+  const [currentRevealIndex, setCurrentRevealIndex] = useState(0);
   const [interpretationText, setInterpretationText] = useState('');
   const [displayedText, setDisplayedText] = useState('');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -51,29 +53,43 @@ const ReadingArea: React.FC = () => {
     }
   }, [appState, interpretationText]);
 
-  // 5.2. Fluxo Principal: startReading()
-  const startReading = useCallback(async () => {
+  // 5.2. Fluxo Principal: Embaralhar
+  const shuffleDeck = useCallback(() => {
+    if (appState === 'IDLE') {
+      setAppState('SHUFFLING');
+      setDeck(shuffle(deck.length > 0 ? deck : [])); // Embaralha o deck atual ou cria um novo
+      setAppState('IDLE');
+      showSuccess("Baralho embaralhado!");
+    }
+  }, [appState, deck]);
+
+  // 5.2. Fluxo Principal: Sortear
+  const drawCards = useCallback(async () => {
     if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') return;
 
     // 2. Atualizar Estado e UI
-    setAppState('REVEALING');
+    setAppState('DRAWING');
     setInterpretationText('');
     setDisplayedText('');
     setRevealedIndices([]);
+    setCurrentRevealIndex(0);
     setAudioUrl(null);
     if (audioElement) {
       audioElement.pause();
       setAudioElement(null);
     }
 
-    // 3. Embaralhar e Sortear
-    const cards = drawThreeCards();
+    // 3. Sortear (o embaralhamento já foi feito)
+    const cards = drawThreeCards(); // drawThreeCards já embaralha
     setDrawnCards(cards);
 
-    // 4. Revelar Cartas com Delay
+    // 4. Revelar Cartas UMA A UMA
+    setAppState('REVEALING');
     for (let i = 0; i < cards.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 500));
+      setCurrentRevealIndex(i);
+      await new Promise(resolve => setTimeout(resolve, 800)); // Delay mais longo para cada carta
       setRevealedIndices(prev => [...prev, i]);
+      await new Promise(resolve => setTimeout(resolve, 600)); // Pausa entre as revelações
     }
 
     // 5. Chamar IA
@@ -99,6 +115,7 @@ const ReadingArea: React.FC = () => {
     setInterpretationText('');
     setDisplayedText('');
     setAudioUrl(null);
+    setCurrentRevealIndex(0);
     if (audioElement) {
       audioElement.pause();
       setAudioElement(null);
@@ -111,7 +128,9 @@ const ReadingArea: React.FC = () => {
     }
   };
 
-  const isReadingActive = appState !== 'IDLE';
+  const isShuffling = appState === 'SHUFFLING';
+  const isDrawing = appState === 'DRAWING';
+  const isRevealing = appState === 'REVEALING';
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
   const isAudioReady = isComplete && audioUrl && audioElement;
@@ -121,26 +140,39 @@ const ReadingArea: React.FC = () => {
       {/* #start-screen */}
       <div 
         id="start-screen" 
-        className={cn("text-center transition-opacity duration-500", isReadingActive ? "opacity-0 hidden" : "opacity-100")}
+        className={cn("text-center transition-opacity duration-500", isDrawing || isRevealing || isWaitingForAI || isComplete ? "opacity-0 hidden" : "opacity-100")}
       >
         <h1 className="text-4xl font-serif mb-6 text-primary">Oráculo de Tarô Digital</h1>
         <p className="text-lg mb-8 text-muted-foreground">
-          Concentre-se em sua pergunta. O oráculo sorteará três cartas: Passado, Presente e Futuro.
+          Concentre-se em sua pergunta. Você pode embaralhar quantas vezes quiser para randomizar o baralho, depois o oráculo sorteará três cartas: Passado, Presente e Futuro.
         </p>
-        <Button 
-          id="start-btn"
-          onClick={startReading} 
-          size="lg" 
-          className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl"
-        >
-          Iniciar Leitura
-        </Button>
+        <div className="flex justify-center gap-4">
+          <Button 
+            id="shuffle-btn"
+            onClick={shuffleDeck} 
+            size="lg" 
+            variant="outline"
+            disabled={isShuffling}
+          >
+            <Shuffle className="w-4 h-4 mr-2" />
+            {isShuffling ? 'Embaralhando...' : 'Embaralhar'}
+          </Button>
+          <Button 
+            id="draw-btn"
+            onClick={drawCards} 
+            size="lg" 
+            className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl"
+            disabled={isDrawing || isShuffling}
+          >
+            {isDrawing ? 'Sorteando...' : 'Sortear as Cartas'}
+          </Button>
+        </div>
       </div>
 
       {/* #reading-area */}
       <div 
         id="reading-area" 
-        className={cn("transition-opacity duration-500", !isReadingActive && !isComplete ? "opacity-0 hidden" : "opacity-100")}
+        className={cn("transition-opacity duration-500", !isDrawing && !isRevealing && !isWaitingForAI && !isComplete ? "opacity-0 hidden" : "opacity-100")}
       >
         <h2 className="text-2xl font-bold text-center mb-8 text-primary">Sua Leitura de Três Cartas</h2>
         
@@ -152,6 +184,7 @@ const ReadingArea: React.FC = () => {
               position={position as 'Passado' | 'Presente' | 'Futuro'}
               card={drawnCards[index] || null}
               isRevealed={revealedIndices.includes(index)}
+              isCurrentlyRevealing={isRevealing && currentRevealIndex === index}
             />
           ))}
         </div>

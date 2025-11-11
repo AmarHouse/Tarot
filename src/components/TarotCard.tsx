@@ -7,19 +7,24 @@ interface TarotCardProps {
   card: Card | null;
   position: 'Passado' | 'Presente' | 'Futuro';
   isRevealed: boolean;
+  isCurrentlyRevealing?: boolean;
 }
 
-const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed }) => {
+const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, isCurrentlyRevealing }) => {
   return (
     <div className="flex flex-col items-center space-y-3 w-full max-w-[200px] mx-auto">
-      <h3 className="text-lg font-semibold text-primary-foreground bg-primary px-3 py-1 rounded-full shadow-md">
+      <h3 className={cn(
+        "text-lg font-semibold px-3 py-1 rounded-full shadow-md transition-all duration-300",
+        isCurrentlyRevealing ? "bg-yellow-500 text-white animate-pulse scale-110" : "text-primary-foreground bg-primary"
+      )}>
         {position}
       </h3>
       
       <div 
         className={cn(
           "card-slot w-full aspect-[2/3] h-auto transition-all duration-500",
-          isRevealed && "revealed"
+          isRevealed && "revealed",
+          isCurrentlyRevealing && "scale-105"
         )}
       >
         <div className="card-inner">

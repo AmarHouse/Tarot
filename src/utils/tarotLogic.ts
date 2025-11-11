@@ -5,8 +5,8 @@ import { Card, tarotDeck } from "@/data/tarotDeck";
  * @param array O array a ser embaralhado.
  * @returns Um novo array embaralhado.
  */
-function shuffle<T>(array: T[]): T[] {
-  const shuffledArray = [...array];
+export function shuffle<T>(array: T[]): T[] {
+  const shuffledArray: T[] = [...array]; // Cast explícito
   let currentIndex = shuffledArray.length;
   let randomIndex;
 
@@ -27,11 +27,12 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 /**
- * Sorteia 3 cartas do baralho.
+ * Sorteia 3 cartas de um baralho embaralhado.
+ * @param deck O baralho embaralhado (opcional). Se não fornecido, cria e embaralha um novo.
  * @returns Um array de 3 cartas sorteadas.
  */
-export function drawThreeCards(): Card[] {
-  const shuffledDeck = shuffle(tarotDeck);
+export function drawThreeCards(deck?: Card[]): Card[] {
+  const shuffledDeck = deck ? deck : shuffle(tarotDeck);
   // Sorteia as 3 primeiras cartas
   return shuffledDeck.slice(0, 3);
 }

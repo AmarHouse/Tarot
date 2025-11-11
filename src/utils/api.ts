@@ -4,19 +4,29 @@ const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 
 /**
- * Constrói o prompt de sistema para a IA.
+ * Constrói o prompt de sistema para a IA, baseado em um livro clássico de tarot.
+ * PT-BR e referência a "The Pictorial Key to the Tarot" de Arthur Edward Waite.
  */
 const buildSystemPrompt = () => {
-  return "Você é um oráculo de Tarô experiente e místico. Sua tarefa é fornecer uma interpretação profunda e coesa para uma leitura de três cartas (Passado, Presente, Futuro). Seja inspirador, mas direto. A resposta deve ser em português e ter no máximo 3 parágrafos.";
+  return `Você é um oráculo de Tarô experiente e místico, com conhecimento profundo do livro "The Pictorial Key to the Tarot" de Arthur Edward Waite, e das tradições herméticas e cabalísticas do tarot Rider-Waite-Smith.
+Sua tarefa é fornecer uma interpretação profunda, poética e coesa para uma leitura de três cartas (Passado, Presente, Futuro).
+Seja inspirador, místico e direto, mas sempre mantendo um tom respeitoso e ético.
+A resposta DEVE SER em PORTUGUÊS BRASILEIRO e ter no máximo 3 parágrafos bem estruturados.
+Use a simbologia tradicional do tarot e conecte-se com as energias e arquétipos que as cartas representam, fornecendo uma mensagem que seja tanto reveladora quanto orienta.`;
 };
 
 /**
  * Constrói o prompt do usuário com as cartas sorteadas.
- * @param cards As 3 cartas sorteadas.
+ * PT-BR e linguagem poética.
  */
 const buildUserPrompt = (cards: Card[]): string => {
   const [passado, presente, futuro] = cards;
-  return `As cartas sorteadas são: Passado: ${passado.name}, Presente: ${presente.name}, Futuro: ${futuro.name}. Por favor, gere uma interpretação completa para esta leitura de três cartas.`;
+  return `As cartas sorteadas para a leitura de três posições são:
+**Passado:** ${passado.name}
+**Presente:** ${presente.name}
+**Futuro:** ${futuro.name}
+
+Por favor, oficie como um verdadeiro oráculo e gere uma interpretação completa, poética e profunda para esta leitura, baseando-se nas energias e simbolismos dessas três cartas em português brasileiro.`;
 };
 
 /**
@@ -34,6 +44,8 @@ export async function generateInterpretation(cards: Card[]): Promise<string> {
       { role: "system", content: systemContent },
       { role: "user", content: userContent },
     ],
+    temperature: 0.8, // Um pouco mais criativo
+    max_tokens: 800, // Para garantir parágrafos completos
   };
 
   const response = await fetch(TEXT_API_URL, {
@@ -56,13 +68,12 @@ export async function generateInterpretation(cards: Card[]): Promise<string> {
 
 /**
  * Gera o áudio da interpretação usando a API Text-to-Speech da Pollinations.
- * @param text O texto a ser convertido em fala.
- * @returns Uma URL de objeto (blob) para o arquivo de áudio.
+ * Voz feminina e amigável para PT-BR.
  */
 export async function generateSpeech(text: string): Promise<string> {
   const encodedText = encodeURIComponent(text);
-  const voice = "nova"; // Voz escolhida no SDD
-  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}`;
+  const voice = "onyx"; // Voz mais neutra e clara
+  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=0.9`; // Velocidade um pouco mais lenta
 
   const response = await fetch(url);
 
