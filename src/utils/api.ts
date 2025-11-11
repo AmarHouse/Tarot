@@ -236,28 +236,55 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
 }
 
 /**
- * Gera o áudio da interpretação usando a API Text-to-Speech da Pollinations.
- * Voz feminina e amigável para PT-BR.
+ * Gera o áudio da interpretação dividindo o texto em parágrafos e gerando uma URL de áudio para cada um.
+ * @param text O texto completo da interpretação.
+ * @returns Uma Promise que resolve para um array de URLs de áudio (uma por parágrafo).
  */
-export async function generateSpeech(text: string): Promise<string> {
-  const encodedText = encodeURIComponent(text);
+export async function generateSpeech(text: string): Promise<string[]> {
+  // Divide o texto em parágrafos, usando quebras de linha duplas como delimitador
+  const paragraphs = text.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
+  
+  if (paragraphs.length === 0) {
+    throw new Error("O texto da interpretação está vazio ou não pôde ser dividido em parágrafos.");
+  }
+
   const voice = "nova";
-  // Endpoint de áudio da Pollinations
-  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=0.9`;
-
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Falha ao gerar áudio da interpretação. Status: ${response.status}`);
-  }
-
-  const audioBlob = await response.blob();
+  const speed = 0.9;
   
-  // Validação do Blob: verifica se o blob tem um tamanho razoável (ex: > 100 bytes)
-  if (audioBlob.size < 100) {
-    console.error("Audio Blob size is too small, likely an empty or invalid file.");
-    throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
+  const audioUrls: string[] = [];
+
+  for (const paragraph of paragraphs) {
+    const encodedText = encodeURIComponent(paragraph);
+    // Endpoint de áudio da Pollinations
+    const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}`;
+
+    try {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`API Audio Error Response for paragraph: ${response.status}`, errorText);
+        throw new Error(`Falha ao gerar áudio para um parágrafo. Status: ${response.status}`);
+      }
+
+      const audioBlob = await response.blob();
+      
+      // Validação do Blob: verifica se o blob tem um tamanho razoável (ex: > 100 bytes)
+      if (audioBlob.size < 100) {
+        console.error("Audio Blob size is too small, likely an empty or invalid file.");
+        throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
+      }
+      
+      audioUrls.push(URL.createObjectURL(audioBlob));
+      
+    } catch (error) {
+      console.error("Erro ao processar parágrafo de áudio:", error);
+      // Se um parágrafo falhar, continuamos, mas registramos o erro.
+      // Para garantir que a reprodução não quebre, podemos adicionar um placeholder de áudio silencioso.
+      // Por simplicidade, vamos apenas lançar o erro para que o usuário saiba que a função falhou.
+      throw error; 
+    }
   }
   
-  return URL.createObjectURL(audioBlob);
+  return audioUrls;
 }

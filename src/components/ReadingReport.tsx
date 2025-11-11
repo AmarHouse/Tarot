@@ -18,6 +18,9 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 }) => {
   const positions = ['Passado', 'Presente', 'Futuro'];
 
+  // Limpa o texto para evitar 'undefined' no final
+  const cleanInterpretationText = String(interpretationText).trim();
+
   return (
     // O ID 'reading-report-content' será usado pelo html2canvas
     <div id="reading-report-content" className="p-8 bg-white text-gray-900 w-[800px] mx-auto shadow-xl">
@@ -62,9 +65,8 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 
       <h2 className="text-2xl font-bold mb-4 text-primary border-t pt-4">A Mensagem do Oráculo</h2>
       <div className="prose max-w-none">
-        {/* Garantindo que interpretationText seja tratado como string e não haja concatenação indesejada */}
         <p className="whitespace-pre-wrap leading-relaxed text-gray-800">
-          {String(interpretationText)}
+          {cleanInterpretationText}
         </p>
       </div>
       

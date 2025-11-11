@@ -4,14 +4,14 @@ import { drawThreeCards, shuffle } from '@/utils/tarotLogic';
 import { generateInterpretation, generateSpeech } from '@/utils/api';
 import TarotCard from './TarotCard';
 import PersonalInfoForm from './PersonalInfoForm';
-import ReadingReport from './ReadingReport'; // Importando o novo componente
+import ReadingReport from './ReadingReport';
 import { Button } from '@/components/ui/button';
 import { Loader2, Volume2, RotateCcw, Download } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
-import { downloadReadingAsPDF } from '@/utils/pdfGenerator'; // Importando a função de PDF
-import { useBackgroundMusic } from '@/hooks/useBackgroundMusic'; // Importando o hook de música
+import { downloadReadingAsPDF } from '@/utils/pdfGenerator';
+import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 
 type AppState = 'PERSONAL_INFO' | 'SHUFFLING_IDLE' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
 
@@ -28,8 +28,8 @@ export interface PersonalInfo {
 }
 
 const ReadingArea: React.FC = () => {
-  const { deck, cardBackImage } = useTarotDeck(); // Desestruturando cardBackImage
-  const { shuffleAndPlay } = useBackgroundMusic(); // Usando o hook de música
+  const { deck, cardBackImage } = useTarotDeck();
+  const { shuffleAndPlay } = useBackgroundMusic();
   
   const [appState, setAppState] = useState<AppState>('PERSONAL_INFO');
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
@@ -37,10 +37,14 @@ const ReadingArea: React.FC = () => {
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
   const [interpretationText, setInterpretationText] = useState('');
   const [displayedText, setDisplayedText] = useState('');
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
-  const [readingDate, setReadingDate] = useState<Date | null>(null); // Nova data da leitura
-  const reportRef = useRef<HTMLDivElement>(null); // Ref para o relatório
+  
+  // Novo estado para armazenar múltiplas URLs de áudio
+  const [audioUrls, setAudioUrls] = useState<string[]>([]);
+  const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
+  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  
+  const [readingDate, setReadingDate] = useState<Date | null>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
 
   // Efeito de Digitação da Interpretação
   useEffect(() => {
@@ -54,18 +58,19 @@ const ReadingArea: React.FC = () => {
           index++;
         } else {
           clearInterval(typingInterval);
-          setAppState('READING_COMPLETE');
-          // Geração de Áudio
+          
+          // Inicia a geração de áudio após o término da digitação
           generateSpeech(interpretationText)
-            .then(url => {
-              setAudioUrl(url);
-              const audio = new Audio(url);
-              setAudioElement(audio);
+            .then(urls => {
+              setAudioUrls(urls);
+              setCurrentAudioIndex(0);
+              setAppState('READING_COMPLETE');
               showSuccess("Áudio pronto para reprodução!");
             })
             .catch(error => {
               console.error("Erro ao gerar áudio:", error);
-              showError("Falha ao gerar áudio.");
+              showError("Falha ao gerar áudio. O texto é muito longo ou a API está indisponível.");
+              setAppState('READING_COMPLETE'); // Permite que o usuário continue lendo o texto
             });
         }
       }, 30);
@@ -73,48 +78,89 @@ const ReadingArea: React.FC = () => {
       return () => clearInterval(typingInterval);
     }
   }, [appState, interpretationText]);
+  
+  // Efeito para gerenciar a reprodução sequencial
+  useEffect(() => {
+    const audio = audioPlayerRef.current;
+    
+    if (!audio) {
+      audioPlayerRef.current = new Audio();
+      audioPlayerRef.current.volume = 1.0;
+    }
+    
+    const handleAudioEnd = () => {
+      setCurrentAudioIndex(prevIndex => {
+        const nextIndex = prevIndex + 1;
+        if (nextIndex < audioUrls.length) {
+          // Toca o próximo áudio
+          return nextIndex;
+        } else {
+          // Fim da leitura
+          return -1; // Sinaliza que terminou
+        }
+      });
+    };
+
+    audioPlayerRef.current?.addEventListener('ended', handleAudioEnd);
+
+    return () => {
+      audioPlayerRef.current?.removeEventListener('ended', handleAudioEnd);
+    };
+  }, [audioUrls.length]);
+
+  // Efeito para carregar e tocar o áudio atual
+  useEffect(() => {
+    const audio = audioPlayerRef.current;
+    if (audio && currentAudioIndex >= 0 && currentAudioIndex < audioUrls.length) {
+      audio.src = audioUrls[currentAudioIndex];
+      audio.load();
+      audio.play().catch(e => console.log("Audio playback failed:", e));
+    }
+    
+    // Se currentAudioIndex for -1, a reprodução terminou.
+    if (currentAudioIndex === -1) {
+        showSuccess("Interpretação de áudio concluída.");
+        setCurrentAudioIndex(0); // Reseta para o início para permitir replay
+    }
+  }, [currentAudioIndex, audioUrls]);
+
 
   // Submissão do formulário de informações pessoais
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
     setPersonalInfo(info);
-    setAppState('SHUFFLING_IDLE'); // Novo estado inicial após info
+    setAppState('SHUFFLING_IDLE');
     showSuccess(`Bem-vindo(a), ${info.name}! O baralho está sendo embaralhado. Concentre-se em sua pergunta.`);
   };
 
-  // Sortear Cartas (Agora também interrompe o embaralhamento)
+  // Sortear Cartas
   const drawCards = useCallback(async () => {
     if (appState !== 'SHUFFLING_IDLE' && appState !== 'READING_COMPLETE') return;
 
     try {
-      // Inicia a música de fundo na primeira interação
       shuffleAndPlay(); 
       
       setAppState('DRAWING');
       setInterpretationText('');
       setDisplayedText('');
       setRevealedIndices([]);
-      setAudioUrl(null);
-      if (audioElement) {
-        audioElement.pause();
-        setAudioElement(null);
-      }
+      setAudioUrls([]);
+      setCurrentAudioIndex(0);
+      audioPlayerRef.current?.pause();
 
       showSuccess("Baralho parado. Escolhendo suas três cartas do destino...");
       
-      // Simula o tempo de sorteio após o embaralhamento ser interrompido
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      // Embaralha o deck uma última vez (sem animação de espera)
       const cards = drawThreeCards(deck);
       setDrawnCards(cards);
-      setReadingDate(new Date()); // Define a data da leitura
-      setAppState('REVEALING'); // Muda para REVEALING para permitir revelação manual
+      setReadingDate(new Date());
+      setAppState('REVEALING');
       showSuccess("Três cartas sorteadas! Toque em cada uma para descobrir seu destino.");
     } catch (error) {
       showError("Erro ao sortear as cartas.");
       setAppState('SHUFFLING_IDLE');
     }
-  }, [appState, deck, audioElement, shuffleAndPlay]);
+  }, [appState, deck, shuffleAndPlay]);
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
@@ -137,7 +183,7 @@ const ReadingArea: React.FC = () => {
           .catch(error => {
             console.error("Erro na leitura da IA:", error);
             showError("O oráculo está momentaneamente indisponível. Tente novamente.");
-            setAppState('REVEALING'); // Volta para REVEALING se falhar
+            setAppState('REVEALING');
           });
       }
     } catch (error) {
@@ -147,22 +193,25 @@ const ReadingArea: React.FC = () => {
 
   // Reset da Leitura
   const resetReading = useCallback(() => {
-    setAppState('SHUFFLING_IDLE'); // Volta para o estado de embaralhamento contínuo
+    setAppState('SHUFFLING_IDLE');
     setDrawnCards([]);
     setRevealedIndices([]);
     setInterpretationText('');
     setDisplayedText('');
-    setAudioUrl(null);
+    setAudioUrls([]);
+    setCurrentAudioIndex(0);
     setReadingDate(null);
-    if (audioElement) {
-      audioElement.pause();
-      setAudioElement(null);
-    }
-  }, [audioElement]);
+    audioPlayerRef.current?.pause();
+  }, []);
 
   const handlePlayAudio = () => {
-    if (audioElement) {
-      audioElement.play();
+    if (audioUrls.length > 0) {
+      // Se já estiver tocando, pausa. Se estiver pausado, reinicia a reprodução sequencial.
+      if (audioPlayerRef.current?.paused) {
+        setCurrentAudioIndex(0); // Começa do primeiro parágrafo
+      } else {
+        audioPlayerRef.current?.pause();
+      }
     }
   };
 
@@ -190,7 +239,7 @@ const ReadingArea: React.FC = () => {
   const isRevealing = appState === 'REVEALING';
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
-  const isAudioReady = isComplete && audioUrl && audioElement;
+  const isAudioReady = isComplete && audioUrls.length > 0;
   const hasDrawnCards = drawnCards.length > 0;
   
   // A área de leitura é visível se não estiver no formulário de info
@@ -331,7 +380,7 @@ const ReadingArea: React.FC = () => {
                 className="bg-green-600 hover:bg-green-700 text-white"
               >
                 <Volume2 className="w-4 h-4 mr-2" />
-                Ouvir Interpretação
+                {audioPlayerRef.current?.paused ? 'Ouvir Interpretação' : 'Pausar Áudio'}
               </Button>
               
               <Button
