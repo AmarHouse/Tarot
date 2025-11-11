@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Info } from 'lucide-react';
+import { Info } from 'lucide-react'; // Mantendo a importação caso seja necessário, mas não será usado
 
 interface PersonalInfo {
   name: string;
@@ -20,6 +20,9 @@ interface PersonalInfoFormProps {
   onSubmit: (info: PersonalInfo) => void;
   isLoading: boolean;
 }
+
+// URL da imagem do Oráculo
+const ORACLE_IMAGE_URL = "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
 
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading }) => {
   const [name, setName] = useState('');
@@ -187,7 +190,12 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl max-w-md mx-auto">
       <div className="text-center mb-6">
-        <Info className="w-8 h-8 text-primary mx-auto mb-2" />
+        {/* Imagem do Oráculo em círculo */}
+        <img 
+          src={ORACLE_IMAGE_URL} 
+          alt="Oráculo" 
+          className="w-20 h-20 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg"
+        />
         <h3 className="text-2xl font-serif font-bold text-primary mb-2">Sintonize Seu Mapa Astral</h3>
         <p className="text-sm text-muted-foreground">
           Para uma leitura oracular de profundidade, precisamos de suas coordenadas de nascimento.

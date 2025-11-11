@@ -27,6 +27,8 @@ export interface PersonalInfo {
   ascendant: string;
 }
 
+const ORACLE_IMAGE_URL = "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
+
 const ReadingArea: React.FC = () => {
   const { deck, cardBackImage } = useTarotDeck();
   const { shuffleAndPlay } = useBackgroundMusic();
@@ -269,6 +271,13 @@ const ReadingArea: React.FC = () => {
               Concentre-se em sua pergunta mais profunda. O momento certo para a revelação é guiado pela sua intuição.
             </p>
             
+            {/* Imagem do Oráculo na tela de embaralhamento */}
+            <img 
+              src={ORACLE_IMAGE_URL} 
+              alt="Oráculo" 
+              className="w-24 h-24 rounded-full object-cover mx-auto mb-8 border-4 border-primary shadow-xl animate-pulse"
+            />
+
             <div className="flex justify-center items-center h-64 my-10 relative">
               {/* Simulação de pilha de cartas se movendo e sobrepondo */}
               {[...Array(5)].map((_, i) => (
