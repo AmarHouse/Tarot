@@ -39,25 +39,18 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
-      audioRef.current.loop = true; // Definido como TRUE para loop
+      audioRef.current.loop = true; // GARANTINDO O LOOP AQUI
       audioRef.current.volume = 0.3; // Volume baixo para música de fundo
     }
     
     const audio = audioRef.current;
-
-    // Remove o listener 'ended' já que o loop é infinito
-    // const handleTrackEnd = () => {
-    //   playNextTrack();
-    // };
-    // audio.addEventListener('ended', handleTrackEnd);
     
     // Limpeza
     return () => {
-      // audio.removeEventListener('ended', handleTrackEnd);
       audio.pause();
       audio.src = '';
     };
-  }, []); // Dependências removidas, pois a lógica de loop está no elemento de áudio
+  }, []);
 
   // Efeito para carregar e tocar a nova faixa
   useEffect(() => {
