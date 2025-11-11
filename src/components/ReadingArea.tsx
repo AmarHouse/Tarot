@@ -74,7 +74,7 @@ const ReadingArea: React.FC = () => {
               if (!audioPlayerRef.current) {
                 audioPlayerRef.current = new Audio();
                 audioPlayerRef.current.volume = 1.0;
-                audioPlayerRef.current.loop = true; // <--- Adicionado loop aqui
+                audioPlayerRef.current.loop = true;
               }
               audioPlayerRef.current.src = url;
               audioPlayerRef.current.load();
@@ -101,6 +101,7 @@ const ReadingArea: React.FC = () => {
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
     setPersonalInfo(info);
     setAppState('SHUFFLING_IDLE');
+    shuffleAndPlay(); // <--- Inicia a música de fundo aqui, após a primeira interação
     showSuccess(`Bem-vindo(a), ${info.name}! O baralho está sendo embaralhado. Concentre-se em sua pergunta.`);
   };
 
@@ -109,7 +110,7 @@ const ReadingArea: React.FC = () => {
     if (appState !== 'SHUFFLING_IDLE' && appState !== 'READING_COMPLETE') return;
 
     try {
-      shuffleAndPlay(); 
+      // shuffleAndPlay(); // Removido daqui
       
       setAppState('DRAWING');
       setInterpretationText('');
@@ -137,7 +138,7 @@ const ReadingArea: React.FC = () => {
       showError("Erro ao sortear as cartas.");
       setAppState('SHUFFLING_IDLE');
     }
-  }, [appState, deck, shuffleAndPlay]);
+  }, [appState, deck]); // Removido shuffleAndPlay das dependências
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {

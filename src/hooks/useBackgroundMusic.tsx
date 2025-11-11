@@ -12,7 +12,7 @@ interface MusicContextType {
 const MusicContext = React.createContext<MusicContextType | undefined>(undefined);
 
 export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isMuted, setIsMuted] = useState(true); // Começa mutado por padrão (melhor UX)
+  const [isMuted, setIsMuted] = useState(false); // Começa DESMUTADO
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   
   // Sorteia uma ordem inicial aleatória
@@ -86,6 +86,12 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Reinicia a ordem e toca
     setCurrentTrackIndex(Math.floor(Math.random() * shuffledTracks.length));
     setIsMuted(false);
+    
+    // Tenta tocar imediatamente
+    const audio = audioRef.current;
+    if (audio && audio.paused) {
+        audio.play().catch(e => console.log("Playback blocked on shuffleAndPlay:", e));
+    }
   }, [shuffledTracks.length]);
 
   return (
