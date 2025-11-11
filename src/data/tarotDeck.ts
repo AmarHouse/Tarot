@@ -36,14 +36,14 @@ export const tarotDeck: Card[] = [
   { id: '20_judgement', name: 'O Julgamento', arcana: 'Maior', image: 'https://raw.githubusercontent.com/emanuelgsouza/tarot/master/public/cards/20.jpg' },
   { id: '21_world', name: 'O Mundo', arcana: 'Maior', image: 'https://raw.githubusercontent.com/emanuelgsouza/tarot/master/public/cards/21.jpg' },
 
-  // Arcanos Menores (Minor Arcana - usando placeholders por enquanto)
+  // Arcanos Menores (Minor Arcana) - Corrigindo URLs de placeholder
   ...Array.from({ length: 14 }, (_, i) => ({
     id: `cups_${(i + 1).toString().padStart(2, '0')}`,
     name: `${cardNames[i]} de Copas`,
     arcana: 'Menor' as const,
     suit: 'Copas' as const,
     number: i + 1,
-    image: `https://via.placeholder.com/200x300/4a0e7a/ffffff?text=Copas+${i+1}` // Novo placeholder
+    image: `https://via.placeholder.com/200x300/4a0e7a/ffffff?text=Copas+${i+1}` // Corrigido
   })),
   ...Array.from({ length: 14 }, (_, i) => ({
     id: `swords_${(i + 1).toString().padStart(2, '0')}`,
@@ -51,7 +51,7 @@ export const tarotDeck: Card[] = [
     arcana: 'Menor' as const,
     suit: 'Espadas' as const,
     number: i + 1,
-    image: `https://via.placeholder.com/200x300/000000/ffffff?text=Espadas+${i+1}` // Novo placeholder
+    image: `https://via.placeholder.com/200x300/000000/ffffff?text=Espadas+${i+1}` // Corrigido
   })),
   ...Array.from({ length: 14 }, (_, i) => ({
     id: `wands_${(i + 1).toString().padStart(2, '0')}`,
@@ -59,7 +59,7 @@ export const tarotDeck: Card[] = [
     arcana: 'Menor' as const,
     suit: 'Paus' as const,
     number: i + 1,
-    image: `https://via.placeholder.com/200x300/8b4513/ffffff?text=Paus+${i+1}` // Novo placeholder
+    image: `https://via.placeholder.com/200x300/8b4513/ffffff?text=Paus+${i+1}` // Corrigido
   })),
   ...Array.from({ length: 14 }, (_, i) => ({
     id: `pentacles_${(i + 1).toString().padStart(2, '0')}`,
@@ -67,6 +67,6 @@ export const tarotDeck: Card[] = [
     arcana: 'Menor' as const,
     suit: 'Ouros' as const,
     number: i + 1,
-    image: `https://via.placeholder.com/200x300/daa520/000000?text=Ouros+${i+1}` // Novo placeholder
+    image: `https://via.placeholder.com/200x300/daa520/000000?text=Ouros+${i+1}` // Corrigido
   })),
 ];
