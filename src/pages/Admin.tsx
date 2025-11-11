@@ -9,6 +9,10 @@ import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { useTarotDeck } from '@/hooks/use-tarot-deck'; // Importando o hook
 
+// Simulação de variável de ambiente para a chave de API
+const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
+const IMAGE_MODEL = 'nanobanana';
+
 // Estado local para simular o gerenciamento de cartas
 interface CardManagementState {
   [id: string]: {
@@ -53,9 +57,9 @@ const Admin: React.FC = () => {
     const width = 300;
     const height = 450;
     const seed = Math.floor(Math.random() * 10000);
-    const model = 'flux'; 
 
-    const imageUrl = `https://pollinations.ai/p/${encodeURIComponent(currentPrompt)}?width=${width}&height=${height}&seed=${seed}&model=${model}`;
+    // Construindo a URL com o novo modelo e a chave de API
+    const imageUrl = `https://pollinations.ai/p/${encodeURIComponent(currentPrompt)}?width=${width}&height=${height}&seed=${seed}&model=${IMAGE_MODEL}&token=${POLLINATIONS_API_KEY}`;
 
     try {
       // Simulação de tempo de geração

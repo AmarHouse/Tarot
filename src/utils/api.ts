@@ -1,5 +1,8 @@
 import { Card } from "@/data/tarotDeck";
 
+// Simulação de variável de ambiente para a chave de API
+const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
+
 const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 
@@ -100,13 +103,14 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "Authorization": `Bearer ${POLLINATIONS_API_KEY}`, // Adicionando a chave de API
     },
     body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
     const errorData = await response.text();
-    console.error("API Error Response:", errorData);
+    console.error("API Error Response:", response.status, errorData);
     throw new Error(`Falha ao obter interpretação da IA: ${response.status}`);
   }
 
@@ -123,6 +127,7 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
 export async function generateSpeech(text: string): Promise<string> {
   const encodedText = encodeURIComponent(text);
   const voice = "nova";
+  // A API de áudio da Pollinations geralmente não requer a chave de API no GET, mas vamos incluí-la se necessário.
   const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=0.9`;
 
   const response = await fetch(url);
