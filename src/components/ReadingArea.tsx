@@ -79,14 +79,15 @@ const ReadingArea: React.FC = () => {
   const shuffleDeck = useCallback(async () => {
     console.log('DEBUG: shuffleDeck called, current state:', appState);
     
-    if (appState !== 'IDLE') {
-      console.log('DEBUG: State not IDLE, aborting shuffle');
+    if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') {
+      console.log('DEBUG: State not IDLE/COMPLETE, aborting shuffle');
       return;
     }
 
     try {
       console.log('DEBUG: Starting shuffle process');
       setAppState('SHUFFLING');
+      setDrawnCards([]); // Limpa as cartas para mostrar a animação de embaralhamento
       showSuccess("Embaralhando o baralho misticamente...");
       
       // Animação de shuffle - 2 segundos
@@ -96,7 +97,7 @@ const ReadingArea: React.FC = () => {
       shuffle(deck); // Apenas para simular o embaralhamento, o resultado não é salvo aqui
       
       setAppState('IDLE');
-      showSuccess("Baralho pronto para a leitura!");
+      showSuccess("Baralho pronto para a leitura! Clique em 'Revelar o Destino'.");
       console.log('DEBUG: Shuffle completed successfully');
     } catch (error) {
       console.error('DEBUG: Error in shuffle:', error);
@@ -109,8 +110,8 @@ const ReadingArea: React.FC = () => {
   const drawCards = useCallback(async () => {
     console.log('DEBUG: drawCards called, current state:', appState);
     
-    if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') {
-      console.log('DEBUG: State not IDLE/COMPLETE, aborting draw');
+    if (appState !== 'IDLE') {
+      console.log('DEBUG: State not IDLE, aborting draw');
       return;
     }
 
@@ -149,8 +150,8 @@ const ReadingArea: React.FC = () => {
     console.log('DEBUG: revealCard called for index:', index, 'current state:', appState);
     console.log('DEBUG: drawnCards:', drawnCards.length, 'revealedIndices:', revealedIndices);
     
-    if (appState !== 'IDLE') {
-      console.log('DEBUG: Cannot reveal - appState is not IDLE, current:', appState);
+    if (appState !== 'IDLE' || drawnCards.length === 0) {
+      console.log('DEBUG: Cannot reveal - appState is not IDLE or no cards drawn, current:', appState);
       return;
     }
     
@@ -234,16 +235,21 @@ const ReadingArea: React.FC = () => {
     );
   }
 
-  const isReadingActive = appState !== 'IDLE' || drawnCards.length > 0;
+  // Lógica de estado corrigida
+  const isShuffling = appState === 'SHUFFLING';
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
   const isAudioReady = isComplete && audioUrl && audioElement;
   const hasDrawnCards = drawnCards.length > 0;
-  const showCards = hasDrawnCards;
+  
+  // A área de leitura está ativa se não estivermos na tela inicial (IDLE sem cartas)
+  const isReadingAreaVisible = appState !== 'IDLE' || hasDrawnCards || isShuffling;
+  const isStartScreenVisible = appState === 'IDLE' && !hasDrawnCards && !isShuffling;
+
 
   console.log('DEBUG: Current render state:', {
     appState,
-    isReadingActive,
+    isReadingAreaVisible,
     hasDrawnCards,
     revealedIndices,
     deckLength: deck.length,
@@ -271,7 +277,7 @@ const ReadingArea: React.FC = () => {
       {/* Tela inicial */}
       <div 
         id="start-screen" 
-        className={cn("text-center transition-opacity duration-500", isReadingActive ? "opacity-0 hidden" : "opacity-100")}
+        className={cn("text-center transition-opacity duration-500", isStartScreenVisible ? "opacity-100" : "opacity-0 hidden")}
       >
         <h2 className="text-2xl font-serif mb-4 text-primary">Sua Leitura de Tarô Personalizada</h2>
         <p className="text-lg mb-8 text-muted-foreground">
@@ -283,18 +289,18 @@ const ReadingArea: React.FC = () => {
             onClick={shuffleDeck} 
             size="lg" 
             variant="outline"
-            disabled={appState === 'SHUFFLING'}
-            className={cn(appState === 'SHUFFLING' && "animate-pulse")}
+            disabled={isShuffling || appState === 'DRAWING' || isWaitingForAI || isComplete}
+            className={cn(isShuffling && "animate-pulse")}
           >
-            <Shuffle className={cn("w-4 h-4 mr-2", appState === 'SHUFFLING' && "animate-spin")} />
-            {appState === 'SHUFFLING' ? 'Embaralhando...' : 'Embaralhar Baralho'}
+            <Shuffle className={cn("w-4 h-4 mr-2", isShuffling && "animate-spin")} />
+            {isShuffling ? 'Embaralhando...' : 'Embaralhar Baralho'}
           </Button>
           <Button 
             id="draw-btn"
             onClick={drawCards} 
             size="lg" 
             className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl"
-            disabled={appState === 'SHUFFLING' || appState === 'DRAWING'}
+            disabled={isShuffling || appState === 'DRAWING' || isWaitingForAI || isComplete}
           >
             Revelar o Destino
           </Button>
@@ -304,23 +310,33 @@ const ReadingArea: React.FC = () => {
       {/* Área de leitura */}
       <div 
         id="reading-area" 
-        className={cn("transition-opacity duration-500", !isReadingActive ? "opacity-0 hidden" : "opacity-100")}
+        className={cn("transition-opacity duration-500", isReadingAreaVisible ? "opacity-100" : "opacity-0 hidden")}
       >
-        <h2 className="text-2xl font-bold text-center mb-8 text-primary">Suas Três Cartas do Destino</h2>
-        
-        {/* Cartas */}
-        {showCards && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-8 mb-10">
-            {['Passado', 'Presente', 'Futuro'].map((position, index) => (
-              <TarotCard
-                key={index}
-                position={position as 'Passado' | 'Presente' | 'Futuro'}
-                card={drawnCards[index] || null}
-                isRevealed={revealedIndices.includes(index)}
-                onReveal={() => revealCard(index)}
-              />
-            ))}
+        {/* Animação de Embaralhamento */}
+        {isShuffling && (
+          <div className="flex justify-center items-center h-64 my-10">
+            <div className="shuffling-animation w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl flex items-center justify-center">
+              <Shuffle className="w-12 h-12 text-primary-foreground" />
+            </div>
           </div>
+        )}
+
+        {/* Cartas Sorteadas */}
+        {hasDrawnCards && !isShuffling && (
+          <>
+            <h2 className="text-2xl font-bold text-center mb-8 text-primary">Suas Três Cartas do Destino</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-8 mb-10">
+              {['Passado', 'Presente', 'Futuro'].map((position, index) => (
+                <TarotCard
+                  key={index}
+                  position={position as 'Passado' | 'Presente' | 'Futuro'}
+                  card={drawnCards[index] || null}
+                  isRevealed={revealedIndices.includes(index)}
+                  onReveal={() => revealCard(index)}
+                />
+              ))}
+            </div>
+          </>
         )}
 
         {/* Loading da IA */}
@@ -364,7 +380,7 @@ const ReadingArea: React.FC = () => {
         )}
 
         {/* Instruções quando cartas estão sorteadas mas não reveladas */}
-        {showCards && revealedIndices.length === 0 && (
+        {hasDrawnCards && revealedIndices.length === 0 && !isShuffling && (
           <div className="text-center my-8 p-4 bg-blue-50 rounded-lg border">
             <p className="text-lg text-blue-800 mb-2">🎴 Toque em cada carta para revelar seu destino!</p>
             <p className="text-sm text-blue-600">Comece pela esquerda: Passado → Presente → Futuro</p>
