@@ -1,4 +1,4 @@
-import lamejs from 'lamejs';
+import { Mp3Encoder } from 'lamejs';
 
 /**
  * Decodifica um Blob de áudio (MP3) em um AudioBuffer.
@@ -8,8 +8,10 @@ import lamejs from 'lamejs';
 function decodeAudioBlob(audioBlob: Blob): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
+    // @ts-ignore
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    
     reader.onload = () => {
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       audioContext.decodeAudioData(reader.result as ArrayBuffer, resolve, reject);
     };
     reader.onerror = reject;
@@ -31,8 +33,8 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
   // Calcula o comprimento total
   const totalLength = buffers.reduce((sum, buffer) => sum + buffer.length, 0);
 
-  // Cria um novo AudioBuffer para o resultado
-  const outputBuffer = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate }).createBuffer(
+  // @ts-ignore
+  const outputBuffer = new (window.AudioContext || window.webkitAudioContext)({ sampleRate }).createBuffer(
     buffers[0].numberOfChannels,
     totalLength,
     sampleRate
@@ -56,7 +58,8 @@ function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): Au
  * @returns Uma Promise que resolve para o Blob MP3.
  */
 function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  const mp3Encoder = new lamejs.Mp3Encoder(
+  // Usando Mp3Encoder diretamente
+  const mp3Encoder = new Mp3Encoder(
     audioBuffer.numberOfChannels, 
     audioBuffer.sampleRate, 
     128 // Bitrate (kbps)
@@ -82,7 +85,16 @@ function encodeToMp3(audioBuffer: AudioBuffer): Blob {
     const left = sample[0];
     const right = audioBuffer.numberOfChannels > 1 ? sample[1] : left;
     
-    const mp3buf = mp3Encoder.encode(left, right);
+    // lamejs espera Int16Array
+    const left16 = new Int16Array(left.length);
+    const right16 = new Int16Array(right.length);
+    
+    for (let k = 0; k < left.length; k++) {
+        left16[k] = Math.max(-32768, Math.min(32767, left[k] * 32767));
+        right16[k] = Math.max(-32768, Math.min(32767, right[k] * 32767));
+    }
+
+    const mp3buf = mp3Encoder.encode(left16, right16);
     if (mp3buf.length > 0) {
       mp3Data.push(new Int8Array(mp3buf));
     }
