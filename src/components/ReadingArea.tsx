@@ -92,7 +92,7 @@ const ReadingArea: React.FC = () => {
       await new Promise(resolve => setTimeout(resolve, 2000));
       
       // SEMPRE usar o tarotDeck como base, embaralhar fresh
-      const newDeck = shuffle([]);
+      const newDeck = shuffle(deck.length > 0 ? deck : []);
       console.log('DEBUG: New deck generated:', newDeck.length, 'cards');
       setDeck(newDeck);
       setAppState('IDLE');
@@ -103,7 +103,7 @@ const ReadingArea: React.FC = () => {
       showError("Erro ao embaralhar o baralho.");
       setAppState('IDLE');
     }
-  }, [appState]);
+  }, [appState, deck]);
 
   // Sortear Cartas
   const drawCards = useCallback(async () => {
@@ -131,8 +131,8 @@ const ReadingArea: React.FC = () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
 
       // SEMPRE sortear fresh do tarotDeck
-      const cards = drawThreeCards([]);
-      console.log('DEBUG: Cards drawn:', cards);
+      const cards = drawThreeCards(deck.length > 0 ? deck : []);
+      console.log('DEBUG: Cards drawn:', cards.length, cards.map(c => c.name));
       setDrawnCards(cards);
       setAppState('IDLE'); // Volta para IDLE para permitir revelação manual
       showSuccess("Três cartas reveladas! Toque em cada uma para descobrir seu destino.");
@@ -142,18 +142,30 @@ const ReadingArea: React.FC = () => {
       showError("Erro ao sortear as cartas.");
       setAppState('IDLE');
     }
-  }, [appState, audioElement]);
+  }, [appState, deck, audioElement]);
 
   // Revelar Carta Específica
   const revealCard = useCallback((index: number) => {
     console.log('DEBUG: revealCard called for index:', index, 'current state:', appState);
+    console.log('DEBUG: drawnCards:', drawnCards.length, 'revealedIndices:', revealedIndices);
     
-    if (appState !== 'IDLE' || !drawnCards[index] || revealedIndices.includes(index)) {
-      console.log('DEBUG: Cannot reveal card - conditions not met');
+    if (appState !== 'IDLE') {
+      console.log('DEBUG: Cannot reveal - appState is not IDLE');
+      return;
+    }
+    
+    if (!drawnCards[index]) {
+      console.log('DEBUG: Cannot reveal - no card at index', index);
+      return;
+    }
+    
+    if (revealedIndices.includes(index)) {
+      console.log('DEBUG: Cannot reveal - card already revealed');
       return;
     }
     
     try {
+      console.log('DEBUG: Revealing card:', drawnCards[index].name);
       // Revelar a carta específica
       const newRevealedIndices = [...revealedIndices, index];
       console.log('DEBUG: New revealed indices:', newRevealedIndices);
@@ -234,7 +246,8 @@ const ReadingArea: React.FC = () => {
     isReadingActive,
     hasDrawnCards,
     revealedIndices,
-    deckLength: deck.length
+    deckLength: deck.length,
+    drawnCardsLength: drawnCards.length
   });
 
   return (

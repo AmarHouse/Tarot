@@ -2,27 +2,40 @@ import { Card, tarotDeck } from "@/data/tarotDeck";
 
 /**
  * Implementa o algoritmo Fisher-Yates para embaralhar um array.
- * @param array O array a ser embaralhado.
+ * @param array O array a ser embaralhado. Se vazio/nulo, usa tarotDeck.
  * @returns Um novo array embaralhado.
  */
 export function shuffle<T>(array: T[]): T[] {
-  // Se array estiver vazio, devolver array vazio
+  // Se array estiver vazio, usar tarotDeck como base
   if (!array || array.length === 0) {
-    console.log('DEBUG: shuffle received empty array');
-    return [];
+    console.log('DEBUG: shuffle received empty array, using tarotDeck as base');
+    const baseArray = tarotDeck as unknown as T[];
+    const shuffledArray = [...baseArray];
+    let currentIndex = shuffledArray.length;
+    let randomIndex;
+
+    while (currentIndex !== 0) {
+      randomIndex = Math.floor(Math.random() * currentIndex);
+      currentIndex--;
+
+      [shuffledArray[currentIndex], shuffledArray[randomIndex]] = [
+        shuffledArray[randomIndex],
+        shuffledArray[currentIndex],
+      ];
+    }
+
+    console.log('DEBUG: Shuffled tarotDeck array length:', shuffledArray.length);
+    return shuffledArray;
   }
 
-  const shuffledArray: T[] = [...array]; // Cast explícito
+  const shuffledArray: T[] = [...array];
   let currentIndex = shuffledArray.length;
   let randomIndex;
 
-  // Enquanto houver elementos para embaralhar.
   while (currentIndex !== 0) {
-    // Escolhe um elemento restante.
     randomIndex = Math.floor(Math.random() * currentIndex);
     currentIndex--;
 
-    // E troca com o elemento atual.
     [shuffledArray[currentIndex], shuffledArray[randomIndex]] = [
       shuffledArray[randomIndex],
       shuffledArray[currentIndex],
@@ -45,7 +58,7 @@ export function drawThreeCards(deck?: Card[]): Card[] {
   
   if (!deck || deck.length === 0) {
     console.log('DEBUG: No deck provided, using fresh tarotDeck');
-    shuffledDeck = shuffle(tarotDeck);
+    shuffledDeck = shuffle(deck);
   } else {
     console.log('DEBUG: Using provided deck');
     shuffledDeck = shuffle(deck);
