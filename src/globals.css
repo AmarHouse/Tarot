@@ -86,7 +86,7 @@
   }
 }
 
-/* Animação de fluxo cósmico */
+/* Animação de fluxo cósmico INTENSA */
 @keyframes cosmic-flow {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -99,15 +99,16 @@
   }
 
   body {
-    /* Aplicando o fundo animado */
+    /* Aplicando o fundo animado com cores mais vibrantes e maior background-size */
     background: linear-gradient(-45deg, 
-      hsl(var(--background)), 
-      hsl(240 15% 10%), /* Roxo escuro */
-      hsl(260 20% 8%),  /* Índigo profundo */
-      hsl(var(--background))
+      hsl(var(--background)) 0%, 
+      hsl(260 50% 15%) 25%, /* Roxo profundo */
+      hsl(var(--primary)) 50%, /* Dourado intenso */
+      hsl(240 15% 10%) 75%,  /* Índigo escuro */
+      hsl(var(--background)) 100%
     );
-    background-size: 400% 400%;
-    animation: cosmic-flow 30s ease infinite; /* Animação lenta e suave */
+    background-size: 600% 600%; /* Aumenta o tamanho para criar 'riscos' ou grandes manchas */
+    animation: cosmic-flow 15s ease infinite; /* Animação mais rápida (15s) */
     @apply text-foreground min-h-screen;
   }
 }
