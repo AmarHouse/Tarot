@@ -3,7 +3,7 @@ import ReadingArea from "@/components/ReadingArea";
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex flex-col dark">
+    <div className="min-h-screen flex flex-col">
       <main className="flex-grow p-4">
         <ReadingArea />
       </main>
