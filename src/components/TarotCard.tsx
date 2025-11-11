@@ -19,16 +19,14 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
       
       <div 
         className={cn(
-          "card-slot w-full aspect-[2/3] h-auto transition-all duration-500 cursor-pointer",
+          "card-slot w-full aspect-[2/3] h-auto transition-all duration-500",
           isRevealed && "revealed"
         )}
-        onClick={!isRevealed && card ? onReveal : undefined} // Revelar apenas se não estiver revelada
       >
         <div className="card-inner">
           {/* Verso da Carta */}
-          <div className="card-back p-4 border-4 border-primary-foreground flex items-center justify-center">
-            {!isRevealed && <Sparkles className="w-12 h-12 text-primary-foreground opacity-70" />}
-            {isRevealed && <span className="text-primary-foreground text-lg font-bold">Revelada</span>}
+          <div className="card-back p-4 border-4 border-primary-foreground">
+            <Sparkles className="w-12 h-12 text-primary-foreground opacity-70" />
           </div>
 
           {/* Frente da Carta */}
@@ -45,8 +43,14 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
                   }}
                 />
               ) : (
-                <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                  <p className="text-sm text-gray-500">Toque para Revelar</p>
+                <div 
+                  className="w-full h-full bg-gray-200 flex items-center justify-center cursor-pointer hover:bg-gray-300 transition-colors"
+                  onClick={onReveal}
+                >
+                  <div className="text-center">
+                    <Sparkles className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-xs text-gray-500">Toque para Revelar</p>
+                  </div>
                 </div>
               )
             ) : (

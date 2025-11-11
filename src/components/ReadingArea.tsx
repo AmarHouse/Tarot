@@ -3,15 +3,25 @@ import { Card } from '@/data/tarotDeck';
 import { drawThreeCards, shuffle } from '@/utils/tarotLogic';
 import { generateInterpretation, generateSpeech } from '@/utils/api';
 import TarotCard from './TarotCard';
+import PersonalInfoForm from './PersonalInfoForm';
 import { Button } from '@/components/ui/button';
 import { Loader2, Volume2, RotateCcw, Shuffle } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 
-type AppState = 'IDLE' | 'SHUFFLING' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
+type AppState = 'PERSONAL_INFO' | 'IDLE' | 'SHUFFLING' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI' | 'TYPING' | 'READING_COMPLETE';
+
+interface PersonalInfo {
+  name: string;
+  birthDate: Date | null;
+  birthPlace: string;
+  gender: 'masculine' | 'feminine';
+  zodiacSign: string;
+}
 
 const ReadingArea: React.FC = () => {
-  const [appState, setAppState] = useState<AppState>('IDLE');
+  const [appState, setAppState] = useState<AppState>('PERSONAL_INFO');
+  const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
   const [deck, setDeck] = useState<Card[]>([]);
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
@@ -53,19 +63,28 @@ const ReadingArea: React.FC = () => {
     }
   }, [appState, interpretationText]);
 
+  // Lidar com a submissão do formulário de informações pessoais
+  const handlePersonalInfoSubmit = (info: PersonalInfo) => {
+    setPersonalInfo(info);
+    setAppState('IDLE');
+    showSuccess(`Bem-vindo(a), ${info.name}!`);
+  };
+
   // Embaralhar com animação
   const shuffleDeck = useCallback(async () => {
     if (appState === 'IDLE') {
       setShuffling(true);
+      setAppState('SHUFFLING');
       
       // Simulação de animação de embaralhamento
       for (let i = 0; i < 10; i++) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 150));
       }
       
       const newDeck = shuffle(deck.length > 0 ? deck : []);
       setDeck(newDeck);
       setShuffling(false);
+      setAppState('IDLE');
       showSuccess("Baralho embaralhado!");
     }
   }, [appState, deck]);
@@ -92,13 +111,14 @@ const ReadingArea: React.FC = () => {
 
   // Revelar carta específica ao toque
   const revealCard = useCallback((index: number) => {
-    if (!revealedIndices.includes(index)) {
-      setRevealedIndices(prev => [...prev, index]);
+    if (!revealedIndices.includes(index) && drawnCards.length > index) {
+      const newRevealedIndices = [...revealedIndices, index];
+      setRevealedIndices(newRevealedIndices);
       
       // Se todas as cartas foram reveladas, chamar IA
-      if (revealedIndices.length === 2) { // 2 + 1 (a atual) = 3
+      if (newRevealedIndices.length === 3) {
         setAppState('WAITING_FOR_AI');
-        generateInterpretation(drawnCards)
+        generateInterpretation(drawnCards, personalInfo)
           .then(text => {
             setInterpretationText(text);
             setAppState('TYPING');
@@ -110,7 +130,7 @@ const ReadingArea: React.FC = () => {
           });
       }
     }
-  }, [revealedIndices, drawnCards]);
+  }, [revealedIndices, drawnCards, personalInfo]);
 
   // Reset da Leitura
   const resetReading = useCallback(() => {
@@ -132,19 +152,47 @@ const ReadingArea: React.FC = () => {
     }
   };
 
+  // Renderização baseada no estado da aplicação
+  if (appState === 'PERSONAL_INFO') {
+    return (
+      <div className="p-4 md:p-8 max-w-4xl mx-auto">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-serif mb-4 text-primary">Oráculo de Tarô Digital</h1>
+          <p className="text-lg text-muted-foreground">
+            Bem-vindo ao seu consultório místico. Para uma leitura personalizada, precisamos de suas informações.
+          </p>
+        </div>
+        <PersonalInfoForm 
+          onSubmit={handlePersonalInfoSubmit}
+          isLoading={false}
+        />
+      </div>
+    );
+  }
+
   const isReadingActive = appState !== 'IDLE' || drawnCards.length > 0;
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
   const isAudioReady = isComplete && audioUrl && audioElement;
+  const allCardsRevealed = revealedIndices.length === 3;
 
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
+      {/* Saudação personalizada */}
+      {personalInfo && (
+        <div className="text-center mb-6">
+          <p className="text-lg text-muted-foreground">
+            Olá, <strong>{personalInfo.name}</strong> • Signo: <strong>{personalInfo.zodiacSign}</strong>
+          </p>
+        </div>
+      )}
+
       {/* Tela inicial */}
       <div 
         id="start-screen" 
         className={cn("text-center transition-opacity duration-500", isReadingActive ? "opacity-0 hidden" : "opacity-100")}
       >
-        <h1 className="text-4xl font-serif mb-6 text-primary">Oráculo de Tarô Digital</h1>
+        <h2 className="text-2xl font-serif mb-4 text-primary">Sua Leitura de Tarô</h2>
         <p className="text-lg mb-8 text-muted-foreground">
           Concentre-se em sua pergunta. Embaralhe quantas vezes quiser e depois toque nas cartas para revelar.
         </p>
@@ -177,7 +225,7 @@ const ReadingArea: React.FC = () => {
         id="reading-area" 
         className={cn("transition-opacity duration-500", !isReadingActive ? "opacity-0 hidden" : "opacity-100")}
       >
-        <h2 className="text-2xl font-bold text-center mb-8 text-primary">Sua Leitura de Três Cartas</h2>
+        <h2 className="text-2xl font-bold text-center mb-8 text-primary">Suas Três Cartas do Destino</h2>
         
         {/* Cartas */}
         <div className="flex justify-around gap-4 mb-10 flex-wrap">
