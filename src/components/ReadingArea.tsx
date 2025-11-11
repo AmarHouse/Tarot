@@ -14,9 +14,13 @@ type AppState = 'PERSONAL_INFO' | 'IDLE' | 'SHUFFLING' | 'DRAWING' | 'REVEALING'
 interface PersonalInfo {
   name: string;
   birthDate: Date | null;
+  birthHour: number;
+  birthMinute: number;
   birthPlace: string;
   gender: 'masculine' | 'feminine';
   zodiacSign: string;
+  moonSign: string;
+  ascendant: string;
 }
 
 const ReadingArea: React.FC = () => {
@@ -67,7 +71,7 @@ const ReadingArea: React.FC = () => {
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
     setPersonalInfo(info);
     setAppState('IDLE');
-    showSuccess(`Bem-vindo(a), ${info.name}!`);
+    showSuccess(`Bem-vindo(a), ${info.name}! Seu mapa astral foi calculado.`);
   };
 
   // Embaralhar com animação
@@ -76,7 +80,7 @@ const ReadingArea: React.FC = () => {
       setShuffling(true);
       setAppState('SHUFFLING');
       
-      // Simulação de animação de embaralhamento
+      // Animação visual durante o embaralhamento
       for (let i = 0; i < 10; i++) {
         await new Promise(resolve => setTimeout(resolve, 150));
       }
@@ -85,7 +89,7 @@ const ReadingArea: React.FC = () => {
       setDeck(newDeck);
       setShuffling(false);
       setAppState('IDLE');
-      showSuccess("Baralho embaralhado!");
+      showSuccess("Baralho embaralhado magicamente!");
     }
   }, [appState, deck]);
 
@@ -105,8 +109,8 @@ const ReadingArea: React.FC = () => {
 
     const cards = drawThreeCards(deck);
     setDrawnCards(cards);
-    setAppState('IDLE'); // Retorna para IDLE, pois a revelação é feita por toque
-    showSuccess("Cartas sorteadas! Toque em cada carta para revelar.");
+    setAppState('IDLE');
+    showSuccess("Três cartas do destino foram escolhidas!");
   }, [appState, deck, audioElement]);
 
   // Revelar carta específica ao toque
@@ -159,7 +163,7 @@ const ReadingArea: React.FC = () => {
         <div className="text-center mb-8">
           <h1 className="text-4xl font-serif mb-4 text-primary">Oráculo de Tarô Digital</h1>
           <p className="text-lg text-muted-foreground">
-            Bem-vindo ao seu consultório místico. Para uma leitura personalizada, precisamos de suas informações.
+            Bem-vindo ao seu consultório místico. Para uma leitura personalizada completa, precisamos de suas informações astrológicas precisas.
           </p>
         </div>
         <PersonalInfoForm 
@@ -174,15 +178,20 @@ const ReadingArea: React.FC = () => {
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
   const isAudioReady = isComplete && audioUrl && audioElement;
-  const allCardsRevealed = revealedIndices.length === 3;
 
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
-      {/* Saudação personalizada */}
+      {/* Saudação personalizada com mapa astral */}
       {personalInfo && (
-        <div className="text-center mb-6">
+        <div className="text-center mb-6 space-y-2">
           <p className="text-lg text-muted-foreground">
-            Olá, <strong>{personalInfo.name}</strong> • Signo: <strong>{personalInfo.zodiacSign}</strong>
+            <strong>{personalInfo.name}</strong> • 
+            <span className="ml-2">☀️ Sol: {personalInfo.zodiacSign}</span>
+            <span className="ml-2">🌙 Lua: {personalInfo.moonSign}</span>
+            <span className="ml-2">⬆️ Asc: {personalInfo.ascendant}</span>
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Nascido em {personalInfo.birthPlace} às {personalInfo.birthHour.toString().padStart(2, '0')}:{personalInfo.birthMinute.toString().padStart(2, '0')}
           </p>
         </div>
       )}
@@ -192,30 +201,30 @@ const ReadingArea: React.FC = () => {
         id="start-screen" 
         className={cn("text-center transition-opacity duration-500", isReadingActive ? "opacity-0 hidden" : "opacity-100")}
       >
-        <h2 className="text-2xl font-serif mb-4 text-primary">Sua Leitura de Tarô</h2>
+        <h2 className="text-2xl font-serif mb-4 text-primary">Sua Leitura de Tarô Personalizada</h2>
         <p className="text-lg mb-8 text-muted-foreground">
-          Concentre-se em sua pergunta. Embaralhe quantas vezes quiser e depois toque nas cartas para revelar.
+          Com base no seu mapa astral, concentre-se em sua pergunta e deixe que o universo guie suas cartas.
         </p>
-        <div className="flex justify-center gap-4">
+        <div className="flex justify-center gap-4 flex-wrap">
           <Button 
             id="shuffle-btn"
             onClick={shuffleDeck} 
             size="lg" 
             variant="outline"
-            disabled={shuffling}
+            disabled={shuffling || appState === 'SHUFFLING'}
             className={cn(shuffling && "animate-pulse")}
           >
             <Shuffle className={cn("w-4 h-4 mr-2", shuffling && "animate-spin")} />
-            {shuffling ? 'Embaralhando...' : 'Embaralhar'}
+            {shuffling ? 'Embaralhando...' : 'Embaralhar Baralho'}
           </Button>
           <Button 
             id="draw-btn"
             onClick={drawCards} 
             size="lg" 
             className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl"
-            disabled={shuffling}
+            disabled={shuffling || appState === 'SHUFFLING'}
           >
-            Sortear Cartas
+            Revelar o Destino
           </Button>
         </div>
       </div>
@@ -228,23 +237,29 @@ const ReadingArea: React.FC = () => {
         <h2 className="text-2xl font-bold text-center mb-8 text-primary">Suas Três Cartas do Destino</h2>
         
         {/* Cartas */}
-        <div className="flex justify-around gap-4 mb-10 flex-wrap">
-          {['Passado', 'Presente', 'Futuro'].map((position, index) => (
-            <TarotCard
-              key={index}
-              position={position as 'Passado' | 'Presente' | 'Futuro'}
-              card={drawnCards[index] || null}
-              isRevealed={revealedIndices.includes(index)}
-              onReveal={() => revealCard(index)}
-            />
-          ))}
-        </div>
+        {drawnCards.length > 0 ? (
+          <div className="flex justify-around gap-4 mb-10 flex-wrap">
+            {['Passado', 'Presente', 'Futuro'].map((position, index) => (
+              <TarotCard
+                key={index}
+                position={position as 'Passado' | 'Presente' | 'Futuro'}
+                card={drawnCards[index] || null}
+                isRevealed={revealedIndices.includes(index)}
+                onReveal={() => revealCard(index)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-20">
+            <p className="text-muted-foreground">Clique em "Revelar o Destino" para começar a leitura</p>
+          </div>
+        )}
 
         {/* Loading da IA */}
         {isWaitingForAI && (
-          <div id="ai-loading" className="text-center my-8 p-4 bg-secondary rounded-lg shadow-inner">
-            <Loader2 className="w-6 h-6 animate-spin inline-block mr-2 text-primary" />
-            <span className="text-lg font-medium text-secondary-foreground">O oráculo está interpretando as cartas...</span>
+          <div id="ai-loading" className="text-center my-8 p-6 bg-secondary rounded-lg shadow-inner">
+            <Loader2 className="w-8 h-8 animate-spin inline-block mr-3 text-primary" />
+            <span className="text-lg font-medium text-secondary-foreground">O oráculo está interpretando suas cartas conforme seu mapa astral...</span>
           </div>
         )}
 
@@ -256,7 +271,7 @@ const ReadingArea: React.FC = () => {
               {displayedText}
             </p>
             
-            <div className="flex justify-end space-x-4 mt-6">
+            <div className="flex justify-end space-x-4 mt-6 flex-wrap gap-2">
               <Button
                 id="play-audio-btn"
                 onClick={handlePlayAudio}

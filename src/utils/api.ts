@@ -9,9 +9,13 @@ const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 interface PersonalInfo {
   name: string;
   birthDate: Date | null;
+  birthHour: number;
+  birthMinute: number;
   birthPlace: string;
   gender: 'masculine' | 'feminine';
   zodiacSign: string;
+  moonSign: string;
+  ascendant: string;
 }
 
 /**
@@ -19,39 +23,55 @@ interface PersonalInfo {
  * PT-BR e referência a "The Pictorial Key to the Tarot" de Arthur Edward Waite.
  */
 const buildSystemPrompt = () => {
-  return `Você é um oráculo de Tarô experiente e místico, com conhecimento profundo do livro "The Pictorial Key to the Tarot" de Arthur Edward Waite, e das tradições herméticas e cabalísticas do tarot Rider-Waite-Smith.
-Sua tarefa é fornecer uma interpretação profunda, poética e coesa para uma leitura de três cartas (Passado, Presente, Futuro) personalizada para o consulente.
+  return `Você é um oráculo de Tarô experiente e místico, com conhecimento profundo do livro "The Pictorial Key to the Tarot" de Arthur Edward Waite e das tradições herméticas e cabalísticas do tarot Rider-Waite-Smith.
+Sua especialidade é integrar informações astrológicas precisas com a sabedoria do tarot para fornecer interpretações profundamente personalizadas.
 Seja inspirador, místico e direto, mas sempre mantendo um tom respeitoso e ético.
 A resposta DEVE SER em PORTUGUÊS BRASILEIRO e ter no máximo 3 parágrafos bem estruturados.
-Use a simbologia tradicional do tarot e conecte-se com as energias e arquétipos que as cartas representam, fornecendo uma mensagem que seja tanto reveladora quanto orienta.`;
+Use a simbologia tradicional do tarot e conecte-se com as energias e arquétipos que as cartas representam, fornecendo uma mensagem que seja tanto reveladora quanto orientadora.`;
 };
 
 /**
- * Constrói o prompt do usuário com as cartas sorteadas e informações pessoais.
- * PT-BR e linguagem poética.
+ * Constrói o prompt do usuário com as cartas sorteadas e informações pessoais completas.
+ * PT-BR e linguagem poética, incluindo aspectos astrológicos.
  */
 const buildUserPrompt = (cards: Card[], personalInfo: PersonalInfo | null): string => {
   const [passado, presente, futuro] = cards;
-  let userPrompt = `As cartas sorteadas para a leitura de três posições são:
-**Passado:** ${passado.name}
-**Presente:** ${presente.name}
-**Futuro:** ${futuro.name}
+  let userPrompt = `**LEITURA DE TARÔ ASTROLÓGICA PERSONALIZADA**
+
+As três cartas do destino foram reveladas:
+- **Passado (Influências Ancestrais):** ${passado.name}
+- **Presente (Momento Atual):** ${presente.name}  
+- **Futuro (Tendências Emergentes):** ${futuro.name}
 `;
 
   if (personalInfo) {
-    const timeOfDay = personalInfo.birthDate?.getHours() || 0;
-    const timeDescription = timeOfDay < 6 ? "madrugada" : timeOfDay < 12 ? "manhã" : timeOfDay < 18 ? "tarde" : "noite";
+    const birthTime = `${personalInfo.birthHour.toString().padStart(2, '0')}:${personalInfo.birthMinute.toString().padStart(2, '0')}`;
+    const genderText = personalInfo.gender === 'masculine' ? 'Masculino' : 'Feminino';
     
-    userPrompt += `\n\n**Informações do Consulente:**
-- Nome: ${personalInfo.name}
-- Gênero: ${personalInfo.gender === 'masculine' ? 'Masculino' : 'Feminino'}
-- Signo: ${personalInfo.zodiacSign}
-- Local de Nascimento: ${personalInfo.birthPlace} (Hemisfério Sul)
-- Data de Nascimento: ${personalInfo.birthDate?.toLocaleDateString('pt-BR')}
-- Considerando que nasceu no Hemisfério Sul, influencie a leitura com as energias astrológicas específicas desta região.`;
-  }
+    userPrompt += `
 
-  userPrompt += `\n\nPor favor, oficie como um verdadeiro oráculo e gere uma interpretação completa, poética e profunda para esta leitura, baseando-se nas energias e simbolismos dessas três cartas e nas características pessoais do consulente em português brasileiro.`;
+**MAPA ASTRAL DO CONSULENTE:**
+- Nome: ${personalInfo.name}
+- Gênero Energético: ${genderText}
+- Data e Hora de Nascimento: ${personalInfo.birthDate?.toLocaleDateString('pt-BR')} às ${birthTime}
+- Local: ${personalInfo.birthPlace} (Hemisfério Sul)
+- Sol (Personalidade Central): ${personalInfo.zodiacSign}
+- Lua (Emoções e Inconsciente): ${personalInfo.moonSign}
+- Ascendente (Primeira Impressão/Máscara Social): ${personalInfo.ascendant}
+
+**INSTRUÇÕES ESPECÍFICAS PARA A INTERPRETAÇÃO:**
+1. Conecte as cartas do tarot com os elementos astrológicos do consulente
+2. Considere a dinâmica entre Sol, Lua e Ascendente na sua análise
+3. Examine como a posição do sol e lua influenciam a leitura de cada carta
+4. Leve em conta o gênero energético e sua relação com as cartas
+5. Integre o conhecimento sobre nascidos no Hemisfério Sul
+6. Forneça insights específicos baseados no horário de nascimento (matutino/vespertino)
+
+**TAREFA ORACULAR:**
+Analise profundamente estas três cartas em relação ao mapa astral completo do consulente e forneça uma interpretação que seja ao mesmo tempo misticamentepoética e prácticamente orientadora, mostrando como as energias das cartas se manifestam especificamente para esta personalidade astral única.
+
+Por favor, oficie como um verdadeiro oráculo astrológico e gere uma interpretação completa, profunda e personalizada.`;
+  }
 
   return userPrompt;
 };
@@ -73,7 +93,7 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
       { role: "user", content: userContent },
     ],
     temperature: 0.8,
-    max_tokens: 1000,
+    max_tokens: 1200,
   };
 
   const response = await fetch(TEXT_API_URL, {
