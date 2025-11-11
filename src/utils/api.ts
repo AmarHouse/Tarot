@@ -137,7 +137,7 @@ const buildSystemPrompt = () => {
 
 **SEÇÕES OBRIGATÓRIAS (8 PARÁGRAFOS):**
 
-1. **Abertura e Sintonia:** Inicie com uma saudação mística e estabeleça a intenção da leitura (autodescoberta, clareza de caminho). Mencione a importância da respiração e do foco na pergunta central. Este parágrafo deve ser envolvente e preparar o consulente para a jornada.
+1. **Abertura e Sintonia:** Inicie com uma saudação mística e estabeleça a intenção da leitura (autodescoberta, clareza de caminho). O texto deve começar imediatamente com a narração, sem frases como "Aqui está sua leitura" ou "Como um oráculo, eu digo".
 2. **A Lente do Passado (Raiz e Padrões):** Analise a 1ª carta (Passado) com profundidade simbólica e psicológica. Integre-a com o Ascendente (Ação) e o Sol (Vontade). Descreva a origem da energia atual, padrões repetitivos, lições não resolvidas ou a fundação que levou ao dilema presente.
 3. **O Coração do Presente (Dilema e Desafio):** Analise a 2ª carta (Presente) com profundidade simbólica e psicológica. Integre-a com a Lua (Emoções/Inconsciente). Descreva o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato.
 4. **Análise do Amor e Relacionamentos:** Interprete a dinâmica das três cartas e do mapa astral (especialmente Vênus e Lua) para fornecer insights específicos sobre a vida afetiva, relacionamentos atuais ou a busca por um parceiro.
@@ -146,7 +146,7 @@ const buildSystemPrompt = () => {
 7. **Conselho e Direcionamento (Ação Prática):** Ofereça um conselho prático e espiritual, mostrando quais atitudes ajudam a equilibrar as energias e como transformar o desafio do passado em força para o futuro.
 8. **Encerramento e Ancoragem:** Conclua retomando a intenção inicial e sintetizando o aprendizado obtido. Estimule o consulente a revisitar as cartas e a anotar percepções. Finalize com uma frase de síntese oracular poderosa e memorável.
 
-**Restrição:** A resposta final deve conter APENAS o texto dos 8 parágrafos longos, sem títulos de seção e sem formatação de lista. Use apenas quebras de linha duplas para separar os parágrafos.`;
+**Restrição Final para Narração:** A resposta final deve conter APENAS o texto dos 8 parágrafos longos, sem títulos de seção, sem formatação de lista, e sem qualquer introdução ou comentário que não seja parte da interpretação mística. O texto deve ser puro e pronto para ser lido em voz alta. Use apenas quebras de linha duplas para separar os parágrafos.`;
 };
 
 /**
