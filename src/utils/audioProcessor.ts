@@ -1,6 +1,9 @@
 // Importa a biblioteca lamejs
 import * as Lamejs from 'lamejs';
 
+// Define a pausa padrão entre parágrafos (em segundos)
+const PAUSE_DURATION_SECONDS = 1.5; 
+
 function decodeAudioBlob(audioBlob: Blob): Promise<AudioBuffer> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -13,33 +16,6 @@ function decodeAudioBlob(audioBlob: Blob): Promise<AudioBuffer> {
     reader.onerror = reject;
     reader.readAsArrayBuffer(audioBlob);
   });
-}
-
-function concatenateAudioBuffers(buffers: AudioBuffer[], sampleRate: number): AudioBuffer {
-  if (buffers.length === 0) {
-    throw new Error("Nenhum buffer de áudio para concatenar.");
-  }
-
-  // @ts-ignore
-  const audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate });
-  
-  const totalLength = buffers.reduce((sum, buffer) => sum + buffer.length, 0);
-
-  const outputBuffer = audioContext.createBuffer(
-    buffers[0].numberOfChannels,
-    totalLength,
-    sampleRate
-  );
-
-  let offset = 0;
-  for (const buffer of buffers) {
-    for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-      outputBuffer.copyToChannel(buffer.getChannelData(channel), channel, offset);
-    }
-    offset += buffer.length;
-  }
-
-  return outputBuffer;
 }
 
 /**
@@ -108,23 +84,68 @@ function floatTo16BitArray(float32Array: Float32Array): Int16Array {
   return int16Array;
 }
 
+/**
+ * Orquestra a concatenação de múltiplos Blobs de áudio (MP3) em um único AudioBuffer,
+ * inserindo pausas entre os segmentos, e o codifica em um Blob MP3 final.
+ * @param audioBlobs Array de Blobs de áudio (MP3) de cada parágrafo.
+ * @returns Uma Promise que resolve para o Blob MP3 concatenado.
+ */
 export async function processAndConcatenateAudio(audioBlobs: Blob[]): Promise<Blob> {
   if (audioBlobs.length === 0) {
     throw new Error("Nenhum áudio fornecido para processamento.");
   }
 
+  // 1. Decodificar todos os Blobs em AudioBuffers
   const buffers = await Promise.all(audioBlobs.map(decodeAudioBlob));
   
-  // Verifica se há buffers e se a taxa de amostragem é consistente
   if (buffers.length === 0 || buffers.some(b => b.sampleRate !== buffers[0].sampleRate)) {
       throw new Error("Taxas de amostragem inconsistentes ou buffers vazios.");
   }
   
   const sampleRate = buffers[0].sampleRate;
+  const numberOfChannels = buffers[0].numberOfChannels;
 
-  const concatenatedBuffer = concatenateAudioBuffers(buffers, sampleRate);
+  // 2. Calcular a duração total necessária, incluindo pausas
+  let totalDurationSeconds = 0;
+  buffers.forEach((buffer, index) => {
+      totalDurationSeconds += buffer.duration;
+      // Adiciona pausa após todos os buffers, exceto o último
+      if (index < buffers.length - 1) {
+          totalDurationSeconds += PAUSE_DURATION_SECONDS;
+      }
+  });
+  
+  // 3. Criar o OfflineAudioContext para renderização
+  // @ts-ignore
+  const offlineContext = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(
+      numberOfChannels, 
+      Math.ceil(totalDurationSeconds * sampleRate), // Garante que o buffer seja grande o suficiente
+      sampleRate
+  );
 
-  // O Blob MP3
+  let currentTime = 0;
+
+  // 4. Agendar cada buffer no contexto offline
+  buffers.forEach((buffer, index) => {
+      const source = offlineContext.createBufferSource();
+      source.buffer = buffer;
+      source.connect(offlineContext.destination);
+      
+      // Inicia o segmento no tempo atual
+      source.start(currentTime);
+      
+      // Atualiza o tempo para o próximo segmento (duração do áudio + pausa)
+      currentTime += buffer.duration;
+      
+      if (index < buffers.length - 1) {
+          currentTime += PAUSE_DURATION_SECONDS;
+      }
+  });
+
+  // 5. Renderizar o áudio
+  const concatenatedBuffer = await offlineContext.startRendering();
+
+  // 6. Codificar o AudioBuffer final em MP3
   const mp3Blob = encodeToMp3(concatenatedBuffer);
 
   return mp3Blob;
