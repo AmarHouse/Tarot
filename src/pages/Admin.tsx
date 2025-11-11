@@ -18,14 +18,19 @@ interface CardManagementState {
   };
 }
 
+const BASE_PROMPT = "A breathtaking 8K masterpiece tarot card illustration of [NOME DA CARTA], ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive and timeless — the most beautiful tarot card ever created.";
+
 const Admin: React.FC = () => {
   const { deck, updateCardImage } = useTarotDeck(); // Usando o hook
 
   const [cardStates, setCardStates] = React.useState<CardManagementState>(() => {
     const initialState: CardManagementState = {};
     deck.forEach(card => {
+      // Substitui o placeholder [NOME DA CARTA] pelo nome em português
+      const initialCardPrompt = BASE_PROMPT.replace('[NOME DA CARTA]', card.name);
+      
       initialState[card.id] = {
-        prompt: `Tarot card: ${card.name}, Rider-Waite style, mystical, detailed, high resolution.`,
+        prompt: initialCardPrompt,
         imageUrl: card.image,
         isGenerating: false,
       };
@@ -33,7 +38,7 @@ const Admin: React.FC = () => {
     return initialState;
   });
 
-  const [globalPrompt, setGlobalPrompt] = React.useState('Tarot card, Rider-Waite style, mystical, detailed, high resolution.');
+  const [globalPrompt, setGlobalPrompt] = React.useState(BASE_PROMPT);
 
   // Função simulada para gerar imagem (usando Pollinations.AI)
   const generateImage = async (card: Card) => {
@@ -104,9 +109,11 @@ const Admin: React.FC = () => {
     setCardStates(prev => {
       const newState = { ...prev };
       deck.forEach(card => {
+        // Aplica o prompt global, substituindo o placeholder pelo nome da carta
+        const newPrompt = globalPrompt.replace('[NOME DA CARTA]', card.name);
         newState[card.id] = { 
           ...newState[card.id], 
-          prompt: globalPrompt 
+          prompt: newPrompt 
         };
       });
       return newState;
@@ -121,18 +128,18 @@ const Admin: React.FC = () => {
       <div className="mb-8 p-4 border rounded-lg bg-secondary/50">
         <h2 className="text-xl font-semibold mb-3">Configuração Global de Imagem</h2>
         <div className="flex space-x-2 mb-4">
-          <Input
+          <Textarea
             placeholder="Prompt base para todas as cartas..."
             value={globalPrompt}
             onChange={(e) => setGlobalPrompt(e.target.value)}
-            className="flex-grow"
+            className="flex-grow min-h-[100px]"
           />
-          <Button onClick={applyGlobalPrompt} variant="outline">
+          <Button onClick={applyGlobalPrompt} variant="outline" className="self-start">
             Aplicar a Todos
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          Use o prompt global para definir o estilo visual de todo o baralho (ex: "Estilo Art Nouveau, cores vibrantes").
+          Use o placeholder <code>[NOME DA CARTA]</code> no prompt acima. Ele será substituído pelo nome da carta em português (ex: O Louco, A Justiça).
         </p>
       </div>
 
