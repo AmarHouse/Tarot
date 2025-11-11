@@ -20,7 +20,7 @@ interface CardManagementState {
   };
 }
 
-const BASE_PROMPT = "A breathtaking 8K masterpiece tarot card illustration of [NOME DA CARTA], ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive and timeless — the most beautiful tarot card ever created.";
+const BASE_PROMPT = "A breathtaking 8K masterpiece tarot card illustration of [NOME DA CARTA], ultra-realistic, visionary art, intricate symbolism, elegant composition, glowing divine light, sacred geometry, cosmic atmosphere, detailed textures, ornate gold filigree, ethereal color palette blending deep blues, violets, and golds, mystical ambiance, inspired by art nouveau and renaissance painting styles, fine brushwork and luminous contrast, painterly realism, cinematic lighting, centered composition, subtle surrealism — artwork that feels alive e timeless — the most beautiful tarot card ever created.";
 
 const Admin: React.FC = () => {
   const { deck, updateCardImage } = useTarotDeck();
@@ -56,14 +56,21 @@ const Admin: React.FC = () => {
     const height = 450;
     const seed = Math.floor(Math.random() * 10000);
     const encodedPrompt = encodeURIComponent(currentPrompt);
-    const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=${IMAGE_MODEL}`;
+    
+    // Adicionando 'quality=90' para tentar resolver o 403, embora seja especulativo.
+    const imageUrl = `${IMAGE_API_BASE_URL}${encodedPrompt}?width=${width}&height=${height}&seed=${seed}&model=${IMAGE_MODEL}&quality=90`;
 
     try {
       // 2. Buscar a imagem como Blob
       const imageResponse = await fetch(imageUrl);
+      
       if (!imageResponse.ok) {
-        throw new Error(`Falha ao buscar imagem da Pollinations.AI: ${imageResponse.statusText}`);
+        // Se a resposta não for OK, lançamos um erro mais detalhado
+        const errorText = await imageResponse.text().catch(() => 'N/A');
+        console.error(`Pollinations.AI returned status ${imageResponse.status}. Response body:`, errorText);
+        throw new Error(`Falha ao buscar imagem da Pollinations.AI: Status ${imageResponse.status}`);
       }
+      
       const imageBlob = await imageResponse.blob();
       
       // 3. Converter para Base64 (necessário para ImgBB)
