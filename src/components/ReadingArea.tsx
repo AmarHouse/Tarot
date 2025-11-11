@@ -150,17 +150,17 @@ const ReadingArea: React.FC = () => {
     console.log('DEBUG: drawnCards:', drawnCards.length, 'revealedIndices:', revealedIndices);
     
     if (appState !== 'IDLE') {
-      console.log('DEBUG: Cannot reveal - appState is not IDLE');
+      console.log('DEBUG: Cannot reveal - appState is not IDLE, current:', appState);
       return;
     }
     
     if (!drawnCards[index]) {
-      console.log('DEBUG: Cannot reveal - no card at index', index);
+      console.log('DEBUG: Cannot reveal - no card at index', index, 'drawnCards length:', drawnCards.length);
       return;
     }
     
     if (revealedIndices.includes(index)) {
-      console.log('DEBUG: Cannot reveal - card already revealed');
+      console.log('DEBUG: Cannot reveal - card already revealed at index:', index);
       return;
     }
     
@@ -247,11 +247,12 @@ const ReadingArea: React.FC = () => {
     hasDrawnCards,
     revealedIndices,
     deckLength: deck.length,
-    drawnCardsLength: drawnCards.length
+    drawnCardsLength: drawnCards.length,
+    drawnCardsNames: drawnCards.map(c => c?.name)
   });
 
   return (
-    <div className="p-4 md:p-8 max-w-4xl mx-auto">
+    <div className="p-4 md:p-8 max-w-6xl mx-auto">
       {/* Saudação personalizada com mapa astral */}
       {personalInfo && (
         <div className="text-center mb-6 space-y-2">
@@ -309,7 +310,7 @@ const ReadingArea: React.FC = () => {
         
         {/* Cartas */}
         {showCards && (
-          <div className="flex justify-around gap-4 mb-10 flex-wrap">
+          <div className="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-8 mb-10">
             {['Passado', 'Presente', 'Futuro'].map((position, index) => (
               <TarotCard
                 key={index}
