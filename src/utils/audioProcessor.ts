@@ -1,5 +1,26 @@
 import * as lamejs from 'lamejs';
 
+// --- FIX para lamejs ReferenceError: MPEGMode is not defined ---
+// lamejs espera que estas constantes estejam globalmente disponíveis em alguns ambientes.
+// Nós as definimos no escopo global (globalThis) para garantir que as funções internas
+// do Mp3Encoder possam acessá-las.
+if (typeof globalThis.MPEGMode === 'undefined') {
+  globalThis.MPEGMode = {
+    MPEG1: 1,
+    MPEG2: 0,
+    MPEG25: 2
+  };
+}
+if (typeof globalThis.MPEGChannelMode === 'undefined') {
+  globalThis.MPEGChannelMode = {
+    STEREO: 0,
+    JOINTSTEREO: 1,
+    DUALCHANNEL: 2,
+    MONO: 3
+  };
+}
+// -------------------------------------------------------------
+
 /**
  * Decodifica um Blob de áudio (MP3) em um AudioBuffer.
  * @param audioBlob O Blob de áudio.
