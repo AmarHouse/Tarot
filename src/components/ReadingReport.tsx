@@ -10,6 +10,9 @@ interface ReadingReportProps {
   readingDate: Date;
 }
 
+// URL da imagem do Oráculo (copiada de PersonalInfoForm.tsx)
+const ORACLE_IMAGE_URL = "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
+
 const ReadingReport: React.FC<ReadingReportProps> = ({
   drawnCards,
   interpretationText,
@@ -27,9 +30,18 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
   return (
     // O ID 'reading-report-content' será usado pelo html2canvas
     <div id="reading-report-content" className="p-8 bg-white text-gray-900 w-[800px] mx-auto shadow-xl">
-      <h1 className="text-3xl font-serif text-center mb-6 border-b pb-2 border-gray-300">
-        Relatório Oracular Personalizado
-      </h1>
+      
+      {/* Imagem da Orácula no topo */}
+      <div className="text-center mb-6">
+        <img 
+          src={ORACLE_IMAGE_URL} 
+          alt="Oráculo" 
+          className="w-24 h-24 rounded-full object-cover mx-auto mb-4 border-4 border-gray-700 shadow-lg"
+        />
+        <h1 className="text-3xl font-serif text-center border-b pb-2 border-gray-300">
+          Relatório Oracular Personalizado
+        </h1>
+      </div>
       
       <p className="text-sm text-center text-gray-600 mb-6">
         Data da Leitura: {readingDate.toLocaleDateString('pt-BR', { dateStyle: 'long' })}
@@ -37,7 +49,7 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 
       {personalInfo && (
         <div className="mb-8 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-          <h2 className="text-xl font-semibold mb-2 text-primary">Mapa Astral do Consulente</h2>
+          <h2 className="text-xl font-semibold mb-2 text-gray-800">Mapa Astral do Consulente</h2>
           <div className="grid grid-cols-3 gap-2 text-sm">
             <p><strong>Nome:</strong> {personalInfo.name}</p>
             <p><strong>Sol:</strong> {personalInfo.zodiacSign}</p>
@@ -49,7 +61,7 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
         </div>
       )}
 
-      <h2 className="text-2xl font-bold mb-4 text-primary">As Cartas Reveladas</h2>
+      <h2 className="text-2xl font-bold mb-4 text-gray-800">As Cartas Reveladas</h2>
       <div className="flex justify-around space-x-4 mb-8">
         {drawnCards.map((card, index) => (
           <div key={card.id} className="w-1/3 flex flex-col items-center text-center">
@@ -66,7 +78,7 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
         ))}
       </div>
 
-      <h2 className="text-2xl font-bold mb-4 text-primary border-t pt-4">A Mensagem do Oráculo</h2>
+      <h2 className="text-2xl font-bold mb-4 text-gray-800 border-t pt-4">A Mensagem do Oráculo</h2>
       <div className="prose max-w-none">
         {paragraphs.map((p, index) => (
           <p 
