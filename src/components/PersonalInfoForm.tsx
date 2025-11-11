@@ -46,10 +46,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return 'feminine';
   };
 
-  // Cálculo do Julian Day
+  // Cálculo do Julian Day CORRIGIDO
   const calculateJulianDay = (year: number, month: number, day: number, hour: number, minute: number): number => {
-    // Converter para UTC (considerando fuso do Brasil = UTC-3 para 1971)
-    const utcHour = hour - 3;
+    // Rio de Janeiro em 1971 = UTC-3
+    // 03:00 local = 06:00 UTC
+    const utcHour = hour + 3; // CORRIGIDO: +3 para converter de UTC-3 para UTC
     const totalHour = utcHour + minute / 60;
     
     let y = year;
@@ -105,18 +106,19 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     debugInfo.JD = JD;
     debugInfo.expectedJD = 2440971.75;
     
-    // Tempo Sideral em Greenwich (fórmula de Meeus)
+    // Tempo Sideral em Greenwich (fórmula de Meeus) - CORRIGIDO
     const T = (JD - 2451545.0) / 36525;
-    const GST = 280.46061837 + 360.98564736629 * (JD - 2451545.0) + 0.000387933 * T * T - (T * T * T) / 38710000;
-    debugInfo.GST = GST;
+    const GST_hours = 18.6973745583 + 24.06570982441908 * (JD - 2451545.0); // Resultado em HORAS
+    const GST_degrees = GST_hours * 15; // Converter horas para GRAUS
+    debugInfo.GST = GST_degrees;
     debugInfo.expectedGST = 208.9646352534;
     
     // Coordenadas do Rio de Janeiro
     const latitude = -22.9068 * Math.PI / 180; // Converter para radianos
     const longitude = -43.1729; // graus (negativa para oeste de Greenwich)
     
-    // Tempo Sideral Local - CORRIGIDO: converter longitude de graus para horas (÷ 15)
-    let LST = (GST + longitude / 15) % 360;
+    // Tempo Sideral Local - CORRIGIDO
+    let LST = (GST_degrees + longitude / 15) % 360; // Usar GST em graus, longitude/15 para converter a graus
     if (LST < 0) LST += 360;
     debugInfo.LST = LST;
     debugInfo.expectedLST = 165.7917352534;
