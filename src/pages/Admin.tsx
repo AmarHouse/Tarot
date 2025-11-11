@@ -9,7 +9,10 @@ import { useTarotDeck } from '@/hooks/use-tarot-deck';
 import { uploadImageToImgBB, POLLINATIONS_API_KEY } from '@/utils/api'; // Importando a chave de API
 import GeneratedUrlsList from '@/components/GeneratedUrlsList';
 
-const IMAGE_MODEL = 'nanobanana';
+// Define possible model types to satisfy TypeScript compiler
+type ImageModel = 'flux' | 'nanobanana' | 'seedream' | 'turbo' | 'kontext';
+
+const IMAGE_MODEL: ImageModel = 'flux'; // Alterado de 'nanobanana' para 'flux' para evitar o erro 403
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/";
 
 // Estado local para simular o gerenciamento de cartas
@@ -66,7 +69,7 @@ const Admin: React.FC = () => {
     params.append('model', IMAGE_MODEL);
     params.append('quality', '90');
     
-    // Adiciona o token de API, que é necessário para o modelo 'nanobanana'
+    // Adiciona o token de API, que é necessário para modelos restritos como 'nanobanana'
     if (IMAGE_MODEL === 'nanobanana' || IMAGE_MODEL === 'seedream') {
       params.append('token', POLLINATIONS_API_KEY);
     }
