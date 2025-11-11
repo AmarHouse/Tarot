@@ -38,9 +38,8 @@ const ReadingArea: React.FC = () => {
   const [interpretationText, setInterpretationText] = useState('');
   const [displayedText, setDisplayedText] = useState('');
   
-  // Novo estado para armazenar múltiplas URLs de áudio
-  const [audioUrls, setAudioUrls] = useState<string[]>([]);
-  const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
+  // Estado para armazenar a URL do áudio concatenado
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   
   const [readingDate, setReadingDate] = useState<Date | null>(null);
@@ -59,13 +58,21 @@ const ReadingArea: React.FC = () => {
         } else {
           clearInterval(typingInterval);
           
-          // Inicia a geração de áudio após o término da digitação
+          // Inicia a geração e concatenação de áudio após o término da digitação
           generateSpeech(interpretationText)
-            .then(urls => {
-              setAudioUrls(urls);
-              setCurrentAudioIndex(0);
+            .then(url => {
+              setAudioUrl(url);
+              
+              // Inicializa o player de áudio com a URL concatenada
+              if (!audioPlayerRef.current) {
+                audioPlayerRef.current = new Audio();
+                audioPlayerRef.current.volume = 1.0;
+              }
+              audioPlayerRef.current.src = url;
+              audioPlayerRef.current.load();
+              
               setAppState('READING_COMPLETE');
-              showSuccess("Áudio pronto para reprodução!");
+              showSuccess("Áudio da interpretação pronto para reprodução!");
             })
             .catch(error => {
               console.error("Erro ao gerar áudio:", error);
@@ -79,52 +86,6 @@ const ReadingArea: React.FC = () => {
     }
   }, [appState, interpretationText]);
   
-  // Efeito para gerenciar a reprodução sequencial
-  useEffect(() => {
-    const audio = audioPlayerRef.current;
-    
-    if (!audio) {
-      audioPlayerRef.current = new Audio();
-      audioPlayerRef.current.volume = 1.0;
-    }
-    
-    const handleAudioEnd = () => {
-      setCurrentAudioIndex(prevIndex => {
-        const nextIndex = prevIndex + 1;
-        if (nextIndex < audioUrls.length) {
-          // Toca o próximo áudio
-          return nextIndex;
-        } else {
-          // Fim da leitura
-          return -1; // Sinaliza que terminou
-        }
-      });
-    };
-
-    audioPlayerRef.current?.addEventListener('ended', handleAudioEnd);
-
-    return () => {
-      audioPlayerRef.current?.removeEventListener('ended', handleAudioEnd);
-    };
-  }, [audioUrls.length]);
-
-  // Efeito para carregar e tocar o áudio atual
-  useEffect(() => {
-    const audio = audioPlayerRef.current;
-    if (audio && currentAudioIndex >= 0 && currentAudioIndex < audioUrls.length) {
-      audio.src = audioUrls[currentAudioIndex];
-      audio.load();
-      audio.play().catch(e => console.log("Audio playback failed:", e));
-    }
-    
-    // Se currentAudioIndex for -1, a reprodução terminou.
-    if (currentAudioIndex === -1) {
-        showSuccess("Interpretação de áudio concluída.");
-        setCurrentAudioIndex(0); // Reseta para o início para permitir replay
-    }
-  }, [currentAudioIndex, audioUrls]);
-
-
   // Submissão do formulário de informações pessoais
   const handlePersonalInfoSubmit = (info: PersonalInfo) => {
     setPersonalInfo(info);
@@ -143,9 +104,14 @@ const ReadingArea: React.FC = () => {
       setInterpretationText('');
       setDisplayedText('');
       setRevealedIndices([]);
-      setAudioUrls([]);
-      setCurrentAudioIndex(0);
+      setAudioUrl(null);
       audioPlayerRef.current?.pause();
+      
+      // Revoga a URL do Blob anterior para liberar memória
+      if (audioPlayerRef.current?.src) {
+        URL.revokeObjectURL(audioPlayerRef.current.src);
+        audioPlayerRef.current.src = '';
+      }
 
       showSuccess("Baralho parado. Escolhendo suas três cartas do destino...");
       
@@ -198,19 +164,24 @@ const ReadingArea: React.FC = () => {
     setRevealedIndices([]);
     setInterpretationText('');
     setDisplayedText('');
-    setAudioUrls([]);
-    setCurrentAudioIndex(0);
+    
+    // Limpeza do áudio
+    if (audioPlayerRef.current?.src) {
+      URL.revokeObjectURL(audioPlayerRef.current.src);
+      audioPlayerRef.current.src = '';
+    }
+    setAudioUrl(null);
     setReadingDate(null);
     audioPlayerRef.current?.pause();
   }, []);
 
   const handlePlayAudio = () => {
-    if (audioUrls.length > 0) {
-      // Se já estiver tocando, pausa. Se estiver pausado, reinicia a reprodução sequencial.
-      if (audioPlayerRef.current?.paused) {
-        setCurrentAudioIndex(0); // Começa do primeiro parágrafo
+    const audio = audioPlayerRef.current;
+    if (audio && audioUrl) {
+      if (audio.paused) {
+        audio.play().catch(e => showError("Falha na reprodução automática. Tente novamente."));
       } else {
-        audioPlayerRef.current?.pause();
+        audio.pause();
       }
     }
   };
@@ -239,13 +210,14 @@ const ReadingArea: React.FC = () => {
   const isRevealing = appState === 'REVEALING';
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
-  const isAudioReady = isComplete && audioUrls.length > 0;
+  const isAudioReady = isComplete && audioUrl;
   const hasDrawnCards = drawnCards.length > 0;
   
   // A área de leitura é visível se não estiver no formulário de info
   const isReadingAreaVisible = appState !== 'PERSONAL_INFO';
   
-  // A tela inicial (com o botão de sorteio) é visível se estiver em SHUFFLING_IDLE
+  // Determina o texto do botão de áudio
+  const audioButtonText = audioPlayerRef.current && !audioPlayerRef.current.paused ? 'Pausar Áudio' : 'Ouvir Interpretação';
 
   if (appState === 'PERSONAL_INFO') {
     return (
@@ -380,7 +352,7 @@ const ReadingArea: React.FC = () => {
                 className="bg-green-600 hover:bg-green-700 text-white"
               >
                 <Volume2 className="w-4 h-4 mr-2" />
-                {audioPlayerRef.current?.paused ? 'Ouvir Interpretação' : 'Pausar Áudio'}
+                {audioButtonText}
               </Button>
               
               <Button

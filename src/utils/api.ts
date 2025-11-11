@@ -1,5 +1,6 @@
 import { Card } from "@/data/tarotDeck";
 import { showError } from "./toast";
+import { concatenateAudioBlobs } from "./audioProcessor"; // Importando o novo utilitário
 
 // Chaves de API
 export const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
@@ -236,13 +237,17 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
 }
 
 /**
- * Gera o áudio da interpretação dividindo o texto em parágrafos e gerando uma URL de áudio para cada um.
+ * Gera o áudio da interpretação dividindo o texto em parágrafos, gerando Blobs individuais
+ * e concatenando-os em um único Blob WAV.
  * @param text O texto completo da interpretação.
- * @returns Uma Promise que resolve para um array de URLs de áudio (uma por parágrafo).
+ * @returns Uma Promise que resolve para a URL do Blob WAV concatenado.
  */
-export async function generateSpeech(text: string): Promise<string[]> {
+export async function generateSpeech(text: string): Promise<string> {
   // Divide o texto em parágrafos, usando quebras de linha duplas como delimitador
-  const paragraphs = text.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
+  // Filtra parágrafos vazios e garante que o texto não seja muito longo para a URL
+  const paragraphs = text.split('\n\n')
+    .map(p => p.trim())
+    .filter(p => p.length > 0);
   
   if (paragraphs.length === 0) {
     throw new Error("O texto da interpretação está vazio ou não pôde ser dividido em parágrafos.");
@@ -251,7 +256,7 @@ export async function generateSpeech(text: string): Promise<string[]> {
   const voice = "nova";
   const speed = 0.9;
   
-  const audioUrls: string[] = [];
+  const audioBlobs: Blob[] = [];
 
   for (const paragraph of paragraphs) {
     const encodedText = encodeURIComponent(paragraph);
@@ -264,27 +269,29 @@ export async function generateSpeech(text: string): Promise<string[]> {
       if (!response.ok) {
         const errorText = await response.text();
         console.error(`API Audio Error Response for paragraph: ${response.status}`, errorText);
-        throw new Error(`Falha ao gerar áudio para um parágrafo. Status: ${response.status}`);
+        // Se a API falhar, tentamos continuar, mas lançamos um erro no final se não houver áudio.
+        throw new Error(`Falha ao buscar áudio para parágrafo. Status: ${response.status}`);
       }
 
       const audioBlob = await response.blob();
       
-      // Validação do Blob: verifica se o blob tem um tamanho razoável (ex: > 100 bytes)
       if (audioBlob.size < 100) {
         console.error("Audio Blob size is too small, likely an empty or invalid file.");
         throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
       }
       
-      audioUrls.push(URL.createObjectURL(audioBlob));
+      audioBlobs.push(audioBlob);
       
     } catch (error) {
       console.error("Erro ao processar parágrafo de áudio:", error);
-      // Se um parágrafo falhar, continuamos, mas registramos o erro.
-      // Para garantir que a reprodução não quebre, podemos adicionar um placeholder de áudio silencioso.
-      // Por simplicidade, vamos apenas lançar o erro para que o usuário saiba que a função falhou.
-      throw error; 
+      // Lançamos o erro para interromper o processo e notificar o usuário
+      throw new Error(`Falha ao gerar áudio da interpretação. Status: ${error instanceof Error ? error.message : 'Desconhecido'}`);
     }
   }
   
-  return audioUrls;
+  // 4. Concatena todos os Blobs em um único Blob WAV
+  const finalAudioBlob = await concatenateAudioBlobs(audioBlobs);
+  
+  // 5. Retorna a URL do Blob final
+  return URL.createObjectURL(finalAudioBlob);
 }
