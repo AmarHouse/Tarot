@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Card } from '@/data/tarotDeck';
 import { drawThreeCards, shuffle } from '@/utils/tarotLogic';
-import { generateInterpretation, generateSpeech } from '@/utils/api';
+import { generateInterpretation, generateConcatenatedSpeech } from '@/utils/api'; // Importando a nova função
 import TarotCard from './TarotCard';
 import PersonalInfoForm from './PersonalInfoForm';
 import ReadingReport from './ReadingReport';
@@ -66,7 +66,8 @@ const ReadingArea: React.FC = () => {
           
           // Inicia a geração do áudio após o término da digitação
           setIsAudioGenerating(true);
-          generateSpeech(interpretationText)
+          // CHAMA A NOVA FUNÇÃO DE CONCATENAÇÃO
+          generateConcatenatedSpeech(interpretationText)
             .then(url => {
               setAudioUrl(url);
               
@@ -84,7 +85,7 @@ const ReadingArea: React.FC = () => {
             })
             .catch(error => {
               console.error("Erro ao gerar áudio:", error);
-              showError("Falha ao gerar áudio. O texto pode ser muito longo para a API de áudio.");
+              showError("Falha ao gerar áudio. O texto pode ser muito longo ou houve um erro na codificação MP3.");
               setAppState('READING_COMPLETE'); // Permite que o usuário continue lendo o texto
             })
             .finally(() => {
@@ -224,7 +225,7 @@ const ReadingArea: React.FC = () => {
     if (audioUrl) {
       const link = document.createElement('a');
       link.href = audioUrl;
-      // Usando a extensão .mp3, assumindo que a API retorna MP3
+      // Usando a extensão .mp3, que é o formato final após a codificação
       const filename = `Consulta_Tarot_Audio_${personalInfo?.name || 'Anonimo'}_${readingDate?.toISOString().split('T')[0] || 'data'}.mp3`;
       link.setAttribute('download', filename);
       document.body.appendChild(link);

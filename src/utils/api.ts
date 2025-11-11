@@ -1,5 +1,6 @@
 import { Card } from "@/data/tarotDeck";
 import { showError } from "./toast";
+import { processAndConcatenateAudio } from "./audioProcessor"; // Importando o novo processador
 
 // Chaves de API
 export const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
@@ -239,50 +240,61 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
 }
 
 /**
- * Gera o áudio da interpretação enviando o texto completo e esperando um único Blob MP3.
- * NOTA: Se o texto for muito longo (mais de ~2000 caracteres), a API de URL pode falhar.
- * @param text O texto completo da interpretação.
- * @returns Uma Promise que resolve para a URL do Blob MP3.
+ * Busca o Blob MP3 para um único parágrafo.
+ * @param text O texto do parágrafo.
+ * @returns Uma Promise que resolve para o Blob MP3.
  */
-export async function generateSpeech(text: string): Promise<string> {
-  // Limpa o texto de qualquer formatação Markdown ou espaços extras
+async function fetchAudioBlob(text: string): Promise<Blob> {
   const cleanedText = text.replace(/\*\*/g, '').trim();
   
   if (cleanedText.length === 0) {
-    throw new Error("O texto da interpretação está vazio.");
+    throw new Error("O texto do parágrafo está vazio.");
   }
 
-  // Usando a voz 'nova' (OpenAI) e definindo o idioma como PT-BR
   const voice = "nova";
   const speed = 0.9;
-  
-  // Codifica o texto completo
   const encodedText = encodeURIComponent(cleanedText);
   
-  // Endpoint de áudio da Pollinations
   const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR`;
 
-  try {
-    const response = await fetch(url);
+  const response = await fetch(url);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`API Audio Error Response: ${response.status}`, errorText);
-      throw new Error(`Falha ao buscar áudio. Status: ${response.status}. O texto pode ser muito longo para a URL.`);
-    }
-
-    const audioBlob = await response.blob();
-    
-    if (audioBlob.size < 100) {
-      console.error("Audio Blob size is too small, likely an empty or invalid file.");
-      throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
-    }
-    
-    // Cria uma URL para o Blob (que deve ser MP3, pois a API retorna MP3)
-    return URL.createObjectURL(audioBlob);
-    
-  } catch (error) {
-    console.error("Erro ao processar áudio:", error);
-    throw new Error(`Falha ao gerar áudio da interpretação. Status: ${error instanceof Error ? error.message : 'Desconhecido'}`);
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error(`API Audio Error Response: ${response.status}`, errorText);
+    throw new Error(`Falha ao buscar áudio. Status: ${response.status}.`);
   }
+
+  const audioBlob = await response.blob();
+  
+  if (audioBlob.size < 100) {
+    console.error("Audio Blob size is too small, likely an empty or invalid file.");
+    throw new Error("O arquivo de áudio gerado está vazio ou inválido.");
+  }
+  
+  return audioBlob;
+}
+
+/**
+ * Orquestra a geração de áudio: divide o texto, busca Blobs individuais e os concatena em um único MP3.
+ * @param text O texto completo da interpretação.
+ * @returns Uma Promise que resolve para a URL do Blob MP3 concatenado.
+ */
+export async function generateConcatenatedSpeech(text: string): Promise<string> {
+  // Divide o texto em parágrafos (separados por quebra de linha dupla)
+  const paragraphs = text.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
+  
+  if (paragraphs.length === 0) {
+    throw new Error("Interpretação vazia ou mal formatada.");
+  }
+
+  // 1. Buscar todos os Blobs de áudio em paralelo
+  const audioBlobPromises = paragraphs.map(fetchAudioBlob);
+  const audioBlobs = await Promise.all(audioBlobPromises);
+
+  // 2. Processar e concatenar os Blobs em um único MP3
+  const finalMp3Blob = await processAndConcatenateAudio(audioBlobs);
+
+  // 3. Criar uma URL para o Blob MP3 final
+  return URL.createObjectURL(finalMp3Blob);
 }
