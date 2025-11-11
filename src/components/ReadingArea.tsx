@@ -12,16 +12,16 @@ type AppState = 'IDLE' | 'SHUFFLING' | 'DRAWING' | 'REVEALING' | 'WAITING_FOR_AI
 
 const ReadingArea: React.FC = () => {
   const [appState, setAppState] = useState<AppState>('IDLE');
-  const [deck, setDeck] = useState<Card[]>([]); // Baralho atual (pode ser embaralhado)
+  const [deck, setDeck] = useState<Card[]>([]);
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
-  const [currentRevealIndex, setCurrentRevealIndex] = useState(0);
   const [interpretationText, setInterpretationText] = useState('');
   const [displayedText, setDisplayedText] = useState('');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
+  const [shuffling, setShuffling] = useState(false);
 
-  // 5.4. Exibição da Interpretação: Efeito de Digitação
+  // Exibição da Interpretação: Efeito de Digitação
   useEffect(() => {
     if (appState === 'TYPING' && interpretationText.length > 0) {
       let index = 0;
@@ -34,7 +34,7 @@ const ReadingArea: React.FC = () => {
         } else {
           clearInterval(typingInterval);
           setAppState('READING_COMPLETE');
-          // 5.5. Geração de Áudio
+          // Geração de Áudio
           generateSpeech(interpretationText)
             .then(url => {
               setAudioUrl(url);
@@ -47,67 +47,72 @@ const ReadingArea: React.FC = () => {
               showError("Falha ao gerar áudio.");
             });
         }
-      }, 30); // 30ms por caractere para o efeito de digitação
+      }, 30);
 
       return () => clearInterval(typingInterval);
     }
   }, [appState, interpretationText]);
 
-  // 5.2. Fluxo Principal: Embaralhar
-  const shuffleDeck = useCallback(() => {
+  // Embaralhar com animação
+  const shuffleDeck = useCallback(async () => {
     if (appState === 'IDLE') {
-      setAppState('SHUFFLING');
-      setDeck(shuffle(deck.length > 0 ? deck : [])); // Embaralha o deck atual ou cria um novo
-      setAppState('IDLE');
+      setShuffling(true);
+      
+      // Simulação de animação de embaralhamento
+      for (let i = 0; i < 10; i++) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      
+      const newDeck = shuffle(deck.length > 0 ? deck : []);
+      setDeck(newDeck);
+      setShuffling(false);
       showSuccess("Baralho embaralhado!");
     }
   }, [appState, deck]);
 
-  // 5.2. Fluxo Principal: Sortear
+  // Sortear cartas
   const drawCards = useCallback(async () => {
     if (appState !== 'IDLE' && appState !== 'READING_COMPLETE') return;
 
-    // 2. Atualizar Estado e UI
     setAppState('DRAWING');
     setInterpretationText('');
     setDisplayedText('');
     setRevealedIndices([]);
-    setCurrentRevealIndex(0);
     setAudioUrl(null);
     if (audioElement) {
       audioElement.pause();
       setAudioElement(null);
     }
 
-    // 3. Sortear (o embaralhamento já foi feito)
-    const cards = drawThreeCards(); // drawThreeCards já embaralha
+    const cards = drawThreeCards(deck);
     setDrawnCards(cards);
+    setAppState('IDLE'); // Retorna para IDLE, pois a revelação é feita por toque
+    showSuccess("Cartas sorteadas! Toque em cada carta para revelar.");
+  }, [appState, deck, audioElement]);
 
-    // 4. Revelar Cartas UMA A UMA
-    setAppState('REVEALING');
-    for (let i = 0; i < cards.length; i++) {
-      setCurrentRevealIndex(i);
-      await new Promise(resolve => setTimeout(resolve, 800)); // Delay mais longo para cada carta
-      setRevealedIndices(prev => [...prev, i]);
-      await new Promise(resolve => setTimeout(resolve, 600)); // Pausa entre as revelações
+  // Revelar carta específica ao toque
+  const revealCard = useCallback((index: number) => {
+    if (!revealedIndices.includes(index)) {
+      setRevealedIndices(prev => [...prev, index]);
+      
+      // Se todas as cartas foram reveladas, chamar IA
+      if (revealedIndices.length === 2) { // 2 + 1 (a atual) = 3
+        setAppState('WAITING_FOR_AI');
+        generateInterpretation(drawnCards)
+          .then(text => {
+            setInterpretationText(text);
+            setAppState('TYPING');
+          })
+          .catch(error => {
+            console.error("Erro na leitura da IA:", error);
+            showError("O oráculo está momentaneamente indisponível. Tente novamente.");
+            setAppState('IDLE');
+          });
+      }
     }
+  }, [revealedIndices, drawnCards]);
 
-    // 5. Chamar IA
-    await new Promise(resolve => setTimeout(resolve, 500)); // Pequeno delay após a última carta
-    setAppState('WAITING_FOR_AI');
-
-    try {
-      const text = await generateInterpretation(cards);
-      setInterpretationText(text);
-      setAppState('TYPING');
-    } catch (error) {
-      console.error("Erro na leitura da IA:", error);
-      showError("O oráculo está momentaneamente indisponível. Tente novamente.");
-      setAppState('IDLE');
-    }
-  }, [appState, audioElement]);
-
-  // 5.6. Reset da Leitura
+  // Reset da Leitura
   const resetReading = useCallback(() => {
     setAppState('IDLE');
     setDrawnCards([]);
@@ -115,7 +120,6 @@ const ReadingArea: React.FC = () => {
     setInterpretationText('');
     setDisplayedText('');
     setAudioUrl(null);
-    setCurrentRevealIndex(0);
     if (audioElement) {
       audioElement.pause();
       setAudioElement(null);
@@ -128,23 +132,21 @@ const ReadingArea: React.FC = () => {
     }
   };
 
-  const isShuffling = appState === 'SHUFFLING';
-  const isDrawing = appState === 'DRAWING';
-  const isRevealing = appState === 'REVEALING';
+  const isReadingActive = appState !== 'IDLE' || drawnCards.length > 0;
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
   const isAudioReady = isComplete && audioUrl && audioElement;
 
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
-      {/* #start-screen */}
+      {/* Tela inicial */}
       <div 
         id="start-screen" 
-        className={cn("text-center transition-opacity duration-500", isDrawing || isRevealing || isWaitingForAI || isComplete ? "opacity-0 hidden" : "opacity-100")}
+        className={cn("text-center transition-opacity duration-500", isReadingActive ? "opacity-0 hidden" : "opacity-100")}
       >
         <h1 className="text-4xl font-serif mb-6 text-primary">Oráculo de Tarô Digital</h1>
         <p className="text-lg mb-8 text-muted-foreground">
-          Concentre-se em sua pergunta. Você pode embaralhar quantas vezes quiser para randomizar o baralho, depois o oráculo sorteará três cartas: Passado, Presente e Futuro.
+          Concentre-se em sua pergunta. Embaralhe quantas vezes quiser e depois toque nas cartas para revelar.
         </p>
         <div className="flex justify-center gap-4">
           <Button 
@@ -152,27 +154,28 @@ const ReadingArea: React.FC = () => {
             onClick={shuffleDeck} 
             size="lg" 
             variant="outline"
-            disabled={isShuffling}
+            disabled={shuffling}
+            className={cn(shuffling && "animate-pulse")}
           >
-            <Shuffle className="w-4 h-4 mr-2" />
-            {isShuffling ? 'Embaralhando...' : 'Embaralhar'}
+            <Shuffle className={cn("w-4 h-4 mr-2", shuffling && "animate-spin")} />
+            {shuffling ? 'Embaralhando...' : 'Embaralhar'}
           </Button>
           <Button 
             id="draw-btn"
             onClick={drawCards} 
             size="lg" 
             className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl"
-            disabled={isDrawing || isShuffling}
+            disabled={shuffling}
           >
-            {isDrawing ? 'Sorteando...' : 'Sortear as Cartas'}
+            Sortear Cartas
           </Button>
         </div>
       </div>
 
-      {/* #reading-area */}
+      {/* Área de leitura */}
       <div 
         id="reading-area" 
-        className={cn("transition-opacity duration-500", !isDrawing && !isRevealing && !isWaitingForAI && !isComplete ? "opacity-0 hidden" : "opacity-100")}
+        className={cn("transition-opacity duration-500", !isReadingActive ? "opacity-0 hidden" : "opacity-100")}
       >
         <h2 className="text-2xl font-bold text-center mb-8 text-primary">Sua Leitura de Três Cartas</h2>
         
@@ -184,12 +187,12 @@ const ReadingArea: React.FC = () => {
               position={position as 'Passado' | 'Presente' | 'Futuro'}
               card={drawnCards[index] || null}
               isRevealed={revealedIndices.includes(index)}
-              isCurrentlyRevealing={isRevealing && currentRevealIndex === index}
+              onReveal={() => revealCard(index)}
             />
           ))}
         </div>
 
-        {/* #ai-loading */}
+        {/* Loading da IA */}
         {isWaitingForAI && (
           <div id="ai-loading" className="text-center my-8 p-4 bg-secondary rounded-lg shadow-inner">
             <Loader2 className="w-6 h-6 animate-spin inline-block mr-2 text-primary" />
@@ -206,7 +209,6 @@ const ReadingArea: React.FC = () => {
             </p>
             
             <div className="flex justify-end space-x-4 mt-6">
-              {/* #play-audio-btn */}
               <Button
                 id="play-audio-btn"
                 onClick={handlePlayAudio}
@@ -217,7 +219,6 @@ const ReadingArea: React.FC = () => {
                 Ouvir Interpretação
               </Button>
               
-              {/* #reset-btn */}
               <Button
                 id="reset-btn"
                 onClick={resetReading}

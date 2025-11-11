@@ -39,7 +39,7 @@ export async function generateInterpretation(cards: Card[]): Promise<string> {
   const userContent = buildUserPrompt(cards);
 
   const payload = {
-    model: "openai",
+    model: "bidara", // Modelo atualizado conforme sugestão
     messages: [
       { role: "system", content: systemContent },
       { role: "user", content: userContent },
@@ -72,8 +72,8 @@ export async function generateInterpretation(cards: Card[]): Promise<string> {
  */
 export async function generateSpeech(text: string): Promise<string> {
   const encodedText = encodeURIComponent(text);
-  const voice = "onyx"; // Voz mais neutra e clara
-  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=0.9`; // Velocidade um pouco mais lenta
+  const voice = "nova"; // Voz feminina para PT-BR
+  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=0.9`;
 
   const response = await fetch(url);
 
