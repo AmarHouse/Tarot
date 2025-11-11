@@ -6,7 +6,7 @@ import TarotCard from './TarotCard';
 import PersonalInfoForm from './PersonalInfoForm';
 import ReadingReport from './ReadingReport';
 import { Button } from '@/components/ui/button';
-import { Loader2, Volume2, RotateCcw, Download } from 'lucide-react';
+import { Loader2, Volume2, RotateCcw, Download, Music } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { cn } from '@/lib/utils';
 import { useTarotDeck } from '@/hooks/use-tarot-deck';
@@ -40,6 +40,10 @@ const ReadingArea: React.FC = () => {
   const [interpretationText, setInterpretationText] = useState('');
   const [displayedText, setDisplayedText] = useState('');
   
+  // Novos estados de carregamento
+  const [isPdfGenerating, setIsPdfGenerating] = useState(false);
+  const [isAudioGenerating, setIsAudioGenerating] = useState(false);
+  
   // Estado para armazenar a URL do áudio concatenado
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
@@ -61,6 +65,7 @@ const ReadingArea: React.FC = () => {
           clearInterval(typingInterval);
           
           // Inicia a geração e concatenação de áudio após o término da digitação
+          setIsAudioGenerating(true);
           generateSpeech(interpretationText)
             .then(url => {
               setAudioUrl(url);
@@ -80,6 +85,9 @@ const ReadingArea: React.FC = () => {
               console.error("Erro ao gerar áudio:", error);
               showError("Falha ao gerar áudio. O texto é muito longo ou a API está indisponível.");
               setAppState('READING_COMPLETE'); // Permite que o usuário continue lendo o texto
+            })
+            .finally(() => {
+              setIsAudioGenerating(false);
             });
         }
       }, 30);
@@ -145,7 +153,9 @@ const ReadingArea: React.FC = () => {
         setAppState('WAITING_FOR_AI');
         generateInterpretation(drawnCards, personalInfo)
           .then(text => {
-            setInterpretationText(text);
+            // Garante que o texto não seja 'undefined'
+            const cleanText = text ? text.trim() : "Não foi possível obter a interpretação da IA.";
+            setInterpretationText(cleanText);
             setAppState('TYPING');
           })
           .catch(error => {
@@ -159,7 +169,7 @@ const ReadingArea: React.FC = () => {
     }
   }, [appState, drawnCards, revealedIndices, personalInfo]);
 
-  // Reset da Leitura
+  // Reset da Leitura (mantido para uso interno, mas sem botão)
   const resetReading = useCallback(() => {
     setAppState('SHUFFLING_IDLE');
     setDrawnCards([]);
@@ -194,15 +204,33 @@ const ReadingArea: React.FC = () => {
       return;
     }
     
+    setIsPdfGenerating(true);
     try {
-      showSuccess("Preparando o relatório para download...");
-      const filename = `Leitura_Tarot_${personalInfo?.name || 'Anonimo'}_${readingDate.toISOString().split('T')[0]}.pdf`;
+      showSuccess("Preparando a consulta para download...");
+      const filename = `Consulta_Tarot_${personalInfo?.name || 'Anonimo'}_${readingDate.toISOString().split('T')[0]}.pdf`;
       
       await downloadReadingAsPDF('reading-report-content', filename);
-      showSuccess("Download do PDF concluído!");
+      showSuccess("Download da consulta concluído!");
     } catch (error) {
       console.error("Erro ao gerar PDF:", error);
       showError("Falha ao gerar o arquivo PDF.");
+    } finally {
+      setIsPdfGenerating(false);
+    }
+  };
+  
+  const handleDownloadAudio = () => {
+    if (audioUrl) {
+      const link = document.createElement('a');
+      link.href = audioUrl;
+      const filename = `Consulta_Tarot_Audio_${personalInfo?.name || 'Anonimo'}_${readingDate?.toISOString().split('T')[0] || 'data'}.wav`;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showSuccess("Download do áudio iniciado!");
+    } else {
+      showError("Áudio não está pronto para download.");
     }
   };
 
@@ -212,7 +240,7 @@ const ReadingArea: React.FC = () => {
   const isRevealing = appState === 'REVEALING';
   const isWaitingForAI = appState === 'WAITING_FOR_AI';
   const isComplete = appState === 'READING_COMPLETE';
-  const isAudioReady = isComplete && audioUrl;
+  const isAudioReady = isComplete && audioUrl && !isAudioGenerating;
   const hasDrawnCards = drawnCards.length > 0;
   
   // A área de leitura é visível se não estiver no formulário de info
@@ -344,27 +372,61 @@ const ReadingArea: React.FC = () => {
             </p>
             
             <div className="flex justify-end space-x-4 mt-8 flex-wrap gap-2">
+              {/* Botão Baixar Consulta (PDF) */}
               <Button
                 id="download-pdf-btn"
                 onClick={handleDownloadPDF}
-                disabled={!isComplete}
+                disabled={!isComplete || isPdfGenerating}
                 variant="secondary"
                 className="border border-primary/50 text-primary hover:bg-secondary/80"
               >
-                <Download className="w-4 h-4 mr-2" />
-                Baixar Relatório (PDF)
+                {isPdfGenerating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Processando Consulta...
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4 mr-2" />
+                    Baixar Consulta (PDF)
+                  </>
+                )}
               </Button>
+              
+              {/* Botão Ouvir/Pausar Áudio */}
               <Button
                 id="play-audio-btn"
                 onClick={handlePlayAudio}
-                disabled={!isAudioReady}
-                className="bg-green-600 hover:bg-green-700 text-white"
+                disabled={!isAudioReady || isAudioGenerating}
+                className={cn(
+                  "text-white",
+                  isAudioReady ? "bg-green-600 hover:bg-green-700" : "bg-gray-500 cursor-not-allowed"
+                )}
               >
-                <Volume2 className="w-4 h-4 mr-2" />
-                {audioButtonText}
+                {isAudioGenerating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Processando Áudio...
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-4 h-4 mr-2" />
+                    {audioButtonText}
+                  </>
+                )}
               </Button>
               
-              {/* Botão Nova Leitura REMOVIDO */}
+              {/* Botão Baixar Áudio */}
+              <Button
+                id="download-audio-btn"
+                onClick={handleDownloadAudio}
+                disabled={!isAudioReady || isAudioGenerating}
+                variant="outline"
+                className="border border-primary/50 text-primary hover:bg-secondary/80"
+              >
+                <Music className="w-4 h-4 mr-2" />
+                Baixar Áudio
+              </Button>
             </div>
           </div>
         )}
