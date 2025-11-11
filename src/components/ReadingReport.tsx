@@ -62,8 +62,9 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 
       <h2 className="text-2xl font-bold mb-4 text-primary border-t pt-4">A Mensagem do Oráculo</h2>
       <div className="prose max-w-none">
+        {/* Garantindo que interpretationText seja tratado como string e não haja concatenação indesejada */}
         <p className="whitespace-pre-wrap leading-relaxed text-gray-800">
-          {interpretationText}
+          {String(interpretationText)}
         </p>
       </div>
       
