@@ -108,19 +108,18 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     const latitude = -22.9068 * Math.PI / 180; // Converter para radianos
     const longitude = -43.1729; // graus (negativa para oeste de Greenwich)
     
-    // Tempo Sideral Local
-    let LST = (GST + longitude) % 360;
+    // Tempo Sideral Local - CORRIGIDO: converter longitude de graus para horas (÷ 15)
+    let LST = (GST + longitude / 15) % 360;
     if (LST < 0) LST += 360;
     
     // Cálculo do Ascendente (longitude eclíptica do ponto ascendente)
     const epsilon = 23.439 * Math.PI / 180; // obliquidade média da eclíptica
     const LST_rad = LST * Math.PI / 180;
     
-    // Fórmula completa do ascendente
-    const ascendantRadians = Math.atan2(
-      -Math.cos(epsilon) * Math.sin(LST_rad),
-      Math.cos(LST_rad) * Math.cos(epsilon) + Math.tan(latitude) * Math.sin(epsilon)
-    );
+    // Fórmula correta do ascendente
+    const num = Math.sin(LST_rad) * Math.cos(epsilon) - Math.tan(latitude) * Math.sin(epsilon);
+    const den = Math.cos(LST_rad);
+    const ascendantRadians = Math.atan2(num, den);
     
     let ascendantDegrees = ascendantRadians * 180 / Math.PI;
     if (ascendantDegrees < 0) ascendantDegrees += 360;
