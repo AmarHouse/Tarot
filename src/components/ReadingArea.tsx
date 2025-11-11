@@ -364,16 +364,7 @@ const ReadingArea: React.FC = () => {
                 {audioButtonText}
               </Button>
               
-              <Button
-                id="reset-btn"
-                onClick={resetReading}
-                variant="outline"
-                disabled={appState !== 'READING_COMPLETE'}
-                className="border border-primary/50 text-primary hover:bg-secondary/80"
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Nova Leitura
-              </Button>
+              {/* Botão Nova Leitura REMOVIDO */}
             </div>
           </div>
         )}
