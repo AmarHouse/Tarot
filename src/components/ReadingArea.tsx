@@ -27,7 +27,7 @@ export interface PersonalInfo {
 }
 
 const ReadingArea: React.FC = () => {
-  const { deck } = useTarotDeck();
+  const { deck, cardBackImage } = useTarotDeck(); // Desestruturando cardBackImage
   const [appState, setAppState] = useState<AppState>('PERSONAL_INFO');
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
   const [drawnCards, setDrawnCards] = useState<Card[]>([]);
@@ -293,7 +293,7 @@ const ReadingArea: React.FC = () => {
                   zIndex: 5 - i,
                   animation: `shuffle-cards 0.5s ease-in-out infinite ${i * 0.1}s`,
                   animationDelay: `${i * 0.1}s`,
-                  backgroundImage: `url(${deck[0].image})`, // Usando a imagem do verso
+                  backgroundImage: `url(${cardBackImage})`, // USANDO cardBackImage
                   backgroundSize: 'cover',
                 }}
               >
