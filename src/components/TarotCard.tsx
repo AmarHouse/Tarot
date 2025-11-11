@@ -23,7 +23,7 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
 
   return (
     <div className="flex flex-col items-center space-y-3 w-full max-w-[200px] mx-auto">
-      <h3 className="text-lg font-semibold text-primary bg-primary text-primary-foreground px-3 py-1 rounded-full shadow-md">
+      <h3 className="text-lg font-serif font-semibold text-primary-foreground bg-secondary px-4 py-1 rounded-full shadow-md border border-primary/50">
         {position}
       </h3>
       
@@ -39,7 +39,7 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
       >
         <div className="card-inner relative w-full h-64 sm:h-72">
           {/* Verso da Carta */}
-          <div className="card-back absolute inset-0 border-4 border-primary-foreground rounded-lg bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 flex items-center justify-center overflow-hidden">
+          <div className="card-back absolute inset-0 border-4 border-primary/50 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
             {cardBackImage ? (
               <img
                 src={cardBackImage}
@@ -47,16 +47,16 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   // Fallback em caso de erro de carregamento de imagem
-                  (e.target as HTMLImageElement).src = 'https://via.placeholder.com/200x300?text=Verso+Tarot';
+                  (e.target as HTMLImageElement).src = 'https://via.placeholder.com/200x300/1e1b4b/facc15?text=Verso+Tarot';
                 }}
               />
             ) : (
-              <Sparkles className="w-12 h-12 text-primary-foreground opacity-70 animate-pulse" />
+              <Sparkles className="w-12 h-12 text-primary opacity-70 animate-pulse" />
             )}
           </div>
 
           {/* Frente da Carta */}
-          <div className="card-face absolute inset-0 overflow-hidden border-4 border-primary-foreground rounded-lg bg-white">
+          <div className="card-face absolute inset-0 overflow-hidden border-4 border-primary rounded-lg bg-white">
             {card ? (
               isRevealed ? (
                 <img
@@ -65,20 +65,20 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     // Fallback em caso de erro de carregamento de imagem
-                    (e.target as HTMLImageElement).src = 'https://via.placeholder.com/200x300?text=Tarot';
+                    (e.target as HTMLImageElement).src = 'https://via.placeholder.com/200x300/1e1b4b/facc15?text=Tarot';
                   }}
                 />
               ) : (
-                <div className="w-full h-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+                <div className="w-full h-full bg-secondary flex items-center justify-center hover:bg-secondary/80 transition-colors">
                   <div className="text-center">
-                    <Sparkles className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-xs text-gray-500">Toque para Revelar</p>
+                    <Sparkles className="w-8 h-8 text-primary mx-auto mb-2" />
+                    <p className="text-xs text-primary">Toque para Revelar</p>
                   </div>
                 </div>
               )
             ) : (
-              <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                <p className="text-sm text-gray-500">Carta Sorteada</p>
+              <div className="w-full h-full bg-secondary flex items-center justify-center">
+                <p className="text-sm text-muted-foreground">Carta Sorteada</p>
               </div>
             )}
           </div>
@@ -86,7 +86,7 @@ const TarotCard: React.FC<TarotCardProps> = ({ card, position, isRevealed, onRev
       </div>
       
       {/* Nome da Carta (Visível apenas quando revelada) */}
-      <p className={cn("text-center font-medium transition-opacity duration-500 min-h-6", isRevealed ? "opacity-100" : "opacity-0")}>
+      <p className={cn("text-center font-serif font-medium transition-opacity duration-500 min-h-6 text-primary", isRevealed ? "opacity-100" : "opacity-0")}>
         {card?.name || '...'}
       </p>
       

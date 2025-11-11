@@ -213,15 +213,14 @@ const ReadingArea: React.FC = () => {
     <div className="p-4 md:p-8 max-w-6xl mx-auto">
       {/* Saudação personalizada com mapa astral */}
       {personalInfo && (
-        <div className="text-center mb-6 space-y-2">
-          <p className="text-lg text-muted-foreground">
-            <strong>{personalInfo.name}</strong> • 
-            <span className="ml-2">☀️ Sol: {personalInfo.zodiacSign}</span>
-            <span className="ml-2">🌙 Lua: {personalInfo.moonSign}</span>
-            <span className="ml-2">⬆️ Asc: {personalInfo.ascendant}</span>
+        <div className="text-center mb-6 space-y-2 p-3 border-b border-primary/20">
+          <p className="text-lg font-serif text-primary">
+            {personalInfo.name}
           </p>
-          <p className="text-sm text-muted-foreground">
-            Nascido em {personalInfo.birthPlace} às {personalInfo.birthHour.toString().padStart(2, '0')}:{personalInfo.birthMinute.toString().padStart(2, '0')}
+          <p className="text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
+            <span>☀️ Sol: {personalInfo.zodiacSign}</span>
+            <span>🌙 Lua: {personalInfo.moonSign}</span>
+            <span>⬆️ Asc: {personalInfo.ascendant}</span>
           </p>
         </div>
       )}
@@ -238,9 +237,9 @@ const ReadingArea: React.FC = () => {
             id="start-screen" 
             className="text-center transition-opacity duration-500"
           >
-            <h2 className="text-2xl font-serif mb-4 text-primary">O Baralho Está Sendo Embaralhado...</h2>
+            <h2 className="text-3xl font-serif mb-4 text-primary">O Baralho Cósmico Está em Movimento</h2>
             <p className="text-lg mb-8 text-muted-foreground">
-              Concentre-se em sua pergunta e clique quando sentir que o momento é propício.
+              Concentre-se em sua pergunta mais profunda. O momento certo para a revelação é guiado pela sua intuição.
             </p>
             
             <div className="flex justify-center items-center h-64 my-10 relative">
@@ -248,7 +247,7 @@ const ReadingArea: React.FC = () => {
               {[...Array(5)].map((_, i) => (
                 <div 
                   key={i}
-                  className="absolute w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary-foreground"
+                  className="absolute w-[150px] h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50"
                   style={{
                     transform: `translate(${i * 5 - 10}px, ${i * 5 - 10}px) rotate(${i * 2 - 5}deg)`,
                     zIndex: 5 - i,
@@ -261,7 +260,7 @@ const ReadingArea: React.FC = () => {
                 </div>
               ))}
               <div className="absolute inset-0 flex items-center justify-center z-10">
-                  <Shuffle className="w-12 h-12 text-primary-foreground animate-spin" />
+                  <Shuffle className="w-12 h-12 text-primary-foreground opacity-80 animate-spin" />
               </div>
             </div>
             
@@ -269,7 +268,7 @@ const ReadingArea: React.FC = () => {
               id="draw-btn"
               onClick={drawCards} 
               size="lg" 
-              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl mt-8"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-xl mt-8 text-lg px-8 py-6"
               disabled={isDrawing || isWaitingForAI || isComplete}
             >
               Clique para tirar 3 cartas
@@ -280,7 +279,7 @@ const ReadingArea: React.FC = () => {
         {/* Cartas Sorteadas */}
         {(hasDrawnCards || isDrawing || isRevealing || isWaitingForAI || isComplete) && !isShufflingIdle && (
           <>
-            <h2 className="text-2xl font-bold text-center mb-8 text-primary">Suas Três Cartas do Destino</h2>
+            <h2 className="text-3xl font-serif font-bold text-center mb-8 text-primary">O Caminho Revelado</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 justify-items-center gap-8 mb-10">
               {['Passado', 'Presente', 'Futuro'].map((position, index) => (
                 <TarotCard
@@ -297,26 +296,27 @@ const ReadingArea: React.FC = () => {
 
         {/* Loading da IA */}
         {isWaitingForAI && (
-          <div id="ai-loading" className="text-center my-8 p-6 bg-secondary rounded-lg shadow-inner">
+          <div id="ai-loading" className="text-center my-8 p-6 bg-secondary border border-primary/50 rounded-lg shadow-inner">
             <Loader2 className="w-8 h-8 animate-spin inline-block mr-3 text-primary" />
-            <span className="text-lg font-medium text-secondary-foreground">O oráculo está interpretando suas cartas conforme seu mapa astral...</span>
+            <span className="text-lg font-medium text-secondary-foreground">O Oráculo está tecendo a tapeçaria do seu destino...</span>
           </div>
         )}
 
         {/* Interpretação */}
         {(displayedText.length > 0 || isComplete) && (
-          <div className="mt-10 p-6 bg-card border rounded-lg shadow-lg">
-            <h3 className="text-xl font-semibold mb-4 text-primary">A Mensagem do Oráculo:</h3>
-            <p id="interpretation" className="interpretation whitespace-pre-wrap text-card-foreground leading-relaxed min-h-16">
+          <div className="mt-10 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl">
+            <h3 className="text-2xl font-serif font-bold mb-4 text-primary border-b border-primary/50 pb-2">A Mensagem do Oráculo:</h3>
+            <p id="interpretation" className="interpretation whitespace-pre-wrap text-card-foreground leading-relaxed min-h-16 text-lg">
               {displayedText}
             </p>
             
-            <div className="flex justify-end space-x-4 mt-6 flex-wrap gap-2">
+            <div className="flex justify-end space-x-4 mt-8 flex-wrap gap-2">
               <Button
                 id="download-pdf-btn"
                 onClick={handleDownloadPDF}
                 disabled={!isComplete}
                 variant="secondary"
+                className="border border-primary/50 text-primary hover:bg-secondary/80"
               >
                 <Download className="w-4 h-4 mr-2" />
                 Baixar Relatório (PDF)
@@ -336,6 +336,7 @@ const ReadingArea: React.FC = () => {
                 onClick={resetReading}
                 variant="outline"
                 disabled={appState !== 'READING_COMPLETE'}
+                className="border border-primary/50 text-primary hover:bg-secondary/80"
               >
                 <RotateCcw className="w-4 h-4 mr-2" />
                 Nova Leitura
@@ -346,9 +347,9 @@ const ReadingArea: React.FC = () => {
 
         {/* Instruções quando cartas estão sorteadas mas não reveladas */}
         {isRevealing && revealedIndices.length < 3 && (
-          <div className="text-center my-8 p-4 bg-blue-50 rounded-lg border">
-            <p className="text-lg text-blue-800 mb-2">🎴 Toque em cada carta para revelar seu destino!</p>
-            <p className="text-sm text-blue-600">Comece pela esquerda: Passado → Presente → Futuro</p>
+          <div className="text-center my-8 p-4 bg-secondary border border-primary/50 rounded-lg shadow-md">
+            <p className="text-xl font-serif text-primary mb-2">✨ Toque em cada carta para revelar seu destino!</p>
+            <p className="text-sm text-muted-foreground">A ordem é: Passado → Presente → Futuro</p>
           </div>
         )}
       </div>

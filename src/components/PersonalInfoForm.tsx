@@ -185,29 +185,30 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const showAstrologyPreview = day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 p-6 bg-card border rounded-lg shadow-lg max-w-md mx-auto">
+    <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl max-w-md mx-auto">
       <div className="text-center mb-6">
         <Info className="w-8 h-8 text-primary mx-auto mb-2" />
-        <h3 className="text-xl font-semibold text-primary mb-2">Suas Informações Astrológicas</h3>
+        <h3 className="text-2xl font-serif font-bold text-primary mb-2">Sintonize Seu Mapa Astral</h3>
         <p className="text-sm text-muted-foreground">
-          Para uma leitura personalizada completa, precisamos de suas informações precisas.
+          Para uma leitura oracular de profundidade, precisamos de suas coordenadas de nascimento.
         </p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="name">Nome Completo</Label>
+        <Label htmlFor="name" className="text-primary">Nome Completo</Label>
         <Input
           id="name"
           type="text"
-          placeholder="Digite seu nome"
+          placeholder="Seu nome místico"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
+          className="bg-input/50 border-primary/50 focus:border-primary"
         />
       </div>
 
       <div className="space-y-2">
-        <Label>Data de Nascimento</Label>
+        <Label className="text-primary">Data de Nascimento</Label>
         <div className="grid grid-cols-3 gap-2">
           <div>
             <Label htmlFor="day" className="text-xs text-muted-foreground">Dia</Label>
@@ -219,7 +220,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               placeholder="20"
               value={birthDay}
               onChange={(e) => setBirthDay(e.target.value)}
-              className="text-center"
+              className="text-center bg-input/50 border-primary/50"
               required
             />
           </div>
@@ -233,7 +234,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               placeholder="01"
               value={birthMonth}
               onChange={(e) => setBirthMonth(e.target.value)}
-              className="text-center"
+              className="text-center bg-input/50 border-primary/50"
               required
             />
           </div>
@@ -247,7 +248,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               placeholder="1971"
               value={birthYear}
               onChange={(e) => setBirthYear(e.target.value)}
-              className="text-center"
+              className="text-center bg-input/50 border-primary/50"
               required
             />
           </div>
@@ -255,7 +256,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
       </div>
 
       <div className="space-y-2">
-        <Label>Hora de Nascimento</Label>
+        <Label className="text-primary">Hora de Nascimento</Label>
         <div className="grid grid-cols-2 gap-2">
           <div>
             <Label htmlFor="hour" className="text-xs text-muted-foreground">Hora</Label>
@@ -267,7 +268,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               placeholder="03"
               value={birthHour}
               onChange={(e) => setBirthHour(e.target.value)}
-              className="text-center"
+              className="text-center bg-input/50 border-primary/50"
               required
             />
           </div>
@@ -281,7 +282,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               placeholder="00"
               value={birthMinute}
               onChange={(e) => setBirthMinute(e.target.value)}
-              className="text-center"
+              className="text-center bg-input/50 border-primary/50"
               required
             />
           </div>
@@ -290,7 +291,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="birthPlace">Local de Nascimento (Cidade)</Label>
+        <Label htmlFor="birthPlace" className="text-primary">Local de Nascimento (Cidade)</Label>
         <Input
           id="birthPlace"
           type="text"
@@ -298,12 +299,13 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           value={birthPlace}
           onChange={(e) => setBirthPlace(e.target.value)}
           required
+          className="bg-input/50 border-primary/50 focus:border-primary"
         />
       </div>
 
       {showAstrologyPreview && (
-        <div className="p-4 bg-secondary/50 rounded-md space-y-2">
-          <p className="text-sm font-semibold text-secondary-foreground">Pré-visualização Astrológica:</p>
+        <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
+          <p className="text-sm font-semibold text-primary">Pré-visualização Astrológica:</p>
           <p className="text-sm text-secondary-foreground">
             <strong>Sol:</strong> {calculateSunSign(day, month, year, hour, minute).sign} {calculateSunSign(day, month, year, hour, minute).degree}°
           </p>
@@ -318,10 +320,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
 
       <Button 
         type="submit" 
-        className="w-full" 
+        className="w-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg transition-all duration-300" 
         disabled={!isFormValid || isLoading}
       >
-        {isLoading ? 'Processando...' : 'Gerar Mapa Astral'}
+        {isLoading ? 'Calculando o Cosmos...' : 'Confirmar e Iniciar Leitura'}
       </Button>
     </form>
   );
