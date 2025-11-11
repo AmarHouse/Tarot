@@ -34,7 +34,7 @@ const getPlaceholderUrl = (text: string, color: string) =>
   `https://placehold.co/200x300/${color}/ffffff?text=${encodeURIComponent(text)}`;
 
 // Variável para armazenar a URL do verso da carta (inicialmente placeholder)
-export const cardBackImage = 'https://via.placeholder.com/300x450/1e3a8a/ffffff?text=Verso+da+Carta';
+export const cardBackImage = 'https://i.ibb.co/WWX672qv/Card-Back-Design.jpg';
 
 // Rider-Waite-Smith deck completo (78 cartas)
 export const tarotDeck: Card[] = [
