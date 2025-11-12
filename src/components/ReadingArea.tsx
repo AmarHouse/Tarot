@@ -39,8 +39,7 @@ type AppState =
   | "DRAWING"
   | "REVEALING"
   | "WAITING_FOR_AI"
-  | "TYPING" // Novo estado para o efeito de digitação
-  | "READING_COMPLETE";
+  | "READING_COMPLETE"; // Removido o estado TYPING
 
 const ORACLE_IMAGE_URL =
   "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
@@ -59,7 +58,8 @@ const ReadingArea: React.FC = () => {
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
 
   const [interpretationText, setInterpretationText] = useState("");
-  const [displayedText, setDisplayedText] = useState("");
+  // Mantendo displayedText, mas ele será atualizado de uma vez
+  const [displayedText, setDisplayedText] = useState(""); 
 
   const [isPdfGenerating, setIsPdfGenerating] = useState(false);
   const [isAudioGenerating, setIsAudioGenerating] = useState(false);
@@ -154,7 +154,9 @@ const ReadingArea: React.FC = () => {
           .then((text) => {
             const cleanText = (text ?? "").trim();
             setInterpretationText(cleanText);
-            setAppState("TYPING"); // Inicia o efeito de digitação
+            setDisplayedText(cleanText); // Exibe o texto completo instantaneamente
+            setAppState("READING_COMPLETE"); // Transição direta para completo
+            startAudioGeneration(cleanText); // Inicia a geração de áudio
           })
           .catch((e) => {
             console.error(e);
@@ -163,7 +165,7 @@ const ReadingArea: React.FC = () => {
           });
       }
     },
-    [appState, drawnCards, revealedIndices, personalInfo]
+    [appState, drawnCards, revealedIndices, personalInfo, startAudioGeneration]
   );
 
   const resetReading = useCallback(() => {
@@ -230,26 +232,7 @@ const ReadingArea: React.FC = () => {
   }, [audioUrl, personalInfo, readingDate]);
 
   // ----- Typewriter Effect and Audio Generation Trigger ------------------
-  useEffect(() => {
-    if (appState === "TYPING" && interpretationText.length > 0) {
-      let i = 0;
-      setDisplayedText(""); // Limpa o texto antes de começar a digitar
-      
-      const typingInterval = setInterval(() => {
-        if (i < interpretationText.length) {
-          setDisplayedText(prev => prev + interpretationText.charAt(i));
-          i++;
-        } else {
-          clearInterval(typingInterval);
-          setAppState("READING_COMPLETE"); // Transição para completo
-          startAudioGeneration(interpretationText); // Inicia a geração de áudio
-        }
-      }, 30); // Velocidade de digitação (30ms por caractere)
-
-      return () => clearInterval(typingInterval);
-    }
-  }, [appState, interpretationText, startAudioGeneration]);
-
+  // Removido o useEffect do Typewriter
 
   // ----- render ----------------------------------------------------------
 
@@ -269,7 +252,6 @@ const ReadingArea: React.FC = () => {
   const isDrawing = appState === "DRAWING";
   const isRevealing = appState === "REVEALING";
   const isWaitingForAI = appState === "WAITING_FOR_AI";
-  const isTyping = appState === "TYPING"; // Novo estado
   const isComplete = appState === "READING_COMPLETE";
   const hasDrawnCards = drawnCards.length > 0;
   const isAudioReady = isComplete && audioUrl && !isAudioGenerating;
@@ -348,7 +330,7 @@ const ReadingArea: React.FC = () => {
       )}
 
       {/* Cards area */}
-      {(hasDrawnCards || isDrawing || isRevealing || isWaitingForAI || isTyping || isComplete) &&
+      {(hasDrawnCards || isDrawing || isRevealing || isWaitingForAI || isComplete) &&
         !isShufflingIdle && (
           <>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-center mb-6 text-primary">
@@ -379,7 +361,7 @@ const ReadingArea: React.FC = () => {
       )}
 
       {/* Interpretation */}
-      {(displayedText.length > 0 || isTyping || isComplete) && (
+      {(displayedText.length > 0 || isComplete) && (
         <div className="mt-8 p-4 sm:p-8 bg-card border border-primary/30 rounded-xl shadow-2xl">
           
           {/* Imagem do Oráculo no topo da interpretação */}
@@ -394,7 +376,6 @@ const ReadingArea: React.FC = () => {
           </h3>
           <p className="interpretation whitespace-pre-wrap text-card-foreground leading-relaxed min-h-16 text-base sm:text-lg">
             {displayedText}
-            {isTyping && <span className="animate-pulse">|</span>} {/* Cursor de digitação */}
           </p>
 
           <div className="flex justify-end space-x-2 sm:space-x-4 mt-6 sm:mt-8 flex-wrap gap-2">
