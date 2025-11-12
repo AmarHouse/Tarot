@@ -283,7 +283,10 @@ const ReadingArea: React.FC = () => {
           />
 
           {/* Animação de Embaralhamento 3D */}
-          <div className="flex justify-center items-center h-56 sm:h-64 my-8 relative perspective-1000 transform-style-3d">
+          <div
+            className="flex justify-center items-center h-56 sm:h-64 my-8 relative perspective-1000 transform-style-3d cursor-pointer"
+            onClick={drawCards}
+          >
             {[...Array(5)].map((_, i) => {
               const initialTransformX = i * 2 - 4;
               const initialTransformY = i * 2 - 4;
