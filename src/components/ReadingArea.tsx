@@ -282,8 +282,8 @@ const ReadingArea: React.FC = () => {
             className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-6 border-4 border-primary shadow-xl animate-pulse"
           />
 
-          {/* Animação de Embaralhamento Restaurada */}
-          <div className="flex justify-center items-center h-56 sm:h-64 my-8 relative">
+          {/* Animação de Embaralhamento 3D */}
+          <div className="flex justify-center items-center h-56 sm:h-64 my-8 relative perspective-1000 transform-style-3d">
             {[...Array(5)].map((_, i) => {
               const initialTransformX = i * 2 - 4;
               const initialTransformY = i * 2 - 4;

@@ -152,13 +152,13 @@
   justify-content: center;
 }
 
-/* Animação de Embaralhamento (Movimento Caótico com Profundidade) */
+/* Animação de Embaralhamento 3D */
 @keyframes shuffling-movement {
   from {
-    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate));
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) translateZ(0px);
   }
   to {
-    transform: translate(calc(var(--tw-translate-x) - 20px), calc(var(--tw-translate-y) - 40px)) rotate(calc(var(--tw-rotate) - 15deg)) scale(1.1);
+    transform: translate(calc(var(--tw-translate-x) - 20px), calc(var(--tw-translate-y) - 40px)) rotate(calc(var(--tw-rotate) - 15deg)) scale(1.1) translateZ(80px);
   }
 }
 
@@ -168,4 +168,12 @@
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   transform-origin: center;
+}
+
+/* Novas classes de utilitário para 3D */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
 }
