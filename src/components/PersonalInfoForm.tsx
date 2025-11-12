@@ -11,9 +11,9 @@ interface PersonalInfo {
   birthMinute: number;
   birthPlace: string;
   gender: 'masculine' | 'feminine';
-  zodiacSign: string; // Signo Solar (calculado)
-  moonSign: string; // Valor padrão ou 'Desconhecido'
-  ascendant: string; // Valor padrão ou 'Desconhecido'
+  zodiacSign: string; // Signo Solar
+  moonSign: string; // Signo Lunar (calculado)
+  ascendant: string; // Ascendente (calculado)
 }
 
 interface PersonalInfoFormProps {
@@ -56,9 +56,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const [birthMinute, setBirthMinute] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
   
-  // Removendo estados de Lua e Ascendente para simplificar a entrada
-  // const [moonSign, setMoonSign] = useState('');
-  // const [ascendant, setAscendant] = useState('');
+  // Estados para Lua e Ascendente (que o usuário estava preenchendo)
+  const [moonSign, setMoonSign] = useState('');
+  const [ascendant, setAscendant] = useState('');
 
 
   // Dedução de gênero pelo nome (mantida)
@@ -85,11 +85,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     const hour = parseInt(birthHour);
     const minute = parseInt(birthMinute);
     
-    // A validação agora só exige os campos de data/hora/local
     if (name && day >= 1 && day <= 31 && month >= 1 && month <= 12 && 
         year >= 1900 && year <= new Date().getFullYear() &&
         hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 &&
-        birthPlace) {
+        birthPlace && moonSign && ascendant) {
       
       const birthDate = new Date(year, month - 1, day, hour, minute);
       const gender = deduceGender(name);
@@ -103,9 +102,8 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         birthPlace, 
         gender, 
         zodiacSign: sunSign,
-        // Passando valores padrão para Lua e Ascendente
-        ascendant: 'Desconhecido',
-        moonSign: 'Desconhecido'
+        ascendant: ascendant,
+        moonSign: moonSign
       });
     }
   };
@@ -116,8 +114,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   
   const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
 
-  // A validação não inclui mais moonSign e ascendant
-  const isFormValid = name && isDateValid && birthHour && birthMinute && birthPlace;
+  const isFormValid = name && isDateValid && birthHour && birthMinute && birthPlace && moonSign && ascendant;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl max-w-md mx-auto">
@@ -236,8 +233,43 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         />
       </div>
       
-      {/* Removendo campos de Lua e Ascendente */}
-      
+      {/* Campos de entrada para Lua e Ascendente */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="moonSign" className="text-primary">Seu Signo Lunar</Label>
+          <Select value={moonSign} onValueChange={setMoonSign} required>
+            <SelectTrigger id="moonSign" className="bg-input/50 border-primary/50">
+              <SelectValue placeholder="Selecione a Lua" />
+            </SelectTrigger>
+            <SelectContent>
+              {ASTRO_SIGNS.map(sign => (
+                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            *Se não souber, use o signo solar.
+          </p>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="ascendant" className="text-primary">Seu Ascendente</Label>
+          <Select value={ascendant} onValueChange={setAscendant} required>
+            <SelectTrigger id="ascendant" className="bg-input/50 border-primary/50">
+              <SelectValue placeholder="Selecione o Ascendente" />
+            </SelectTrigger>
+            <SelectContent>
+              {ASTRO_SIGNS.map(sign => (
+                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            *Se não souber, use o signo solar.
+          </p>
+        </div>
+      </div>
+
       {isDateValid && (
         <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
           <p className="text-sm font-semibold text-primary">Pré-visualização Astrológica:</p>
@@ -245,10 +277,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
             <strong>Sol:</strong> {calculatedSunSign}
           </p>
           <p className="text-sm text-secondary-foreground">
-            <strong>Lua:</strong> Desconhecido (Calculado pela IA)
+            <strong>Lua:</strong> {moonSign || 'Aguardando seleção...'}
           </p>
           <p className="text-sm text-secondary-foreground">
-            <strong>Ascendente:</strong> Desconhecido (Calculado pela IA)
+            <strong>Ascendente:</strong> {ascendant || 'Aguardando seleção...'}
           </p>
         </div>
       )}
