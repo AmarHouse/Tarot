@@ -39,7 +39,8 @@ type AppState =
   | "DRAWING"
   | "REVEALING"
   | "WAITING_FOR_AI"
-  | "READING_COMPLETE"; // Removido o estado TYPING
+  | "TYPING" // Reintroduzido o estado TYPING
+  | "READING_COMPLETE";
 
 const ORACLE_IMAGE_URL =
   "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
@@ -58,7 +59,7 @@ const ReadingArea: React.FC = () => {
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
 
   const [interpretationText, setInterpretationText] = useState("");
-  // Mantendo displayedText, mas ele será atualizado de uma vez
+  // displayedText será o texto que aparece gradualmente
   const [displayedText, setDisplayedText] = useState(""); 
 
   const [isPdfGenerating, setIsPdfGenerating] = useState(false);
@@ -154,8 +155,8 @@ const ReadingArea: React.FC = () => {
           .then((text) => {
             const cleanText = (text ?? "").trim();
             setInterpretationText(cleanText);
-            setDisplayedText(cleanText); // Exibe o texto completo instantaneamente
-            setAppState("READING_COMPLETE"); // Transição direta para completo
+            setDisplayedText(""); // Limpa para iniciar a digitação
+            setAppState("TYPING"); // Transição para TYPING
             startAudioGeneration(cleanText); // Inicia a geração de áudio
           })
           .catch((e) => {
@@ -231,8 +232,25 @@ const ReadingArea: React.FC = () => {
     showSuccess("Download do áudio iniciado!");
   }, [audioUrl, personalInfo, readingDate]);
 
-  // ----- Typewriter Effect and Audio Generation Trigger ------------------
-  // Removido o useEffect do Typewriter
+  // ----- Typewriter Effect -----------------------------------------------
+  useEffect(() => {
+    if (appState === "TYPING" && interpretationText.length > 0) {
+      let i = 0;
+      const speed = 30; // Velocidade de digitação em ms
+
+      const timer = setInterval(() => {
+        if (i < interpretationText.length) {
+          setDisplayedText((prev) => prev + interpretationText.charAt(i));
+          i++;
+        } else {
+          clearInterval(timer);
+          setAppState("READING_COMPLETE");
+        }
+      }, speed);
+
+      return () => clearInterval(timer);
+    }
+  }, [appState, interpretationText]);
 
   // ----- render ----------------------------------------------------------
 
@@ -252,6 +270,7 @@ const ReadingArea: React.FC = () => {
   const isDrawing = appState === "DRAWING";
   const isRevealing = appState === "REVEALING";
   const isWaitingForAI = appState === "WAITING_FOR_AI";
+  const isTyping = appState === "TYPING"; // Novo estado
   const isComplete = appState === "READING_COMPLETE";
   const hasDrawnCards = drawnCards.length > 0;
   const isAudioReady = isComplete && audioUrl && !isAudioGenerating;
@@ -330,7 +349,7 @@ const ReadingArea: React.FC = () => {
       )}
 
       {/* Cards area */}
-      {(hasDrawnCards || isDrawing || isRevealing || isWaitingForAI || isComplete) &&
+      {(hasDrawnCards || isDrawing || isRevealing || isWaitingForAI || isTyping || isComplete) &&
         !isShufflingIdle && (
           <>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-center mb-6 text-primary">
@@ -361,7 +380,7 @@ const ReadingArea: React.FC = () => {
       )}
 
       {/* Interpretation */}
-      {(displayedText.length > 0 || isComplete) && (
+      {(displayedText.length > 0 || isTyping || isComplete) && (
         <div className="mt-8 p-4 sm:p-8 bg-card border border-primary/30 rounded-xl shadow-2xl">
           
           {/* Imagem do Oráculo no topo da interpretação */}
@@ -376,6 +395,7 @@ const ReadingArea: React.FC = () => {
           </h3>
           <p className="interpretation whitespace-pre-wrap text-card-foreground leading-relaxed min-h-16 text-base sm:text-lg">
             {displayedText}
+            {isTyping && <span className="animate-pulse">|</span>} {/* Cursor piscante */}
           </p>
 
           <div className="flex justify-end space-x-2 sm:space-x-4 mt-6 sm:mt-8 flex-wrap gap-2">
@@ -440,21 +460,6 @@ const ReadingArea: React.FC = () => {
         </div>
       )}
       
-      {/* Reset Button (REMOVIDO) */}
-      {/* {isComplete && (
-        <div className="text-center mt-8">
-            <Button 
-                onClick={resetReading} 
-                variant="outline" 
-                size="lg"
-                className="border-2 border-primary text-primary hover:bg-primary/10"
-            >
-                Fazer Nova Leitura
-            </Button>
-        </div>
-      )} */}
-
-
       {/* Instruction when cards are drawn but not revealed */}
       {isRevealing && revealedIndices.length < 3 && (
         <div className="text-center my-6 p-3 bg-secondary border border-primary/50 rounded-lg shadow-md">
