@@ -5,16 +5,18 @@ import { processAndConcatenateAudio } from "./audioProcessor"; // Importando o p
 // Chaves de API
 export const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
 const IMGBB_API_KEY = "a8ddbba76fb73a08f9d36aa5b7b9cecf";
+export const ASTRO_API_KEY = "6QQnYi3gM59YYenBKSp81E3D5BmM21D7OKpIf367"; // Nova chave
 
 const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
-const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/"; // Adicionando a URL base da API de Imagem
+const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/"; 
+const ASTRO_API_URL = "https://freeastrologyapi.com/api/v1/western/planets"; // Endpoint da FreeAstrologyAPI
 
 /**
  * Interface para informações pessoais do usuário
  */
-interface PersonalInfo {
+export interface PersonalInfo {
   name: string;
   birthDate: Date | null;
   birthHour: number;
@@ -27,27 +29,17 @@ interface PersonalInfo {
 }
 
 /**
- * Converte um Blob (arquivo binário) em uma string Base64.
+ * Interface para os dados astrológicos retornados pela API.
  */
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      // O resultado é uma string como "data:image/jpeg;base64,..."
-      // Precisamos remover o prefixo "data:image/jpeg;base64,"
-      const base64String = (reader.result as string).split(',')[1];
-      resolve(base64String);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+export interface AstroData {
+  zodiacSign: string;
+  moonSign: string;
+  ascendant: string;
 }
 
 /**
  * Faz o upload de uma imagem (em Base64) para o ImgBB.
- * @param base64Image A imagem codificada em Base64.
- * @param name O nome da carta para o nome do arquivo.
- * @returns A URL permanente da imagem hospedada.
+ * [Restante da função uploadImageToImgBB...]
  */
 export async function uploadImageToImgBB(base64Image: string, name: string): Promise<string> {
   const formData = new FormData();
@@ -77,9 +69,7 @@ export async function uploadImageToImgBB(base64Image: string, name: string): Pro
 
 /**
  * Gera e faz upload da imagem do verso da carta.
- * @param prompt O prompt de geração de imagem.
- * @param model O modelo de IA a ser usado.
- * @returns A URL permanente da imagem hospedada.
+ * [Restante da função generateAndUploadCardBackImage...]
  */
 export async function generateAndUploadCardBackImage(prompt: string, model: string = 'nanobanana'): Promise<string> {
   const width = 300;
@@ -111,7 +101,15 @@ export async function generateAndUploadCardBackImage(prompt: string, model: stri
     const imageBlob = await imageResponse.blob();
     
     // 2. Converter o Blob para Base64 (necessário para ImgBB)
-    const base64Image = await blobToBase64(imageBlob);
+    const base64Image = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const result = reader.result as string;
+          resolve(result.split(',')[1]);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(imageBlob);
+    });
 
     // 3. Fazer upload para ImgBB
     const permanentUrl = await uploadImageToImgBB(base64Image, 'Card_Back_Design');
@@ -125,8 +123,76 @@ export async function generateAndUploadCardBackImage(prompt: string, model: stri
 }
 
 /**
+ * Busca dados astrológicos (Sol, Lua, Ascendente) usando a FreeAstrologyAPI.
+ * NOTA: Atualmente usa coordenadas fixas para o Rio de Janeiro para fins de teste.
+ */
+export async function fetchAstrologicalData(
+  day: number,
+  month: number,
+  year: number,
+  hour: number,
+  minute: number,
+  birthPlace: string
+): Promise<AstroData> {
+  
+  // --- Placeholder de Geocodificação ---
+  // Para fins de teste, usaremos coordenadas fixas do Rio de Janeiro (GMT-3)
+  // Em um ambiente real, 'birthPlace' seria convertido em lat/lon/tzone por outra API.
+  const lat = -22.91; 
+  const lon = -43.17;
+  const tzone = -3; 
+  // -------------------------------------
+
+  const payload = {
+    day,
+    month,
+    year,
+    hour,
+    minute,
+    lat,
+    lon,
+    tzone,
+  };
+
+  const response = await fetch(ASTRO_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Usando a chave de API
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ error: 'Unknown API error' }));
+    console.error("Astrology API Error Response:", response.status, errorData);
+    throw new Error(`Falha ao obter dados astrológicos: ${response.statusText}. Verifique a chave de API.`);
+  }
+
+  const data = await response.json();
+  
+  // A API retorna um array de planetas. Precisamos extrair o signo de cada um.
+  const sunData = data.planets.find((p: any) => p.name === 'Sun');
+  const moonData = data.planets.find((p: any) => p.name === 'Moon');
+  const ascendantData = data.planets.find((p: any) => p.name === 'Ascendant'); // Esperamos que 'Ascendant' esteja no array 'planets'
+
+  if (!sunData || !moonData || !ascendantData) {
+      console.error("Dados astrológicos incompletos:", data);
+      throw new Error("A API não retornou todos os dados necessários (Sol, Lua, Ascendente).");
+  }
+
+  return {
+    zodiacSign: sunData.sign,
+    moonSign: moonData.sign,
+    ascendant: ascendantData.sign,
+  };
+}
+
+
+/**
  * Constrói o prompt de sistema para a IA, baseado em um livro clássico de tarot.
- * PT-BR e referência a "The Pictorial Key to the Tarot" de Arthur Edward Waite.
+ * [Restante da função buildSystemPrompt...]
  */
 const buildSystemPrompt = (firstName: string) => {
   return `Você é um Oráculo de Tarô e Astrólogo Mestre de excelência. Sua missão é fornecer uma interpretação FABULOSA, profunda, mística e existencialmente relevante, que prenda a atenção do consulente do início ao fim. Sua leitura deve ser uma "lente tripla" que ilumina o caminho, focando em autoconhecimento, padrões inconscientes (sombras) e autonomia.
@@ -155,7 +221,7 @@ const buildSystemPrompt = (firstName: string) => {
 
 /**
  * Constrói o prompt do usuário com as cartas sorteadas e informações pessoais completas.
- * PT-BR e linguagem poética, incluindo aspectos astrológicos.
+ * [Restante da função buildUserPrompt...]
  */
 const buildUserPrompt = (cards: Card[], personalInfo: PersonalInfo | null): string => {
   const [passado, presente, futuro] = cards;
@@ -197,9 +263,7 @@ Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das c
 
 /**
  * Gera a interpretação textual usando a API de Texto da Pollinations.
- * @param cards As 3 cartas sorteadas.
- * @param personalInfo As informações pessoais do usuário (opcional).
- * @returns A interpretação textual.
+ * [Restante da função generateInterpretation...]
  */
 export async function generateInterpretation(cards: Card[], personalInfo: PersonalInfo | null = null): Promise<string> {
   const firstName = personalInfo?.name.split(' ')[0] || 'Consulente';
@@ -242,8 +306,7 @@ const NARRATION_PROMPT = "Você é um motor de narração para Português do Bra
 
 /**
  * Busca o Blob MP3 para um único parágrafo.
- * @param text O texto do parágrafo.
- * @returns Uma Promise que resolve para o Blob MP3.
+ * [Restante da função fetchAudioBlob...]
  */
 async function fetchAudioBlob(text: string): Promise<Blob> {
   // Remove formatação Markdown (**) e espaços em branco
@@ -286,8 +349,7 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
 
 /**
  * Orquestra a geração de áudio: divide o texto, busca Blobs individuais e os concatena em um único MP3.
- * @param text O texto completo da interpretação.
- * @returns Uma Promise que resolve para a URL do Blob MP3 concatenado.
+ * [Restante da função generateConcatenatedSpeech...]
  */
 export async function generateConcatenatedSpeech(text: string): Promise<string> {
   // Divide o texto em parágrafos (separados por quebra de linha dupla)

@@ -10,7 +10,8 @@ import { uploadImageToImgBB, POLLINATIONS_API_KEY, generateAndUploadCardBackImag
 import GeneratedUrlsList from '@/components/GeneratedUrlsList';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { addTextToImage } from '@/utils/imageProcessor'; // Importando o processador de imagem
+import { addTextToImage } from '@/utils/imageProcessor'; 
+import AstrologyTestForm from '@/components/AstrologyTestForm'; // Importando o novo componente
 
 // Define possible model types
 type ImageModel = 'flux' | 'turbo' | 'gptimage' | 'nanobanana' | 'seedream' | 'kontext';
@@ -190,6 +191,9 @@ const Admin: React.FC = () => {
     <div className="p-4 md:p-8 max-w-7xl mx-auto">
       <h1 className="text-3xl font-bold mb-6 text-primary">Administração do Oráculo de Tarô</h1>
       
+      {/* NOVO: Formulário de Teste Astrológico */}
+      <AstrologyTestForm />
+
       <div className="mb-8 p-4 border rounded-lg bg-secondary/50">
         <h2 className="text-xl font-semibold mb-3">Configuração Global de Imagem</h2>
         
