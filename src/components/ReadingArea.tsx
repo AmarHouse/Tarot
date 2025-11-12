@@ -235,15 +235,7 @@ const ReadingArea: React.FC = () => {
   if (appState === "PERSONAL_INFO") {
     return (
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl font-serif mb-2 sm:mb-4 text-primary">
-            Oráculo de Tarô Digital
-          </h1>
-          <p className="text-base sm:text-lg text-muted-foreground">
-            Para uma leitura personalizada completa, precisamos de suas
-            informações astrológicas.
-          </p>
-        </div>
+        {/* Removido o bloco de texto introdutório */}
         <PersonalInfoForm
           onSubmit={handlePersonalInfoSubmit}
           isLoading={false}
