@@ -5,13 +5,13 @@ import { processAndConcatenateAudio } from "./audioProcessor"; // Importando o p
 // Chaves de API
 export const POLLINATIONS_API_KEY = "vLCYenXLBG6s2De9"; 
 const IMGBB_API_KEY = "a8ddbba76fb73a08f9d36aa5b7b9cecf";
-export const ASTRO_API_KEY = "6QQnYi3gM59YYenBKSp81E3D5BmM21D7OKpIf367"; // Nova chave
+export const ASTRO_API_KEY = "6QQnYi3gM59YYenBKSp81E3D5BmM21D7OKpIf367"; // Chave da FreeAstrologyAPI
 
 const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/"; 
-const ASTRO_API_URL = "https://json.freeastrologyapi.com/western/planets"; // Endpoint de planetas (URL corrigida para json.freeastrologyapi.com)
+const ASTRO_API_URL = "https://json.freeastrologyapi.com/western/planets"; // Endpoint de planetas
 const GEO_API_URL = "https://json.freeastrologyapi.com/geo-details"; // Novo endpoint de geocodificação
 
 /**
@@ -197,7 +197,6 @@ export async function fetchAstrologicalData(
       "Content-Type": "application/json",
       // O endpoint /western/planets usa 'x-api-key' ou 'Authorization: Bearer'. 
       // Vamos usar 'x-api-key' para consistência com o endpoint geo, se funcionar.
-      // Se não funcionar, voltamos para Authorization: Bearer.
       "x-api-key": ASTRO_API_KEY, 
     },
     body: JSON.stringify(astroPayload),
@@ -206,7 +205,8 @@ export async function fetchAstrologicalData(
   if (!astroResponse.ok) {
     const errorData = await astroResponse.json().catch(() => ({ error: 'Unknown Astro API error' }));
     console.error("Astrology API Error Response:", astroResponse.status, errorData);
-    throw new Error(`Falha ao obter dados astrológicos: ${astroResponse.statusText}. Verifique a chave de API.`);
+    // Melhorando a mensagem de erro para incluir o status, que é 429 neste caso.
+    throw new Error(`Falha ao obter dados astrológicos (Status: ${astroResponse.status}). Verifique a chave de API ou o limite de requisições.`);
   }
 
   const data = await astroResponse.json();
@@ -228,6 +228,7 @@ export async function fetchAstrologicalData(
   
   // Tentativa de extrair o nome do signo em Português (pt) ou fallback para Inglês (en)
   const getSignName = (planetData: any) => {
+      // A API retorna o nome do signo em pt se a configuração for 'pt', mas vamos garantir o fallback
       return planetData.zodiac_sign?.name?.pt || planetData.zodiac_sign?.name?.en || 'Desconhecido';
   };
 
