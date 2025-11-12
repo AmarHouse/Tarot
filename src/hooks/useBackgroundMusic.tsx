@@ -54,36 +54,44 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []); // Dependência vazia para rodar apenas na montagem
 
-  // Efeito para carregar e tocar a nova faixa
+  // Efeito para carregar a nova faixa (não tenta tocar aqui)
   useEffect(() => {
     const audio = audioRef.current;
     if (audio && currentTrack) {
       audio.src = currentTrack.url;
       audio.load();
       
+      // Se não estiver mutado, tenta tocar (pode ser bloqueado)
       if (!isMuted) {
-        // Tenta tocar. Pode falhar se não houver interação do usuário.
-        audio.play().catch(e => console.log("Playback blocked by browser:", e));
+        audio.play().catch(e => console.log("Playback blocked by browser on load:", e));
       }
     }
-  }, [currentTrack, isMuted]);
+  }, [currentTrack]);
 
-  // Efeito para gerenciar o mute (APLICADO IMEDIATAMENTE)
+  // Efeito para gerenciar o mute (apenas aplica a propriedade muted)
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) {
-      // Aplica o estado de mute imediatamente
       audio.muted = isMuted;
-      
-      if (!isMuted && audio.paused && currentTrack) {
-        // Tenta tocar se desmutado e pausado (ex: após a primeira interação)
-        audio.play().catch(e => console.log("Playback blocked on unmute:", e));
-      }
     }
-  }, [isMuted, currentTrack]); // Mantendo currentTrack como dependência por segurança
+  }, [isMuted]);
 
   const toggleMute = useCallback(() => {
-    setIsMuted(prev => !prev);
+    setIsMuted(prev => {
+      const newMutedState = !prev;
+      const audio = audioRef.current;
+      
+      if (audio) {
+        audio.muted = newMutedState; // Aplica o mute imediatamente
+        
+        // Se estiver desmutando E o áudio estiver pausado, tenta tocar
+        if (!newMutedState && audio.paused) {
+          audio.play().catch(e => console.log("Playback blocked on unmute:", e));
+        }
+      }
+      
+      return newMutedState;
+    });
   }, []);
   
   const shuffleAndPlay = useCallback(() => {
