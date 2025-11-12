@@ -28,9 +28,9 @@ export interface PersonalInfo {
   birthMinute: number;
   birthPlace: string;
   gender: "masculine" | "feminine";
-  zodiacSign: string; // Agora apenas o nome do signo
-  moonSign: string; // Agora apenas o nome do signo
-  ascendant: string; // Agora apenas o nome do signo
+  zodiacSign: string; // Signo Solar
+  moonSign: string; // Signo Lunar (agora pode ser 'Desconhecido')
+  ascendant: string; // Signo Ascendente (agora pode ser 'Desconhecido')
 }
 
 type AppState =
@@ -297,8 +297,8 @@ const ReadingArea: React.FC = () => {
           <p className="text-lg font-serif text-primary">{personalInfo.name}</p>
           <p className="text-xs sm:text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
             <span>☀️ Sol: {personalInfo.zodiacSign}</span>
-            <span>🌙 Lua: {personalInfo.moonSign}</span>
-            <span>⬆️ Asc: {personalInfo.ascendant}</span>
+            <span>🌙 Lua: {personalInfo.moonSign === 'Desconhecido' ? '?' : personalInfo.moonSign}</span>
+            <span>⬆️ Asc: {personalInfo.ascendant === 'Desconhecido' ? '?' : personalInfo.ascendant}</span>
           </p>
         </div>
       )}

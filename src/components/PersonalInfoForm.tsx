@@ -11,9 +11,9 @@ interface PersonalInfo {
   birthMinute: number;
   birthPlace: string;
   gender: 'masculine' | 'feminine';
-  zodiacSign: string; // Signo Solar
-  moonSign: string; // Signo Lunar (calculado)
-  ascendant: string; // Ascendente (calculado)
+  zodiacSign: string; // Signo Solar (calculado)
+  moonSign: string; // Valor padrão ou 'Desconhecido'
+  ascendant: string; // Valor padrão ou 'Desconhecido'
 }
 
 interface PersonalInfoFormProps {
@@ -28,8 +28,6 @@ const ASTRO_SIGNS = [
   'Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 
   'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'
 ];
-
-// Funções de cálculo astrológico (revertidas para o estado anterior)
 
 // Função simplificada para calcular o Signo Solar (Zodiac Sign)
 const calculateSunSign = (day: number, month: number): string => {
@@ -48,12 +46,6 @@ const calculateSunSign = (day: number, month: number): string => {
   return 'Desconhecido';
 };
 
-// Funções de cálculo complexo (Placeholder para reverter o estado anterior)
-// Como as funções originais de cálculo complexo não estavam no contexto, 
-// e o usuário quer o estado anterior, vou restaurar a estrutura que usava 
-// os campos de seleção, mas sem as funções de cálculo que eu havia removido.
-// O estado anterior que você me forneceu JÁ TINHA os campos de seleção para Lua e Ascendente.
-// Portanto, vou restaurar o arquivo exatamente como estava antes da minha última edição.
 
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading }) => {
   const [name, setName] = useState('');
@@ -64,9 +56,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const [birthMinute, setBirthMinute] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
   
-  // Estados para Lua e Ascendente (que o usuário estava preenchendo)
-  const [moonSign, setMoonSign] = useState('');
-  const [ascendant, setAscendant] = useState('');
+  // Removendo estados de Lua e Ascendente para simplificar a entrada
+  // const [moonSign, setMoonSign] = useState('');
+  // const [ascendant, setAscendant] = useState('');
 
 
   // Dedução de gênero pelo nome (mantida)
@@ -93,10 +85,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     const hour = parseInt(birthHour);
     const minute = parseInt(birthMinute);
     
+    // A validação agora só exige os campos de data/hora/local
     if (name && day >= 1 && day <= 31 && month >= 1 && month <= 12 && 
         year >= 1900 && year <= new Date().getFullYear() &&
         hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 &&
-        birthPlace && moonSign && ascendant) {
+        birthPlace) {
       
       const birthDate = new Date(year, month - 1, day, hour, minute);
       const gender = deduceGender(name);
@@ -110,8 +103,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         birthPlace, 
         gender, 
         zodiacSign: sunSign,
-        ascendant: ascendant,
-        moonSign: moonSign
+        // Passando valores padrão para Lua e Ascendente
+        ascendant: 'Desconhecido',
+        moonSign: 'Desconhecido'
       });
     }
   };
@@ -122,7 +116,8 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   
   const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
 
-  const isFormValid = name && isDateValid && birthHour && birthMinute && birthPlace && moonSign && ascendant;
+  // A validação não inclui mais moonSign e ascendant
+  const isFormValid = name && isDateValid && birthHour && birthMinute && birthPlace;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl max-w-md mx-auto">
@@ -241,43 +236,8 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         />
       </div>
       
-      {/* Campos de entrada para Lua e Ascendente */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="moonSign" className="text-primary">Seu Signo Lunar</Label>
-          <Select value={moonSign} onValueChange={setMoonSign} required>
-            <SelectTrigger id="moonSign" className="bg-input/50 border-primary/50">
-              <SelectValue placeholder="Selecione a Lua" />
-            </SelectTrigger>
-            <SelectContent>
-              {ASTRO_SIGNS.map(sign => (
-                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            *Se não souber, use o signo solar.
-          </p>
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="ascendant" className="text-primary">Seu Ascendente</Label>
-          <Select value={ascendant} onValueChange={setAscendant} required>
-            <SelectTrigger id="ascendant" className="bg-input/50 border-primary/50">
-              <SelectValue placeholder="Selecione o Ascendente" />
-            </SelectTrigger>
-            <SelectContent>
-              {ASTRO_SIGNS.map(sign => (
-                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            *Se não souber, use o signo solar.
-          </p>
-        </div>
-      </div>
-
+      {/* Removendo campos de Lua e Ascendente */}
+      
       {isDateValid && (
         <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
           <p className="text-sm font-semibold text-primary">Pré-visualização Astrológica:</p>
@@ -285,10 +245,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
             <strong>Sol:</strong> {calculatedSunSign}
           </p>
           <p className="text-sm text-secondary-foreground">
-            <strong>Lua:</strong> {moonSign || 'Aguardando seleção...'}
+            <strong>Lua:</strong> Desconhecido (Calculado pela IA)
           </p>
           <p className="text-sm text-secondary-foreground">
-            <strong>Ascendente:</strong> {ascendant || 'Aguardando seleção...'}
+            <strong>Ascendente:</strong> Desconhecido (Calculado pela IA)
           </p>
         </div>
       )}

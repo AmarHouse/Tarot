@@ -53,8 +53,8 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
           <div className="grid grid-cols-3 gap-2 text-sm">
             <p><strong>Nome:</strong> {personalInfo.name}</p>
             <p><strong>Sol:</strong> {personalInfo.zodiacSign}</p>
-            <p><strong>Lua:</strong> {personalInfo.moonSign}</p>
-            <p><strong>Ascendente:</strong> {personalInfo.ascendant}</p>
+            <p><strong>Lua:</strong> {personalInfo.moonSign === 'Desconhecido' ? 'Calculado pela IA' : personalInfo.moonSign}</p>
+            <p><strong>Ascendente:</strong> {personalInfo.ascendant === 'Desconhecido' ? 'Calculado pela IA' : personalInfo.ascendant}</p>
             <p><strong>Nascimento:</strong> {personalInfo.birthPlace}</p>
             <p><strong>Hora:</strong> {personalInfo.birthHour.toString().padStart(2, '0')}:{personalInfo.birthMinute.toString().padStart(2, '0')}</p>
           </div>
