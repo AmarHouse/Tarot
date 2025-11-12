@@ -12,7 +12,7 @@ import { showSuccess, showError } from "@/utils/toast";
 
 import TarotCard from "./TarotCard";
 import PersonalInfoForm from "./PersonalInfoForm";
-import ReadingReport from "./ReadingReport"; // Corrigido de "./I"
+import ReadingReport from "./ReadingReport";
 
 import { Button } from "@/components/ui/button";
 import { Loader2, Volume2, Download, Music } from "lucide-react";
@@ -359,6 +359,14 @@ const ReadingArea: React.FC = () => {
       {/* Interpretation */}
       {(displayedText.length > 0 || isComplete) && (
         <div className="mt-8 p-4 sm:p-8 bg-card border border-primary/30 rounded-xl shadow-2xl">
+          
+          {/* Imagem do Oráculo no topo da interpretação */}
+          <img 
+            src={ORACLE_IMAGE_URL} 
+            alt="Oráculo" 
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg oracle-pulse-animation"
+          />
+
           <h3 className="text-xl sm:text-2xl font-serif font-bold mb-3 text-primary border-b border-primary/50 pb-2 text-center">
             A Mensagem do Oráculo
           </h3>
