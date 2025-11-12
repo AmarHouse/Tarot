@@ -11,7 +11,7 @@ import { generateInterpretation, generateConcatenatedSpeech } from "@/utils/api"
 import { showSuccess, showError } from "@/utils/toast";
 
 import TarotCard from "./TarotCard";
-import PersonalInfoForm from "./PersonalInfoForm";
+import PersonalInfoForm, { PersonalInfo } from "./PersonalInfoForm"; // Importando PersonalInfo
 import ReadingReport from "./ReadingReport";
 
 import { Button } from "@/components/ui/button";
@@ -20,18 +20,6 @@ import { cn } from "@/lib/utils";
 import { useTarotDeck } from "@/hooks/use-tarot-deck";
 import { downloadReadingAsPDF } from "@/utils/pdfGenerator";
 import { useBackgroundMusic } from "@/hooks/useBackgroundMusic";
-
-export interface PersonalInfo {
-  name: string;
-  birthDate: Date | null;
-  birthHour: number;
-  birthMinute: number;
-  birthPlace: string;
-  gender: "masculine" | "feminine";
-  zodiacSign: string; // Signo Solar
-  moonSign: string; // Signo Lunar (agora pode ser 'Desconhecido')
-  ascendant: string; // Signo Ascendente (agora pode ser 'Desconhecido')
-}
 
 type AppState =
   | "PERSONAL_INFO"
@@ -126,7 +114,7 @@ const ReadingArea: React.FC = () => {
       setPersonalInfo(info);
       setAppState("SHUFFLING_IDLE");
       shuffleAndPlay();
-      showSuccess(`Bem‑vindo(a), ${info.name}!`);
+      showSuccess(`Bem‑vindo(a), ${info.name}! Seu mapa astral foi calculado.`);
     },
     [shuffleAndPlay]
   );
@@ -297,8 +285,9 @@ const ReadingArea: React.FC = () => {
           <p className="text-lg font-serif text-primary">{personalInfo.name}</p>
           <p className="text-xs sm:text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
             <span>☀️ Sol: {personalInfo.zodiacSign}</span>
-            <span>🌙 Lua: {personalInfo.moonSign === 'Desconhecido' ? '?' : personalInfo.moonSign}</span>
-            <span>⬆️ Asc: {personalInfo.ascendant === 'Desconhecido' ? '?' : personalInfo.ascendant}</span>
+            {/* Agora exibimos os dados reais da API */}
+            <span>🌙 Lua: {personalInfo.moonSign}</span>
+            <span>⬆️ Asc: {personalInfo.ascendant}</span>
           </p>
         </div>
       )}

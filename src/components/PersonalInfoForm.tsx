@@ -3,17 +3,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Loader2 } from 'lucide-react';
+import { fetchAstrologicalData } from '@/utils/api';
+import { showError } from '@/utils/toast';
 
-interface PersonalInfo {
+export interface PersonalInfo {
   name: string;
   birthDate: Date | null;
   birthHour: number;
   birthMinute: number;
   birthPlace: string;
   gender: 'masculine' | 'feminine';
-  zodiacSign: string; // Signo Solar
-  moonSign: string; // Signo Lunar (calculado)
-  ascendant: string; // Ascendente (calculado)
+  zodiacSign: string; // Signo Solar (API)
+  moonSign: string; // Signo Lunar (API)
+  ascendant: string; // Ascendente (API)
 }
 
 interface PersonalInfoFormProps {
@@ -29,7 +32,7 @@ const ASTRO_SIGNS = [
   'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'
 ];
 
-// Função simplificada para calcular o Signo Solar (Zodiac Sign)
+// Função simplificada para calcular o Signo Solar (Zodiac Sign) - Mantida apenas para pré-visualização
 const calculateSunSign = (day: number, month: number): string => {
   if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Áries';
   if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Touro';
@@ -56,9 +59,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const [birthMinute, setBirthMinute] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
   
-  // Estados para Lua e Ascendente (que o usuário estava preenchendo)
-  const [moonSign, setMoonSign] = useState('');
-  const [ascendant, setAscendant] = useState('');
+  // Removendo estados de Lua e Ascendente, pois serão calculados pela API
+  // O usuário não precisa mais preencher esses campos.
+  const [isCalculatingAstro, setIsCalculatingAstro] = useState(false);
 
 
   // Dedução de gênero pelo nome (mantida)
@@ -76,35 +79,63 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return 'feminine';
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // 1. Validação de campos vazios (strings)
+    if (!name || !birthDay || !birthMonth || !birthYear || !birthHour || !birthMinute || !birthPlace) {
+        showError("Por favor, preencha todos os campos de nascimento.");
+        return;
+    }
+    
+    // 2. Conversão e validação de números
     const day = parseInt(birthDay);
     const month = parseInt(birthMonth);
     const year = parseInt(birthYear);
     const hour = parseInt(birthHour);
     const minute = parseInt(birthMinute);
     
-    if (name && day >= 1 && day <= 31 && month >= 1 && month <= 12 && 
-        year >= 1900 && year <= new Date().getFullYear() &&
-        hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 &&
-        birthPlace && moonSign && ascendant) {
-      
-      const birthDate = new Date(year, month - 1, day, hour, minute);
-      const gender = deduceGender(name);
-      const sunSign = calculateSunSign(day, month);
-      
-      onSubmit({ 
-        name, 
-        birthDate, 
-        birthHour: hour,
-        birthMinute: minute,
-        birthPlace, 
-        gender, 
-        zodiacSign: sunSign,
-        ascendant: ascendant,
-        moonSign: moonSign
-      });
+    if (isNaN(day) || isNaN(month) || isNaN(year) || isNaN(hour) || isNaN(minute) ||
+        day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > new Date().getFullYear() ||
+        hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+        showError("Valores de data/hora inválidos.");
+        return;
+    }
+    
+    setIsCalculatingAstro(true);
+
+    try {
+        // 3. Chamar a API Astrológica para obter dados precisos
+        const astroData = await fetchAstrologicalData(
+            day,
+            month,
+            year,
+            hour,
+            minute,
+            birthPlace
+        );
+        
+        // 4. Montar o objeto final com os dados da API
+        const birthDate = new Date(year, month - 1, day, hour, minute);
+        const gender = deduceGender(name);
+        
+        onSubmit({ 
+            name, 
+            birthDate, 
+            birthHour: hour,
+            birthMinute: minute,
+            birthPlace, 
+            gender, 
+            zodiacSign: astroData.zodiacSign,
+            ascendant: astroData.ascendant,
+            moonSign: astroData.moonSign
+        });
+
+    } catch (error) {
+        console.error("Erro ao calcular mapa astral:", error);
+        showError(`Falha ao obter dados astrológicos. Por favor, verifique o local de nascimento ou tente novamente mais tarde. Erro: ${error instanceof Error ? error.message : 'Desconhecido'}`);
+    } finally {
+        setIsCalculatingAstro(false);
     }
   };
 
@@ -114,7 +145,8 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   
   const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
 
-  const isFormValid = name && isDateValid && birthHour && birthMinute && birthPlace && moonSign && ascendant;
+  const isFormValid = name && isDateValid && birthHour && birthMinute && birthPlace;
+  const isProcessing = isLoading || isCalculatingAstro;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl max-w-md mx-auto">
@@ -125,7 +157,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           alt="Oráculo" 
           className="w-20 h-20 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg oracle-pulse-animation"
         />
-        <h3 className="text-2xl font-serif font-bold text-primary mb-2">Tarô</h3>
+        <h3 className="text-2xl font-serif font-bold text-primary mb-2">Tarô e Astrologia</h3>
         <p className="text-sm text-muted-foreground">
           Para uma leitura oracular de profundidade, precisamos de suas coordenadas de nascimento.
         </p>
@@ -218,7 +250,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
             />
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">💡 Se não souber a hora exata, use uma estimativa (ex: 12:00 para meio-dia)</p>
+        <p className="text-xs text-muted-foreground">💡 A hora exata é crucial para o Ascendente.</p>
       </div>
 
       <div className="space-y-2">
@@ -233,64 +265,30 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         />
       </div>
       
-      {/* Campos de entrada para Lua e Ascendente */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="moonSign" className="text-primary">Seu Signo Lunar</Label>
-          <Select value={moonSign} onValueChange={setMoonSign} required>
-            <SelectTrigger id="moonSign" className="bg-input/50 border-primary/50">
-              <SelectValue placeholder="Selecione a Lua" />
-            </SelectTrigger>
-            <SelectContent>
-              {ASTRO_SIGNS.map(sign => (
-                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            *Se não souber, use o signo solar.
-          </p>
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="ascendant" className="text-primary">Seu Ascendente</Label>
-          <Select value={ascendant} onValueChange={setAscendant} required>
-            <SelectTrigger id="ascendant" className="bg-input/50 border-primary/50">
-              <SelectValue placeholder="Selecione o Ascendente" />
-            </SelectTrigger>
-            <SelectContent>
-              {ASTRO_SIGNS.map(sign => (
-                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            *Se não souber, use o signo solar.
-          </p>
-        </div>
+      {/* Removendo campos de seleção manual de Lua e Ascendente */}
+      <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
+        <p className="text-sm font-semibold text-primary">Pré-visualização Astrológica:</p>
+        <p className="text-sm text-secondary-foreground">
+          <strong>Sol (Calculado Localmente):</strong> {calculatedSunSign}
+        </p>
+        <p className="text-sm text-secondary-foreground">
+          <strong>Lua e Ascendente:</strong> Serão calculados pela API ao iniciar a leitura.
+        </p>
       </div>
-
-      {isDateValid && (
-        <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
-          <p className="text-sm font-semibold text-primary">Pré-visualização Astrológica:</p>
-          <p className="text-sm text-secondary-foreground">
-            <strong>Sol:</strong> {calculatedSunSign}
-          </p>
-          <p className="text-sm text-secondary-foreground">
-            <strong>Lua:</strong> {moonSign || 'Aguardando seleção...'}
-          </p>
-          <p className="text-sm text-secondary-foreground">
-            <strong>Ascendente:</strong> {ascendant || 'Aguardando seleção...'}
-          </p>
-        </div>
-      )}
 
       <Button 
         type="submit" 
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg transition-all duration-300" 
-        disabled={!isFormValid || isLoading}
+        disabled={!isFormValid || isProcessing}
       >
-        {isLoading ? 'Calculando o Cosmos...' : 'Confirmar e Iniciar Leitura'}
+        {isProcessing ? (
+            <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Calculando Mapa Astral...
+            </>
+        ) : (
+            'Confirmar e Iniciar Leitura'
+        )}
       </Button>
     </form>
   );

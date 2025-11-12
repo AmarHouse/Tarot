@@ -1,6 +1,6 @@
 import React from "react";
 import { Card } from "@/data/tarotDeck";
-import { PersonalInfo } from "@/components/ReadingArea"; // Now correctly imported
+import { PersonalInfo } from "@/components/PersonalInfoForm"; // Agora importando do PersonalInfoForm
 import { cn } from "@/lib/utils";
 
 interface ReadingReportProps {
@@ -53,8 +53,9 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
           <div className="grid grid-cols-3 gap-2 text-sm">
             <p><strong>Nome:</strong> {personalInfo.name}</p>
             <p><strong>Sol:</strong> {personalInfo.zodiacSign}</p>
-            <p><strong>Lua:</strong> {personalInfo.moonSign === 'Desconhecido' ? 'Calculado pela IA' : personalInfo.moonSign}</p>
-            <p><strong>Ascendente:</strong> {personalInfo.ascendant === 'Desconhecido' ? 'Calculado pela IA' : personalInfo.ascendant}</p>
+            {/* Agora exibindo os dados reais da API */}
+            <p><strong>Lua:</strong> {personalInfo.moonSign}</p>
+            <p><strong>Ascendente:</strong> {personalInfo.ascendant}</p>
             <p><strong>Nascimento:</strong> {personalInfo.birthPlace}</p>
             <p><strong>Hora:</strong> {personalInfo.birthHour.toString().padStart(2, '0')}:{personalInfo.birthMinute.toString().padStart(2, '0')}</p>
           </div>
