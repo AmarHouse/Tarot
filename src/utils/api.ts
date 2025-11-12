@@ -260,8 +260,8 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
   const speed = 0.9;
   const encodedText = encodeURIComponent(fullAudioPrompt);
   
-  // Usando o modelo 'tts-1-hd' conforme a documentação sugere para alta qualidade
-  const model = "tts-1-hd"; 
+  // Trocando de 'tts-1-hd' para 'tts-1'
+  const model = "tts-1"; 
   
   // Adicionando o token na URL
   const url = `${AUDIO_API_BASE_URL}${encodedText}?model=${model}&voice=${voice}&speed=${speed}&language=pt-BR&token=${POLLINATIONS_API_KEY}`;
