@@ -194,7 +194,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         <img 
           src={ORACLE_IMAGE_URL} 
           alt="Oráculo" 
-          className="w-22 h-22 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg oracle-pulse-animation"
+          className="w-20 h-20 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg oracle-pulse-animation"
         />
         <h3 className="text-2xl font-serif font-bold text-primary mb-2">Tarô</h3>
         <p className="text-sm text-muted-foreground">
