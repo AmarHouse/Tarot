@@ -36,8 +36,7 @@ const AstrologyTestForm: React.FC = () => {
     setResult(null);
 
     try {
-        // Nota: A função fetchAstrologicalData usa coordenadas fixas (Rio de Janeiro)
-        // para fins de teste, ignorando o 'birthPlace' por enquanto.
+        // Agora a função fetchAstrologicalData usa o birthPlace para geocodificação
         const astroData = await fetchAstrologicalData(
             day,
             month,
@@ -95,10 +94,10 @@ const AstrologyTestForm: React.FC = () => {
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="test-place" className="text-xs text-muted-foreground">Local (Apenas para referência)</Label>
+            <Label htmlFor="test-place" className="text-xs text-muted-foreground">Local de Nascimento (Cidade)</Label>
             <Input id="test-place" type="text" value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} required />
-            <p className="text-xs text-red-500">
-                *Atenção: Atualmente, a API usa coordenadas fixas do Rio de Janeiro para o cálculo.
+            <p className="text-xs text-muted-foreground">
+                *O local é usado para calcular a Latitude, Longitude e Fuso Horário.
             </p>
           </div>
 

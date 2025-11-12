@@ -11,7 +11,8 @@ const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/"; 
-const ASTRO_API_URL = "https://freeastrologyapi.com/api/v1/western/planets"; // Endpoint da FreeAstrologyAPI
+const ASTRO_API_URL = "https://freeastrologyapi.com/api/v1/western/planets"; // Endpoint de planetas
+const GEO_API_URL = "https://json.freeastrologyapi.com/geo-details"; // Novo endpoint de geocodificação
 
 /**
  * Interface para informações pessoais do usuário
@@ -124,7 +125,7 @@ export async function generateAndUploadCardBackImage(prompt: string, model: stri
 
 /**
  * Busca dados astrológicos (Sol, Lua, Ascendente) usando a FreeAstrologyAPI.
- * NOTA: Atualmente usa coordenadas fixas para o Rio de Janeiro para fins de teste.
+ * Agora inclui geocodificação.
  */
 export async function fetchAstrologicalData(
   day: number,
@@ -135,15 +136,41 @@ export async function fetchAstrologicalData(
   birthPlace: string
 ): Promise<AstroData> {
   
-  // --- Placeholder de Geocodificação ---
-  // Para fins de teste, usaremos coordenadas fixas do Rio de Janeiro (GMT-3)
-  // Em um ambiente real, 'birthPlace' seria convertido em lat/lon/tzone por outra API.
-  const lat = -22.91; 
-  const lon = -43.17;
-  const tzone = -3; 
-  // -------------------------------------
+  // 1. Geocodificação: Obter lat, lon e tzone a partir do local de nascimento
+  const geoPayload = {
+    location: birthPlace,
+  };
 
-  const payload = {
+  const geoResponse = await fetch(GEO_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": ASTRO_API_KEY, // Usando x-api-key para este endpoint
+    },
+    body: JSON.stringify(geoPayload),
+  });
+
+  if (!geoResponse.ok) {
+    const errorData = await geoResponse.json().catch(() => ({ error: 'Unknown Geo API error' }));
+    console.error("Geo API Error Response:", geoResponse.status, errorData);
+    throw new Error(`Falha ao obter coordenadas geográficas para ${birthPlace}: ${geoResponse.statusText}.`);
+  }
+
+  const geoData = await geoResponse.json();
+  
+  if (!geoData.latitude || !geoData.longitude || geoData.timezone === undefined) {
+      console.error("Dados geográficos incompletos:", geoData);
+      throw new Error("A API não retornou latitude, longitude ou fuso horário válidos.");
+  }
+
+  const lat = geoData.latitude;
+  const lon = geoData.longitude;
+  const tzone = geoData.timezone; 
+  
+  console.log(`Geocodificação bem-sucedida para ${birthPlace}: Lat ${lat}, Lon ${lon}, TZone ${tzone}`);
+
+  // 2. Cálculo Astrológico: Usar os dados geográficos para obter os planetas
+  const astroPayload = {
     day,
     month,
     year,
@@ -154,28 +181,28 @@ export async function fetchAstrologicalData(
     tzone,
   };
 
-  const response = await fetch(ASTRO_API_URL, {
+  const astroResponse = await fetch(ASTRO_API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "Accept": "application/json",
-      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Usando a chave de API
+      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Usando Authorization: Bearer para este endpoint
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(astroPayload),
   });
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({ error: 'Unknown API error' }));
-    console.error("Astrology API Error Response:", response.status, errorData);
-    throw new Error(`Falha ao obter dados astrológicos: ${response.statusText}. Verifique a chave de API.`);
+  if (!astroResponse.ok) {
+    const errorData = await astroResponse.json().catch(() => ({ error: 'Unknown Astro API error' }));
+    console.error("Astrology API Error Response:", astroResponse.status, errorData);
+    throw new Error(`Falha ao obter dados astrológicos: ${astroResponse.statusText}. Verifique a chave de API.`);
   }
 
-  const data = await response.json();
+  const data = await astroResponse.json();
   
   // A API retorna um array de planetas. Precisamos extrair o signo de cada um.
   const sunData = data.planets.find((p: any) => p.name === 'Sun');
   const moonData = data.planets.find((p: any) => p.name === 'Moon');
-  const ascendantData = data.planets.find((p: any) => p.name === 'Ascendant'); // Esperamos que 'Ascendant' esteja no array 'planets'
+  const ascendantData = data.planets.find((p: any) => p.name === 'Ascendant'); 
 
   if (!sunData || !moonData || !ascendantData) {
       console.error("Dados astrológicos incompletos:", data);
