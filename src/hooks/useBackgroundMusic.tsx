@@ -41,6 +41,8 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       audioRef.current = new Audio();
       audioRef.current.loop = true; // GARANTINDO O LOOP AQUI
       audioRef.current.volume = 0.3; // Volume baixo para música de fundo
+      // Define o estado inicial de mute
+      audioRef.current.muted = isMuted; 
     }
     
     const audio = audioRef.current;
@@ -50,7 +52,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       audio.pause();
       audio.src = '';
     };
-  }, []);
+  }, []); // Dependência vazia para rodar apenas na montagem
 
   // Efeito para carregar e tocar a nova faixa
   useEffect(() => {
@@ -66,17 +68,19 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [currentTrack, isMuted]);
 
-  // Efeito para gerenciar o mute
+  // Efeito para gerenciar o mute (APLICADO IMEDIATAMENTE)
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) {
+      // Aplica o estado de mute imediatamente
       audio.muted = isMuted;
+      
       if (!isMuted && audio.paused && currentTrack) {
         // Tenta tocar se desmutado e pausado (ex: após a primeira interação)
         audio.play().catch(e => console.log("Playback blocked on unmute:", e));
       }
     }
-  }, [isMuted, currentTrack]);
+  }, [isMuted, currentTrack]); // Mantendo currentTrack como dependência por segurança
 
   const toggleMute = useCallback(() => {
     setIsMuted(prev => !prev);
