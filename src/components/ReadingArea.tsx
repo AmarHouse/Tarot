@@ -39,7 +39,7 @@ type AppState =
   | "DRAWING"
   | "REVEALING"
   | "WAITING_FOR_AI"
-  | "READING_COMPLETE"; // Removido o estado TYPING
+  | "READING_COMPLETE";
 
 const ORACLE_IMAGE_URL =
   "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
@@ -58,11 +58,13 @@ const ReadingArea: React.FC = () => {
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
 
   const [interpretationText, setInterpretationText] = useState("");
-  // displayedText será o texto que aparece gradualmente
   const [displayedText, setDisplayedText] = useState(""); 
 
   const [isPdfGenerating, setIsPdfGenerating] = useState(false);
   const [isAudioGenerating, setIsAudioGenerating] = useState(false);
+  
+  // NOVO ESTADO: Rastreia se o áudio da narração está tocando
+  const [isPlayingNarration, setIsPlayingNarration] = useState(false);
 
   // audio state
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -71,6 +73,32 @@ const ReadingArea: React.FC = () => {
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
 
+  // Efeito para configurar listeners no elemento de áudio da narração
+  useEffect(() => {
+    if (!audioPlayerRef.current) {
+      audioPlayerRef.current = new Audio();
+      audioPlayerRef.current.volume = 1.0;
+      audioPlayerRef.current.loop = false;
+    }
+    
+    const audio = audioPlayerRef.current;
+    
+    const handlePlay = () => setIsPlayingNarration(true);
+    const handlePause = () => setIsPlayingNarration(false);
+    const handleEnded = () => setIsPlayingNarration(false);
+
+    audio.addEventListener('play', handlePlay);
+    audio.addEventListener('pause', handlePause);
+    audio.addEventListener('ended', handleEnded);
+
+    return () => {
+      audio.removeEventListener('play', handlePlay);
+      audio.removeEventListener('pause', handlePause);
+      audio.removeEventListener('ended', handleEnded);
+    };
+  }, []);
+
+
   // ----- handlers (inside component → closures work) ---------------------
 
   const startAudioGeneration = useCallback((text: string) => {
@@ -78,13 +106,12 @@ const ReadingArea: React.FC = () => {
     generateConcatenatedSpeech(text)
       .then((url) => {
         setAudioUrl(url);
-        if (!audioPlayerRef.current) {
-          audioPlayerRef.current = new Audio();
-          audioPlayerRef.current.volume = 1.0;
-          audioPlayerRef.current.loop = false;
+        
+        const audio = audioPlayerRef.current;
+        if (audio) {
+          audio.src = url;
+          audio.load();
         }
-        audioPlayerRef.current.src = url;
-        audioPlayerRef.current.load();
         showSuccess("Áudio da interpretação pronto para reprodução!");
       })
       .catch((e) => {
@@ -113,11 +140,15 @@ const ReadingArea: React.FC = () => {
       setDisplayedText("");
       setRevealedIndices([]);
       setAudioUrl(null);
-      audioPlayerRef.current?.pause();
-
-      if (audioPlayerRef.current?.src) {
-        URL.revokeObjectURL(audioPlayerRef.current.src);
-        audioPlayerRef.current.src = "";
+      setIsPlayingNarration(false); // Garante que o estado de reprodução seja resetado
+      
+      const audio = audioPlayerRef.current;
+      if (audio) {
+        audio.pause();
+        if (audio.src) {
+          URL.revokeObjectURL(audio.src);
+          audio.src = "";
+        }
       }
 
       showSuccess("Baralho parado. Escolhendo suas três cartas do destino…");
@@ -174,25 +205,30 @@ const ReadingArea: React.FC = () => {
     setRevealedIndices([]);
     setInterpretationText("");
     setDisplayedText("");
-    if (audioPlayerRef.current?.src) {
-      URL.revokeObjectURL(audioPlayerRef.current.src);
-      audioPlayerRef.current.src = "";
+    setIsPlayingNarration(false);
+    
+    const audio = audioPlayerRef.current;
+    if (audio) {
+      audio.pause();
+      if (audio.src) {
+        URL.revokeObjectURL(audio.src);
+        audio.src = "";
+      }
     }
     setAudioUrl(null);
     setReadingDate(null);
-    audioPlayerRef.current?.pause();
   }, []);
 
   const handlePlayAudio = useCallback(() => {
     const a = audioPlayerRef.current;
     if (a && audioUrl) {
-      if (a.paused) {
-        a.play().catch(() => showError("Reprodução automática bloqueada."));
-      } else {
+      if (isPlayingNarration) {
         a.pause();
+      } else {
+        a.play().catch(() => showError("Reprodução automática bloqueada."));
       }
     }
-  }, [audioUrl]);
+  }, [audioUrl, isPlayingNarration]);
 
   const handleDownloadPDF = useCallback(async () => {
     if (!readingDate || drawnCards.length === 0 || !interpretationText) {
@@ -230,9 +266,6 @@ const ReadingArea: React.FC = () => {
     document.body.removeChild(link);
     showSuccess("Download do áudio iniciado!");
   }, [audioUrl, personalInfo, readingDate]);
-
-  // ----- Typewriter Effect (REMOVIDO) ------------------------------------
-  // Removido o useEffect que controlava a digitação.
 
   // ----- render ----------------------------------------------------------
 
@@ -418,7 +451,7 @@ const ReadingArea: React.FC = () => {
               ) : (
                 <>
                   <Volume2 className="w-4 h-4 mr-2" />
-                  {audioPlayerRef.current && !audioPlayerRef.current.paused
+                  {isPlayingNarration
                     ? "Pausar Áudio"
                     : "Ouvir Interpretação"}
                 </>
