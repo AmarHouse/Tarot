@@ -145,7 +145,7 @@ export async function fetchAstrologicalData(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Alterado para Bearer
+      "x-api-key": ASTRO_API_KEY, // CORRIGIDO: Usando x-api-key
     },
     body: JSON.stringify(geoPayload),
   });
@@ -195,7 +195,7 @@ export async function fetchAstrologicalData(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Alterado para Bearer
+      "x-api-key": ASTRO_API_KEY, // CORRIGIDO: Usando x-api-key
     },
     body: JSON.stringify(astroPayload),
   });
