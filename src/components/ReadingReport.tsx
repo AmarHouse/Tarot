@@ -62,7 +62,7 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
       )}
 
       <h2 className="text-2xl font-bold mb-4 text-gray-800">As Cartas Reveladas</h2>
-      <div className="flex justify-around space-x-4 mb-8">
+      <div className="flex justify-around space-x-4 mb-8" style={{ pageBreakInside: 'avoid' }}>
         {drawnCards.map((card, index) => (
           <div key={card.id} className="w-1/3 flex flex-col items-center text-center">
             <h3 className="text-lg font-medium mb-2 text-gray-700">{positions[index]}</h3>
@@ -78,20 +78,21 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
         ))}
       </div>
 
-      <h2 className="text-2xl font-bold mb-4 text-gray-800 border-t pt-4">A Mensagem do Oráculo</h2>
+      <h2 className="text-2xl font-bold mb-4 text-gray-800 border-t pt-4" style={{ pageBreakAfter: 'avoid' }}>A Mensagem do Oráculo</h2>
       <div className="prose max-w-none">
         {paragraphs.map((p, index) => (
           <p 
             key={index} 
             className="whitespace-pre-wrap leading-relaxed text-gray-800 mb-4"
-            style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }} // Tentativa de evitar quebra interna
+            // Aplicando estilos CSS nativos para controle de quebra de página
+            style={{ pageBreakInside: 'avoid', breakInside: 'avoid', orphans: 4, widows: 4 }} 
           >
             {p}
           </p>
         ))}
       </div>
       
-      <div className="mt-10 text-center text-xs text-gray-500 border-t pt-4">
+      <div className="mt-10 text-center text-xs text-gray-500 border-t pt-4" style={{ pageBreakBefore: 'avoid' }}>
         <p>Relatório gerado pelo Oráculo de Tarô Digital com IA.</p>
       </div>
     </div>
