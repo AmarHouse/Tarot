@@ -238,6 +238,9 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
   return data.choices?.[0]?.message?.content || "Não foi possível gerar a interpretação. Tente novamente.";
 }
 
+// O prompt de narração que será enviado à API de Áudio
+const NARRATION_PROMPT = "Você é um motor de narração para português brasileiro. Sua função é ler o texto fornecido em voz alta. Não adicione comentários, introduções ou conclusões. Apenas narre o conteúdo como um oráculo de tarô. O texto a ser lido é: ";
+
 /**
  * Busca o Blob MP3 para um único parágrafo.
  * @param text O texto do parágrafo.
@@ -251,11 +254,14 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
     throw new Error("O texto do parágrafo está vazio.");
   }
 
-  const voice = "nova"; // Revertido para a voz feminina 'nova'
+  // Concatena o prompt de narração com o texto do parágrafo
+  const fullAudioPrompt = NARRATION_PROMPT + cleanedText;
+
+  const voice = "nova"; // Voz feminina
   const speed = 0.9;
-  const encodedText = encodeURIComponent(cleanedText);
+  const encodedText = encodeURIComponent(fullAudioPrompt);
   
-  // A API de áudio já está configurada para pt-BR
+  // A URL agora envia o prompt completo (instrução + texto)
   const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR`;
 
   const response = await fetch(url);
