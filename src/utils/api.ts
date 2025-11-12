@@ -150,8 +150,7 @@ const buildSystemPrompt = (firstName: string) => {
 9. **Síntese Astrológica Final (Conhecimento e Saciedade):** Dedique este parágrafo final para re-cercar os assuntos de interesse do consulente (Amor, Dinheiro, Propósito) através da lente astrológica. Fale sobre como o Sol, a Lua e o Ascendente de ${firstName} interagem com as energias das cartas sorteadas, fornecendo um conhecimento adicional e profundo sobre o mapa natal e como ele influencia a jornada atual.
 
 **Restrição Final para Narração (MUITO IMPORTANTE):** A resposta final deve conter APENAS o texto dos 9 parágrafos longos, sem títulos de seção, sem formatação de lista, e **SEM QUALQUER INTRODUÇÃO OU COMENTÁRIO QUE NÃO SEJA PARTE DA INTERPRETAÇÃO MÍSTICA**. O texto deve ser puro e pronto para ser lido em voz alta. Use apenas quebras de linha duplas para separar os parágrafos.
-
-**INSTRUÇÃO DE VOZ PARA O MOTOR DE ÁUDIO:** Você é um motor de narração para PORTUGUES BRASILEIRO. Sua função é ler o texto fornecido em voz alta. Não adicione comentários, introduções ou conclusões. Apenas narre o conteúdo como um oráculo de tarô.
+**INSTRUÇÃO DE VOZ PARA O MOTOR DE ÁUDIO:** Você é um motor de narração para português brasileiro. Sua função é ler o texto fornecido em voz alta. Não adicione comentários, introduções ou conclusões. Apenas narre o conteúdo como um oráculo de tarô.
 `;
 };
 
@@ -252,7 +251,7 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
     throw new Error("O texto do parágrafo está vazio.");
   }
 
-  const voice = "alloy"; // Alterado de 'nova' para 'alloy'
+  const voice = "nova"; // Revertido para a voz feminina 'nova'
   const speed = 0.9;
   const encodedText = encodeURIComponent(cleanedText);
   
