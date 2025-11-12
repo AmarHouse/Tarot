@@ -145,7 +145,7 @@ export async function fetchAstrologicalData(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-api-key": ASTRO_API_KEY, // CORRIGIDO: Usando x-api-key
+      "x-api-key": ASTRO_API_KEY, // Usando x-api-key
     },
     body: JSON.stringify(geoPayload),
   });
@@ -173,6 +173,9 @@ export async function fetchAstrologicalData(
   
   console.log(`Geocodificação bem-sucedida para ${birthPlace}: Lat ${lat}, Lon ${lon}, TZone ${tzone}`);
 
+  // ADICIONANDO ATRASO PARA EVITAR RATE LIMIT POR SEGUNDO
+  await new Promise(resolve => setTimeout(resolve, 1000));
+
   // 2. Cálculo Astrológico: Usar os dados geográficos para obter os planetas
   const astroPayload = {
     year,
@@ -195,7 +198,7 @@ export async function fetchAstrologicalData(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-api-key": ASTRO_API_KEY, // CORRIGIDO: Usando x-api-key
+      "x-api-key": ASTRO_API_KEY, // Usando x-api-key
     },
     body: JSON.stringify(astroPayload),
   });
