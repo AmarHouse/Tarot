@@ -368,7 +368,7 @@ const ReadingArea: React.FC = () => {
           <img 
             src={ORACLE_IMAGE_URL} 
             alt="Oráculo" 
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg oracle-pulse-animation"
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg oracle-pulse-animation"
           />
 
           <h3 className="text-xl sm:text-2xl font-serif font-bold mb-3 text-primary border-b border-primary/50 pb-2 text-center">
