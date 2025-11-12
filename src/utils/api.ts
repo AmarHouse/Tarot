@@ -141,7 +141,7 @@ const buildSystemPrompt = (firstName: string) => {
 
 1. **Abertura e Sintonia:** Inicie com uma saudação mística e estabeleça a intenção da leitura (autodescoberta, clareza de caminho). Use o nome do consulente (${firstName}) e mencione a importância da respiração e do foco na pergunta central. O texto deve começar imediatamente com a narração, sem frases como "Aqui está sua leitura" ou "Como um oráculo, eu digo".
 2. **A Lente do Passado (Raiz e Padrões):** Analise a 1ª carta (Passado) com profundidade simbólica e psicológica. Integre-a com o Ascendente (Ação) e o Sol (Vontade). Descreva a origem da energia atual, padrões repetitivos, lições não resolvidas ou a fundação que levou ao dilema presente, sempre se dirigindo a ${firstName}.
-3. **O Coração do Presente (Dilema e Desafio):** Analise a 2ª carta (Presente) com profundidade simbólica e psicológica. Integre-a com a Lua (Emoções/Inconsciente). Descreva o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato, mantendo o tom pessoal.
+3. **O Coração do Presente (Dilema e Desafio):** Analise a 2ª carta (Presente) com profundidade simbólica e psicológica. Integre-la com a Lua (Emoções/Inconsciente). Descreva o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato, mantendo o tom pessoal.
 4. **Análise do Amor e Relacionamentos:** Interprete a dinâmica das três cartas e do mapa astral (especialmente Vênus e Lua) para fornecer insights específicos sobre a vida afetiva, relacionamentos atuais ou a busca por um parceiro. Use o nome do consulente.
 5. **Análise de Dinheiro e Prosperidade:** Interprete a dinâmica das três cartas e do mapa astral (especialmente Júpiter e a Casa 2) para fornecer insights específicos sobre a vida material, finanças, carreira e potencial de prosperidade. Use o nome do consulente.
 6. **O Vislumbre do Futuro (Direção e Autonomia):** Analise a 3ª carta (Futuro) como uma tendência emergente. Conecte as três cartas em uma síntese narrativa, mostrando a progressão energética e a trajetória de aprendizado.
@@ -260,8 +260,8 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
   const speed = 0.9;
   const encodedText = encodeURIComponent(fullAudioPrompt);
   
-  // A URL agora envia o prompt completo (instrução + texto)
-  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR`;
+  // Adicionando o token na URL para tentar resolver o erro 402
+  const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR&token=${POLLINATIONS_API_KEY}`;
 
   const response = await fetch(url);
 
