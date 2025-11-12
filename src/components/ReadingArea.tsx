@@ -279,7 +279,7 @@ const ReadingArea: React.FC = () => {
           <img
             src={ORACLE_IMAGE_URL}
             alt="Oráculo"
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-6 border-4 border-primary shadow-xl animate-pulse"
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-6 border-4 border-primary shadow-xl oracle-pulse-animation"
           />
 
           {/* Animação de Embaralhamento 3D */}

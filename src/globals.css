@@ -93,6 +93,18 @@
   100% { background-position: 0% 50%; }
 }
 
+/* Animação de Pulsação do Oráculo */
+@keyframes oracle-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px 5px hsl(var(--primary));
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -176,4 +188,9 @@
 }
 .transform-style-3d {
   transform-style: preserve-3d;
+}
+
+/* Classe para aplicar a nova animação */
+.oracle-pulse-animation {
+  animation: oracle-pulse 2s ease-in-out infinite;
 }
