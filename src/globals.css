@@ -154,14 +154,18 @@
 
 /* Animação de Embaralhamento (Movimento Caótico com Profundidade) */
 @keyframes shuffling-movement {
-  0% { transform: translate(0px, 0px) rotate(0deg) translateZ(0px); }
-  25% { transform: translate(-20px, 10px) rotate(-10deg) translateZ(50px); }
-  50% { transform: translate(15px, -15px) rotate(8deg) translateZ(0px); }
-  75% { transform: translate(-10px, 20px) rotate(-5deg) translateZ(50px); }
-  100% { transform: translate(0px, 0px) rotate(0deg) translateZ(0px); }
+  from {
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate));
+  }
+  to {
+    transform: translate(calc(var(--tw-translate-x) - 20px), calc(var(--tw-translate-y) - 40px)) rotate(calc(var(--tw-rotate) - 15deg)) scale(1.1);
+  }
 }
 
 .shuffling-animation {
-  animation: shuffling-movement 2s ease-in-out infinite alternate; /* Movimento mais lento e alternado */
+  animation-name: shuffling-movement;
+  animation-duration: 2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
   transform-origin: center;
 }

@@ -284,19 +284,30 @@ const ReadingArea: React.FC = () => {
 
           {/* Animação de Embaralhamento Restaurada */}
           <div className="flex justify-center items-center h-56 sm:h-64 my-8 relative">
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="absolute w-[120px] h-[180px] sm:w-[150px] sm:h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50 shuffling-animation"
-                style={{
-                  transform: `translate(${i * 2 - 4}px, ${i * 2 - 4}px) rotate(${i * 1 - 2}deg)`,
-                  zIndex: 5 - i,
-                  animationDelay: `${i * 0.1}s`,
-                  backgroundImage: `url(${cardBackImage})`,
-                  backgroundSize: "cover",
-                }}
-              />
-            ))}
+            {[...Array(5)].map((_, i) => {
+              const initialTransformX = i * 2 - 4;
+              const initialTransformY = i * 2 - 4;
+              const initialRotate = i * 1 - 2;
+
+              const style = {
+                '--tw-translate-x': `${initialTransformX}px`,
+                '--tw-translate-y': `${initialTransformY}px`,
+                '--tw-rotate': `${initialRotate}deg`,
+                zIndex: 5 - i,
+                animationDelay: `${i * -0.4}s`,
+                animationDirection: i % 2 === 0 ? 'alternate' : 'alternate-reverse',
+                backgroundImage: `url(${cardBackImage})`,
+                backgroundSize: "cover",
+              } as React.CSSProperties;
+
+              return (
+                <div
+                  key={i}
+                  className="absolute w-[120px] h-[180px] sm:w-[150px] sm:h-[225px] bg-primary rounded-lg shadow-2xl border-2 border-primary/50 shuffling-animation"
+                  style={style}
+                />
+              );
+            })}
           </div>
 
           <Button
