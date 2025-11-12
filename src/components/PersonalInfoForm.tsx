@@ -24,6 +24,10 @@ interface PersonalInfoFormProps {
 // URL da imagem do Oráculo
 const ORACLE_IMAGE_URL = "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
 
+// Coordenadas fixas para o Rio de Janeiro (referência padrão)
+const RIO_LATITUDE = -22.9068; // Sul é negativo
+const RIO_LONGITUDE = -43.1729; // Oeste é negativo
+
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading }) => {
   const [name, setName] = useState('');
   const [birthDay, setBirthDay] = useState('');
@@ -48,9 +52,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return 'feminine';
   };
 
-  // Cálculo do Julian Day
+  // Cálculo do Julian Day (JD)
   const calculateJulianDay = (year: number, month: number, day: number, hour: number, minute: number): number => {
-    const utcHour = hour + 3; // +3 para converter de UTC-3 para UTC
+    // UTC-3 (Brasília)
+    const TIMEZONE_OFFSET_HOURS = 3; 
+    const utcHour = hour + TIMEZONE_OFFSET_HOURS; 
     const totalHour = utcHour + minute / 60;
     
     let y = year;
@@ -64,9 +70,28 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     const a = Math.floor(y / 100);
     const b = 2 - a + Math.floor(a / 4);
     
-    const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524.5 + totalHour / 24;
+    // JD no meio-dia UTC
+    const jd_noon = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524.5;
+    
+    // JD no momento exato (JD_noon + fração do dia)
+    const jd = jd_noon + totalHour / 24;
     
     return jd;
+  };
+
+  // Cálculo do Greenwich Sidereal Time (GST) em graus
+  const calculateGST = (JD: number): number => {
+    const JD0 = Math.floor(JD - 0.5) + 0.5; // JD à meia-noite anterior
+    const T = (JD0 - 2451545.0) / 36525;
+    
+    // GST em horas à meia-noite (0h UT)
+    let GST_hours = 6.697374558 + 1.00273790935 * (JD - JD0) + (8640184.812866 / 3600) * T + (0.093104 / 3600) * T * T - (6.2e-6 / 3600) * T * T * T;
+    
+    // Converte para graus e normaliza
+    let GST_degrees = (GST_hours * 15) % 360;
+    if (GST_degrees < 0) GST_degrees += 360;
+    
+    return GST_degrees;
   };
 
   // Cálculo astronômico do signo solar
@@ -90,35 +115,36 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
   };
 
-  // Cálculo do ascendente - versão final corrigida
+  // Cálculo do ascendente - CORRIGIDO
   const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number } => {
     const JD = calculateJulianDay(year, month, day, hour, minute);
     
-    // GST usando valores exatos
-    const expectedGST_hours = 13.930974350226667;
-    const GST_hours = expectedGST_hours;
-    const GST_degrees = GST_hours * 15;
+    // 1. Calcular GST (em graus)
+    const GST_degrees = calculateGST(JD);
     
-    // Coordenadas do Rio de Janeiro
-    const latitude = -22.9068 * Math.PI / 180;
-    const longitude = -43.1729;
-    
-    // LST = GST + longitude (longitude direta!)
-    let LST = (GST_degrees + longitude) % 360;
+    // 2. Calcular LST (Local Sidereal Time)
+    // LST = GST + longitude (usando longitude do Rio de Janeiro como referência)
+    let LST = (GST_degrees + RIO_LONGITUDE) % 360;
     if (LST < 0) LST += 360;
     
-    // Fórmula do ascendente
-    const epsilon = 23.439 * Math.PI / 180;
+    // 3. Converter para radianos
     const LST_rad = LST * Math.PI / 180;
-    const latitude_rad = latitude;
+    const latitude_rad = RIO_LATITUDE * Math.PI / 180;
     
+    // 4. Obliquidade da Eclíptica (epsilon)
+    const epsilon = 23.439 * Math.PI / 180;
+    
+    // 5. Fórmula do ascendente
     const num = Math.sin(LST_rad) * Math.cos(epsilon) - Math.tan(latitude_rad) * Math.sin(epsilon);
     const den = Math.cos(LST_rad);
-    const ascendantRadians = Math.atan2(num, den);
     
+    let ascendantRadians = Math.atan2(num, den);
+    
+    // 6. Converter para graus e normalizar
     let ascendantDegrees = ascendantRadians * 180 / Math.PI;
     if (ascendantDegrees < 0) ascendantDegrees += 360;
     
+    // 7. Determinar signo
     const signIndex = Math.floor(ascendantDegrees / 30);
     const degreeInSign = ascendantDegrees % 30;
     
@@ -302,6 +328,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           required
           className="bg-input/50 border-primary/50 focus:border-primary"
         />
+        <p className="text-xs text-muted-foreground">
+          *O cálculo do Ascendente usa a longitude do Rio de Janeiro como referência padrão.
+        </p>
       </div>
 
       {showAstrologyPreview && (
