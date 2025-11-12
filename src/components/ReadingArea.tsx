@@ -12,7 +12,7 @@ import { showSuccess, showError } from "@/utils/toast";
 
 import TarotCard from "./TarotCard";
 import PersonalInfoForm from "./PersonalInfoForm";
-import ReadingReport from "./ReadingReport";
+import ReadingReport from "./ReadingReport"; // Corrigido de "./I"
 
 import { Button } from "@/components/ui/button";
 import { Loader2, Volume2, Download, Music } from "lucide-react";
@@ -359,8 +359,8 @@ const ReadingArea: React.FC = () => {
       {/* Interpretation */}
       {(displayedText.length > 0 || isComplete) && (
         <div className="mt-8 p-4 sm:p-8 bg-card border border-primary/30 rounded-xl shadow-2xl">
-          <h3 className="text-xl sm:text-2xl font-serif font-bold mb-3 text-primary border-b border-primary/50 pb-2">
-            A Mensagem do Oráculo:
+          <h3 className="text-xl sm:text-2xl font-serif font-bold mb-3 text-primary border-b border-primary/50 pb-2 text-center">
+            A Mensagem do Oráculo
           </h3>
           <p className="interpretation whitespace-pre-wrap text-card-foreground leading-relaxed min-h-16 text-base sm:text-lg">
             {displayedText}
