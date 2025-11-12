@@ -252,7 +252,7 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
     throw new Error("O texto do parágrafo está vazio.");
   }
 
-  const voice = "nova";
+  const voice = "alloy"; // Alterado de 'nova' para 'alloy'
   const speed = 0.9;
   const encodedText = encodeURIComponent(cleanedText);
   
