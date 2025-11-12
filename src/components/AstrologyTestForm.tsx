@@ -21,14 +21,22 @@ const AstrologyTestForm: React.FC = () => {
   const handleTest = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // 1. Validação de campos vazios (strings)
+    if (!birthDay || !birthMonth || !birthYear || !birthHour || !birthMinute || !birthPlace) {
+        showError("Preencha todos os campos de nascimento.");
+        return;
+    }
+    
+    // 2. Conversão para números
     const day = parseInt(birthDay);
     const month = parseInt(birthMonth);
     const year = parseInt(birthYear);
     const hour = parseInt(birthHour);
     const minute = parseInt(birthMinute);
 
-    if (!day || !month || !year || !hour || !minute || !birthPlace) {
-        showError("Preencha todos os campos de nascimento.");
+    // 3. Validação de números válidos (evita NaN)
+    if (isNaN(day) || isNaN(month) || isNaN(year) || isNaN(hour) || isNaN(minute)) {
+        showError("Valores de data/hora inválidos.");
         return;
     }
 
