@@ -196,7 +196,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           alt="Oráculo" 
           className="w-20 h-20 rounded-full object-cover mx-auto mb-4 border-4 border-primary shadow-lg"
         />
-        <h3 className="text-2xl font-serif font-bold text-primary mb-2">Sintonize Seu Mapa Astral</h3>
+        <h3 className="text-2xl font-serif font-bold text-primary mb-2">Tarô</h3>
         <p className="text-sm text-muted-foreground">
           Para uma leitura oracular de profundidade, precisamos de suas coordenadas de nascimento.
         </p>
