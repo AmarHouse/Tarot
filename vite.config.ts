@@ -15,6 +15,6 @@ export default defineConfig(() => ({
     },
   },
   optimizeDeps: {
-    include: ["lamejs"], // Adicionando lamejs aos deps a serem otimizados
+    // include: ["lamejs"], // Removido
   },
 }));

@@ -1,32 +1,8 @@
-// Importa a biblioteca lamejs
-import * as Lamejs from 'lamejs';
+// A biblioteca lamejs agora é carregada globalmente via tag <script> no index.html
+// Não é mais necessário importá-la aqui.
 
-// WORKAROUND PARA LAMEJS: A biblioteca espera que certas classes internas
-// estejam disponíveis no escopo global (window). Nós as configuramos aqui
-// antes de usar qualquer função da biblioteca.
-if (typeof window !== 'undefined') {
-    // @ts-ignore
-    if (typeof window.MPEGMode === 'undefined') {
-        // @ts-ignore
-        window.MPEGMode = { STEREO: 3, MONO: 1 };
-    }
-    // @ts-ignore
-    if (typeof window.Lame === 'undefined') {
-        // @ts-ignore
-        window.Lame = Lamejs;
-    }
-    // @ts-ignore
-    if (typeof window.BitStream === 'undefined' && Lamejs.BitStream) {
-        // @ts-ignore
-        window.BitStream = Lamejs.BitStream;
-    }
-    // @ts-ignore
-    if (typeof window.QuantizePVT === 'undefined' && Lamejs.QuantizePVT) {
-        // @ts-ignore
-        window.QuantizePVT = Lamejs.QuantizePVT;
-    }
-}
-
+// Declara a variável global para que o TypeScript a reconheça.
+declare const lamejs: any;
 
 // Define a pausa padrão entre parágrafos (em segundos)
 const PAUSE_DURATION_SECONDS = 1.5; 
@@ -51,7 +27,8 @@ function decodeAudioBlob(audioBlob: Blob): Promise<AudioBuffer> {
  * @returns O Blob MP3.
  */
 function encodeToMp3(audioBuffer: AudioBuffer): Blob {
-  const Mp3Encoder = Lamejs.Mp3Encoder;
+  // Usa o objeto lamejs global fornecido pelo script CDN.
+  const Mp3Encoder = lamejs.Mp3Encoder;
   
   const numberOfChannels = audioBuffer.numberOfChannels;
   const sampleRate = audioBuffer.sampleRate;
