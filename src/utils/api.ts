@@ -149,9 +149,9 @@ const buildSystemPrompt = (firstName: string) => {
 8. **Encerramento e Ancoragem:** Conclua retomando a intenção inicial e sintetizando o aprendizado obtido. Estimule o consulente a revisitar as cartas e a anotar percepções. Finalize com uma frase de síntese oracular poderosa e memorável.
 9. **Síntese Astrológica Final (Conhecimento e Saciedade):** Dedique este parágrafo final para re-cercar os assuntos de interesse do consulente (Amor, Dinheiro, Propósito) através da lente astrológica. Fale sobre como o Sol, a Lua e o Ascendente de ${firstName} interagem com as energias das cartas sorteadas, fornecendo um conhecimento adicional e profundo sobre o mapa natal e como ele influencia a jornada atual.
 
-**Restrição Final para Narração:** A resposta final deve conter APENAS o texto dos 9 parágrafos longos, sem títulos de seção, sem formatação de lista, e sem qualquer introdução ou comentário que não seja parte da interpretação mística. O texto deve ser puro e pronto para ser lido em voz alta. Use apenas quebras de linha duplas para separar os parágrafos.
+**Restrição Final para Narração (MUITO IMPORTANTE):** A resposta final deve conter APENAS o texto dos 9 parágrafos longos, sem títulos de seção, sem formatação de lista, e **SEM QUALQUER INTRODUÇÃO OU COMENTÁRIO QUE NÃO SEJA PARTE DA INTERPRETAÇÃO MÍSTICA**. O texto deve ser puro e pronto para ser lido em voz alta. Use apenas quebras de linha duplas para separar os parágrafos.
 
-**INSTRUÇÃO DE VOZ:** Você é um motor de narração para português brasileiro. Sua função é ler o texto fornecido em voz alta. Não adicione comentários, introduções ou conclusões. Apenas narre o conteúdo como um oráculo de tarôt.
+**INSTRUÇÃO DE VOZ PARA O MOTOR DE ÁUDIO:** Você é um motor de narração para PORTUGUES BRASILEIRO. Sua função é ler o texto fornecido em voz alta. Não adicione comentários, introduções ou conclusões. Apenas narre o conteúdo como um oráculo de tarô.
 `;
 };
 
@@ -245,6 +245,7 @@ export async function generateInterpretation(cards: Card[], personalInfo: Person
  * @returns Uma Promise que resolve para o Blob MP3.
  */
 async function fetchAudioBlob(text: string): Promise<Blob> {
+  // Remove formatação Markdown (**) e espaços em branco
   const cleanedText = text.replace(/\*\*/g, '').trim();
   
   if (cleanedText.length === 0) {
@@ -255,6 +256,7 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
   const speed = 0.9;
   const encodedText = encodeURIComponent(cleanedText);
   
+  // A API de áudio já está configurada para pt-BR
   const url = `${AUDIO_API_BASE_URL}${encodedText}?model=openai-audio&voice=${voice}&speed=${speed}&language=pt-BR`;
 
   const response = await fetch(url);
