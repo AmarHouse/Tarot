@@ -348,9 +348,9 @@ const ReadingArea: React.FC = () => {
 
       {/* AI thinking banner */}
       {isWaitingForAI && (
-        <div className="text-center my-6 p-6 bg-secondary border border-primary/50 rounded-xl shadow-2xl">
-          <Loader2 className="w-10 h-10 sm:w-12 sm:h-12 animate-spin inline-block mr-4 text-primary" />
-          <span className="text-lg sm:text-2xl font-serif font-bold text-secondary-foreground">
+        <div className="text-center my-6 p-4 bg-secondary border border-primary/50 rounded-xl shadow-2xl">
+          <Loader2 className="w-8 h-8 animate-spin inline-block mr-3 text-primary" />
+          <span className="text-base sm:text-xl font-serif font-bold text-secondary-foreground">
             O Oráculo está tecendo a tapeçaria do seu destino...
           </span>
         </div>
