@@ -145,7 +145,7 @@ export async function fetchAstrologicalData(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-api-key": ASTRO_API_KEY, // Usando x-api-key para este endpoint
+      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Alterado para Bearer
     },
     body: JSON.stringify(geoPayload),
   });
@@ -195,9 +195,7 @@ export async function fetchAstrologicalData(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      // O endpoint /western/planets usa 'x-api-key' ou 'Authorization: Bearer'. 
-      // Vamos usar 'x-api-key' para consistência com o endpoint geo, se funcionar.
-      "x-api-key": ASTRO_API_KEY, 
+      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Alterado para Bearer
     },
     body: JSON.stringify(astroPayload),
   });
