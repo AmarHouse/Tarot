@@ -440,8 +440,8 @@ const ReadingArea: React.FC = () => {
         </div>
       )}
       
-      {/* Reset Button */}
-      {isComplete && (
+      {/* Reset Button (REMOVIDO) */}
+      {/* {isComplete && (
         <div className="text-center mt-8">
             <Button 
                 onClick={resetReading} 
@@ -452,7 +452,7 @@ const ReadingArea: React.FC = () => {
                 Fazer Nova Leitura
             </Button>
         </div>
-      )}
+      )} */}
 
 
       {/* Instruction when cards are drawn but not revealed */}
