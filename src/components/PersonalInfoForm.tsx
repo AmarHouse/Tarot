@@ -203,11 +203,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="name" className="text-primary">Nome Completo</Label>
+        <Label htmlFor="name" className="text-primary">Seu Nome</Label>
         <Input
           id="name"
           type="text"
-          placeholder="Seu nome completo"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -225,7 +224,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               type="number"
               min="1"
               max="31"
-              placeholder="20"
               value={birthDay}
               onChange={(e) => setBirthDay(e.target.value)}
               className="text-center bg-input/50 border-primary/50"
@@ -239,7 +237,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               type="number"
               min="1"
               max="12"
-              placeholder="01"
               value={birthMonth}
               onChange={(e) => setBirthMonth(e.target.value)}
               className="text-center bg-input/50 border-primary/50"
@@ -253,7 +250,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               type="number"
               min="1900"
               max={new Date().getFullYear()}
-              placeholder="1971"
               value={birthYear}
               onChange={(e) => setBirthYear(e.target.value)}
               className="text-center bg-input/50 border-primary/50"
@@ -273,7 +269,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               type="number"
               min="0"
               max="23"
-              placeholder="03"
               value={birthHour}
               onChange={(e) => setBirthHour(e.target.value)}
               className="text-center bg-input/50 border-primary/50"
@@ -287,7 +282,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
               type="number"
               min="0"
               max="59"
-              placeholder="00"
               value={birthMinute}
               onChange={(e) => setBirthMinute(e.target.value)}
               className="text-center bg-input/50 border-primary/50"
@@ -303,7 +297,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         <Input
           id="birthPlace"
           type="text"
-          placeholder="Ex: Rio de Janeiro, RJ"
           value={birthPlace}
           onChange={(e) => setBirthPlace(e.target.value)}
           required
