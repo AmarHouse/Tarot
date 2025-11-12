@@ -28,9 +28,9 @@ export interface PersonalInfo {
   birthMinute: number;
   birthPlace: string;
   gender: "masculine" | "feminine";
-  zodiacSign: string;
-  moonSign: string;
-  ascendant: string;
+  zodiacSign: string; // Agora apenas o nome do signo
+  moonSign: string; // Agora apenas o nome do signo
+  ascendant: string; // Agora apenas o nome do signo
 }
 
 type AppState =

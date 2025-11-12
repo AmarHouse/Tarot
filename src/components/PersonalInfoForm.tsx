@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Info } from 'lucide-react'; // Mantendo a importação caso seja necessário, mas não será usado
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface PersonalInfo {
   name: string;
@@ -11,9 +11,9 @@ interface PersonalInfo {
   birthMinute: number;
   birthPlace: string;
   gender: 'masculine' | 'feminine';
-  zodiacSign: string;
-  moonSign: string;
-  ascendant: string;
+  zodiacSign: string; // Signo Solar
+  moonSign: string; // Signo Lunar (inserido pelo usuário)
+  ascendant: string; // Ascendente (inserido pelo usuário)
 }
 
 interface PersonalInfoFormProps {
@@ -24,9 +24,28 @@ interface PersonalInfoFormProps {
 // URL da imagem do Oráculo
 const ORACLE_IMAGE_URL = "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
 
-// Coordenadas fixas para o Rio de Janeiro (referência padrão)
-const RIO_LATITUDE = -22.9068; // Sul é negativo
-const RIO_LONGITUDE = -43.1729; // Oeste é negativo
+const ASTRO_SIGNS = [
+  'Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 
+  'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'
+];
+
+// Função simplificada para calcular o Signo Solar (Zodiac Sign)
+const calculateSunSign = (day: number, month: number): string => {
+  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Áries';
+  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Touro';
+  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'Gêmeos';
+  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'Câncer';
+  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'Leão';
+  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'Virgem';
+  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'Libra';
+  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'Escorpião';
+  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'Sagitário';
+  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'Capricórnio';
+  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'Aquário';
+  if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) return 'Peixes';
+  return 'Desconhecido';
+};
+
 
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading }) => {
   const [name, setName] = useState('');
@@ -36,8 +55,13 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const [birthHour, setBirthHour] = useState('');
   const [birthMinute, setBirthMinute] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
+  
+  // Novos estados para Lua e Ascendente
+  const [moonSign, setMoonSign] = useState('');
+  const [ascendant, setAscendant] = useState('');
 
-  // Dedução de gênero pelo nome
+
+  // Dedução de gênero pelo nome (mantida)
   const deduceGender = (name: string): 'masculine' | 'feminine' => {
     const lowerName = name.toLowerCase();
     const feminineEndings = ['a', 'ana', 'ina', 'lia', 'nia', 'cia', 'dra', 'ela', 'helen', 'rita', 'alice', 'maria', 'ana', 'elena', 'beatriz', 'cristina', 'denise', 'fernanda', 'gabriela', 'helena', 'isabel', 'joana', 'katia', 'lucia', 'monica', 'nadia', 'olivia', 'patricia', 'quira', 'rosana', 'sandra', 'tatiana', 'ursula', 'valeria', 'wanda', 'xuxa', 'yara', 'zilda'];
@@ -52,166 +76,45 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     return 'feminine';
   };
 
-  // Cálculo do Julian Day (JD)
-  const calculateJulianDay = (year: number, month: number, day: number, hour: number, minute: number): number => {
-    // UTC-3 (Brasília)
-    const TIMEZONE_OFFSET_HOURS = 3; 
-    const utcHour = hour + TIMEZONE_OFFSET_HOURS; 
-    const totalHour = utcHour + minute / 60;
-    
-    let y = year;
-    let m = month;
-    
-    if (m <= 2) {
-      y = year - 1;
-      m = month + 12;
-    }
-    
-    const a = Math.floor(y / 100);
-    const b = 2 - a + Math.floor(a / 4);
-    
-    // JD no meio-dia UTC
-    const jd_noon = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + b - 1524.5;
-    
-    // JD no momento exato (JD_noon + fração do dia)
-    const jd = jd_noon + totalHour / 24;
-    
-    return jd;
-  };
-
-  // Cálculo do Greenwich Sidereal Time (GST) em graus
-  const calculateGST = (JD: number): number => {
-    const JD0 = Math.floor(JD - 0.5) + 0.5; // JD à meia-noite anterior
-    const T = (JD0 - 2451545.0) / 36525;
-    
-    // GST em horas à meia-noite (0h UT)
-    let GST_hours = 6.697374558 + 1.00273790935 * (JD - JD0) + (8640184.812866 / 3600) * T + (0.093104 / 3600) * T * T - (6.2e-6 / 3600) * T * T * T;
-    
-    // Converte para graus e normaliza
-    let GST_degrees = (GST_hours * 15) % 360;
-    if (GST_degrees < 0) GST_degrees += 360;
-    
-    return GST_degrees;
-  };
-
-  // Cálculo astronômico do signo solar
-  const calculateSunSign = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number } => {
-    const JD = calculateJulianDay(year, month, day, hour, minute);
-    
-    const T = (JD - 2451545.0) / 36525;
-    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
-    const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
-    const M_rad = M * Math.PI / 180;
-    const lambda = L0 + 1.915 * Math.sin(M_rad) + 0.020 * Math.sin(2 * M_rad);
-    
-    let lambdaNorm = lambda % 360;
-    if (lambdaNorm < 0) lambdaNorm += 360;
-    
-    const signIndex = Math.floor(lambdaNorm / 30);
-    const degreeInSign = lambdaNorm % 30;
-    
-    const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
-    
-    return { sign: signs[signIndex], degree: Math.round(degreeInSign * 10) / 10 };
-  };
-
-  // Cálculo do ascendente - CORRIGIDO
-  const calculateAscendant = (day: number, month: number, year: number, hour: number, minute: number): { sign: string; degree: number } => {
-    const JD = calculateJulianDay(year, month, day, hour, minute);
-    
-    // 1. Calcular GST (em graus)
-    const GST_degrees = calculateGST(JD);
-    
-    // 2. Calcular LST (Local Sidereal Time)
-    // LST = GST + longitude (usando longitude do Rio de Janeiro como referência)
-    let LST = (GST_degrees + RIO_LONGITUDE) % 360;
-    if (LST < 0) LST += 360;
-    
-    // 3. Converter para radianos
-    const LST_rad = LST * Math.PI / 180;
-    const latitude_rad = RIO_LATITUDE * Math.PI / 180;
-    
-    // 4. Obliquidade da Eclíptica (epsilon)
-    const epsilon = 23.439 * Math.PI / 180;
-    
-    // 5. Fórmula do ascendente
-    const num = Math.sin(LST_rad) * Math.cos(epsilon) - Math.tan(latitude_rad) * Math.sin(epsilon);
-    const den = Math.cos(LST_rad);
-    
-    let ascendantRadians = Math.atan2(num, den);
-    
-    // 6. Converter para graus e normalizar
-    let ascendantDegrees = ascendantRadians * 180 / Math.PI;
-    if (ascendantDegrees < 0) ascendantDegrees += 360;
-    
-    // 7. Determinar signo
-    const signIndex = Math.floor(ascendantDegrees / 30);
-    const degreeInSign = ascendantDegrees % 30;
-    
-    const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
-    
-    return { 
-      sign: signs[signIndex], 
-      degree: Math.round(degreeInSign * 10) / 10
-    };
-  };
-
-  // Cálculo da Lua
-  const calculateMoonSign = (day: number, month: number, year: number, hour: number, minute: number): string => {
-    const JD = calculateJulianDay(year, month, day, hour, minute);
-    const T = (JD - 2451545.0) / 36525;
-    const L = 218.3164591 + 481267.88134236 * T - 0.0013268 * T * T + T * T * T / 538841 - T * T * T * T / 65194000;
-    let lunarLongitude = L % 360;
-    if (lunarLongitude < 0) lunarLongitude += 360;
-    
-    const signIndex = Math.floor(lunarLongitude / 30);
-    const signs = ['Áries', 'Touro', 'Gêmeos', 'Câncer', 'Leão', 'Virgem', 'Libra', 'Escorpião', 'Sagitário', 'Capricórnio', 'Aquário', 'Peixes'];
-    
-    return signs[signIndex];
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (name && birthDay && birthMonth && birthYear && birthHour && birthMinute && birthPlace) {
-      const day = parseInt(birthDay);
-      const month = parseInt(birthMonth);
-      const year = parseInt(birthYear);
-      const hour = parseInt(birthHour);
-      const minute = parseInt(birthMinute);
+    
+    const day = parseInt(birthDay);
+    const month = parseInt(birthMonth);
+    const year = parseInt(birthYear);
+    const hour = parseInt(birthHour);
+    const minute = parseInt(birthMinute);
+    
+    if (name && day >= 1 && day <= 31 && month >= 1 && month <= 12 && 
+        year >= 1900 && year <= new Date().getFullYear() &&
+        hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 &&
+        birthPlace && moonSign && ascendant) {
       
-      if (day >= 1 && day <= 31 && month >= 1 && month <= 12 && 
-          year >= 1900 && year <= new Date().getFullYear() &&
-          hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
-        
-        const birthDate = new Date(year, month - 1, day, hour, minute);
-        const gender = deduceGender(name);
-        const sunSign = calculateSunSign(day, month, year, hour, minute);
-        const ascendant = calculateAscendant(day, month, year, hour, minute);
-        const moonSign = calculateMoonSign(day, month, year, hour, minute);
-        
-        onSubmit({ 
-          name, 
-          birthDate, 
-          birthHour: hour,
-          birthMinute: minute,
-          birthPlace, 
-          gender, 
-          zodiacSign: `${sunSign.sign} ${sunSign.degree}°`,
-          ascendant: `${ascendant.sign} ${ascendant.degree}°`,
-          moonSign: moonSign
-        });
-      }
+      const birthDate = new Date(year, month - 1, day, hour, minute);
+      const gender = deduceGender(name);
+      const sunSign = calculateSunSign(day, month);
+      
+      onSubmit({ 
+        name, 
+        birthDate, 
+        birthHour: hour,
+        birthMinute: minute,
+        birthPlace, 
+        gender, 
+        zodiacSign: sunSign,
+        ascendant: ascendant,
+        moonSign: moonSign
+      });
     }
   };
 
-  const isFormValid = name && birthDay && birthMonth && birthYear && birthHour && birthMinute && birthPlace;
-  const day = parseInt(birthDay);
-  const month = parseInt(birthMonth);
-  const year = parseInt(birthYear);
-  const hour = parseInt(birthHour);
-  const minute = parseInt(birthMinute);
+  const isDateValid = parseInt(birthDay) >= 1 && parseInt(birthDay) <= 31 && 
+                      parseInt(birthMonth) >= 1 && parseInt(birthMonth) <= 12 && 
+                      parseInt(birthYear) >= 1900 && parseInt(birthYear) <= new Date().getFullYear();
   
-  const showAstrologyPreview = day >= 1 && day <= 31 && month >= 1 && month <= 12 && year >= 1900 && hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+  const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
+
+  const isFormValid = name && isDateValid && birthHour && birthMinute && birthPlace && moonSign && ascendant;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl max-w-md mx-auto">
@@ -328,22 +231,56 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           required
           className="bg-input/50 border-primary/50 focus:border-primary"
         />
-        <p className="text-xs text-muted-foreground">
-          *O cálculo do Ascendente usa a longitude do Rio de Janeiro como referência padrão.
-        </p>
+      </div>
+      
+      {/* Campos de entrada para Lua e Ascendente */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="moonSign" className="text-primary">Seu Signo Lunar</Label>
+          <Select value={moonSign} onValueChange={setMoonSign} required>
+            <SelectTrigger id="moonSign" className="bg-input/50 border-primary/50">
+              <SelectValue placeholder="Selecione a Lua" />
+            </SelectTrigger>
+            <SelectContent>
+              {ASTRO_SIGNS.map(sign => (
+                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            *Se não souber, use o signo solar.
+          </p>
+        </div>
+        
+        <div className="space-y-2">
+          <Label htmlFor="ascendant" className="text-primary">Seu Ascendente</Label>
+          <Select value={ascendant} onValueChange={setAscendant} required>
+            <SelectTrigger id="ascendant" className="bg-input/50 border-primary/50">
+              <SelectValue placeholder="Selecione o Ascendente" />
+            </SelectTrigger>
+            <SelectContent>
+              {ASTRO_SIGNS.map(sign => (
+                <SelectItem key={sign} value={sign}>{sign}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            *Se não souber, use o signo solar.
+          </p>
+        </div>
       </div>
 
-      {showAstrologyPreview && (
+      {isDateValid && (
         <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
           <p className="text-sm font-semibold text-primary">Pré-visualização Astrológica:</p>
           <p className="text-sm text-secondary-foreground">
-            <strong>Sol:</strong> {calculateSunSign(day, month, year, hour, minute).sign} {calculateSunSign(day, month, year, hour, minute).degree}°
+            <strong>Sol:</strong> {calculatedSunSign}
           </p>
           <p className="text-sm text-secondary-foreground">
-            <strong>Lua:</strong> {calculateMoonSign(day, month, year, hour, minute)}
+            <strong>Lua:</strong> {moonSign || 'Aguardando seleção...'}
           </p>
           <p className="text-sm text-secondary-foreground">
-            <strong>Ascendente:</strong> {calculateAscendant(day, month, year, hour, minute).sign} {calculateAscendant(day, month, year, hour, minute).degree}°
+            <strong>Ascendente:</strong> {ascendant || 'Aguardando seleção...'}
           </p>
         </div>
       )}
