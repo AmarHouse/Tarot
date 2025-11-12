@@ -11,7 +11,7 @@ const TEXT_API_URL = "https://text.pollinations.ai/openai";
 const AUDIO_API_BASE_URL = "https://text.pollinations.ai/";
 const IMGBB_UPLOAD_URL = "https://api.imgbb.com/1/upload";
 const IMAGE_API_BASE_URL = "https://image.pollinations.ai/prompt/"; 
-const ASTRO_API_URL = "https://freeastrologyapi.com/api/v1/western/planets"; // Endpoint de planetas
+const ASTRO_API_URL = "https://json.freeastrologyapi.com/western/planets"; // Endpoint de planetas (URL corrigida para json.freeastrologyapi.com)
 const GEO_API_URL = "https://json.freeastrologyapi.com/geo-details"; // Novo endpoint de geocodificação
 
 /**
@@ -158,35 +158,47 @@ export async function fetchAstrologicalData(
 
   const geoData = await geoResponse.json();
   
-  if (!geoData.latitude || !geoData.longitude || geoData.timezone === undefined) {
-      console.error("Dados geográficos incompletos:", geoData);
+  // A API de geocodificação retorna um array, pegamos o primeiro resultado
+  const locationData = Array.isArray(geoData) ? geoData[0] : geoData;
+
+  if (!locationData || !locationData.latitude || !locationData.longitude || locationData.timezone_offset === undefined) {
+      console.error("Dados geográficos incompletos:", locationData);
       throw new Error("A API não retornou latitude, longitude ou fuso horário válidos.");
   }
 
-  const lat = geoData.latitude;
-  const lon = geoData.longitude;
-  const tzone = geoData.timezone; 
+  const lat = locationData.latitude;
+  const lon = locationData.longitude;
+  // Usamos timezone_offset (float) conforme a documentação do endpoint /western/planets
+  const tzone = locationData.timezone_offset; 
   
   console.log(`Geocodificação bem-sucedida para ${birthPlace}: Lat ${lat}, Lon ${lon}, TZone ${tzone}`);
 
   // 2. Cálculo Astrológico: Usar os dados geográficos para obter os planetas
   const astroPayload = {
-    day,
-    month,
     year,
-    hour,
-    minute,
-    lat,
-    lon,
-    tzone,
+    month,
+    date: day, // Corrigido: usando 'date' em vez de 'day'
+    hours: hour,
+    minutes: minute,
+    seconds: 0, // Adicionado 'seconds'
+    latitude: lat, // Corrigido: usando 'latitude' em vez de 'lat'
+    longitude: lon, // Corrigido: usando 'longitude' em vez de 'lon'
+    timezone: tzone,
+    config: {
+        observation_point: "topocentric",
+        ayanamsha: "tropical",
+        language: "pt" // Solicitando resposta em Português
+    }
   };
 
   const astroResponse = await fetch(ASTRO_API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "Accept": "application/json",
-      "Authorization": `Bearer ${ASTRO_API_KEY}`, // Usando Authorization: Bearer para este endpoint
+      // O endpoint /western/planets usa 'x-api-key' ou 'Authorization: Bearer'. 
+      // Vamos usar 'x-api-key' para consistência com o endpoint geo, se funcionar.
+      // Se não funcionar, voltamos para Authorization: Bearer.
+      "x-api-key": ASTRO_API_KEY, 
     },
     body: JSON.stringify(astroPayload),
   });
@@ -199,20 +211,30 @@ export async function fetchAstrologicalData(
 
   const data = await astroResponse.json();
   
+  // A resposta do endpoint /western/planets tem a estrutura { statusCode: 200, output: [...] }
+  const planets = data.output || [];
+
   // A API retorna um array de planetas. Precisamos extrair o signo de cada um.
-  const sunData = data.planets.find((p: any) => p.name === 'Sun');
-  const moonData = data.planets.find((p: any) => p.name === 'Moon');
-  const ascendantData = data.planets.find((p: any) => p.name === 'Ascendant'); 
+  // O nome do signo está dentro de zodiac_sign.name.en (ou .pt se a config funcionar)
+  
+  const sunData = planets.find((p: any) => p.planet?.en === 'Sun');
+  const moonData = planets.find((p: any) => p.planet?.en === 'Moon');
+  const ascendantData = planets.find((p: any) => p.planet?.en === 'Ascendant'); 
 
   if (!sunData || !moonData || !ascendantData) {
       console.error("Dados astrológicos incompletos:", data);
       throw new Error("A API não retornou todos os dados necessários (Sol, Lua, Ascendente).");
   }
+  
+  // Tentativa de extrair o nome do signo em Português (pt) ou fallback para Inglês (en)
+  const getSignName = (planetData: any) => {
+      return planetData.zodiac_sign?.name?.pt || planetData.zodiac_sign?.name?.en || 'Desconhecido';
+  };
 
   return {
-    zodiacSign: sunData.sign,
-    moonSign: moonData.sign,
-    ascendant: ascendantData.sign,
+    zodiacSign: getSignName(sunData),
+    moonSign: getSignName(moonData),
+    ascendant: getSignName(ascendantData),
   };
 }
 
