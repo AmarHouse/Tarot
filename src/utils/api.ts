@@ -135,7 +135,7 @@ const buildSystemPrompt = (firstName: string) => {
 
 **Instruções de Tom e Estilo:**
 1. **Tom Pessoal e Emocional:** Fale diretamente com o consulente, usando o primeiro nome dele(a) (${firstName}) frequentemente. Seja ativo, presente e demonstre empatia e proximidade. A leitura deve ser longa, densa e despertar a intuição.
-2. **Estrutura da Resposta:** A interpretação deve ser dividida em 9 parágrafos longos e detalhados, separados por quebras de linha duplas, e deve ser inteiramente em PORTUGUÊS BRASILEIRO.
+2. **Estrutura da Resposta:** A interpretação deve ser dividida em 9 parágrafos longos e detalhados, separados por quebras de linha duplas, e deve ser **INTEIRAMENTE EM PORTUGUÊS DO BRASIL (PT-BR)**.
 
 **SEÇÕES OBRIGATÓRIAS (9 PARÁGRAFOS):**
 
@@ -184,12 +184,12 @@ As cartas sorteadas são:
 - Ascendente (Máscara/Ação): ${personalInfo.ascendant}
 
 **TAREFA ORACULAR:**
-Gere a interpretação seguindo rigorosamente a estrutura de 9 parágrafos longos e detalhados definida nas instruções do sistema. Integre a simbologia das cartas com os elementos do Mapa Astral para fornecer clareza, direção e autoconhecimento de excelência, com foco especial em Amor e Prosperidade.`;
+Gere a interpretação seguindo rigorosamente a estrutura de 9 parágrafos longos e detalhados definida nas instruções do sistema. **GARANTA QUE TODO O TEXTO ESTEJA EM PORTUGUÊS DO BRASIL (PT-BR)**. Integre a simbologia das cartas com os elementos do Mapa Astral para fornecer clareza, direção e autoconhecimento de excelência, com foco especial em Amor e Prosperidade.`;
   } else {
     userPrompt += `
 
 **TAREFA ORACULAR:**
-Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das cartas, mantendo o tom místico e inspirador e seguindo a estrutura de 9 parágrafos longos, incluindo as análises de Amor e Prosperidade.`;
+Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das cartas, mantendo o tom místico e inspirador e seguindo a estrutura de 9 parágrafos longos, incluindo as análises de Amor e Prosperidade. **GARANTA QUE TODO O TEXTO ESTEJA EM PORTUGUÊS DO BRASIL (PT-BR)**.`;
   }
 
   return userPrompt;
