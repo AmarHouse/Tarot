@@ -287,22 +287,42 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
   return audioBlob;
 }
 
+// Função auxiliar para criar um delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 /**
- * Orquestra a geração de áudio: divide o texto, busca Blobs individuais e os concatena em um único MP3.
+ * Orquestra a geração de áudio: divide o texto, busca Blobs individuais SEQUENCIALMENTE e os concatena em um único MP3.
  */
 export async function generateConcatenatedSpeech(text: string): Promise<string> {
   // Divide o texto em parágrafos (separados por quebra de linha dupla)
-  // Nota: O texto agora contém títulos (##) e parágrafos.
   const sections = text.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
   
   if (sections.length === 0) {
     throw new Error("Interpretação vazia ou mal formatada.");
   }
 
-  // 1. Buscar todos os Blobs de áudio (MP3) em paralelo
-  // O fetchAudioBlob já remove os títulos (##) antes de enviar para a API de áudio.
-  const audioBlobPromises = sections.map(fetchAudioBlob);
-  const audioBlobs = await Promise.all(audioBlobPromises);
+  const audioBlobs: Blob[] = [];
+  
+  // 1. Buscar todos os Blobs de áudio SEQUENCIALMENTE
+  for (let i = 0; i < sections.length; i++) {
+      try {
+          const blob = await fetchAudioBlob(sections[i]);
+          audioBlobs.push(blob);
+          
+          // Adiciona um pequeno delay entre as requisições para evitar o 429
+          if (i < sections.length - 1) {
+              await delay(500); // 500ms de pausa entre as chamadas
+          }
+      } catch (error) {
+          console.error(`Falha ao buscar áudio para a seção ${i + 1}. Tentando continuar...`, error);
+          // Se falhar, adicionamos um blob vazio ou pulamos, dependendo da robustez desejada.
+          // Por enquanto, vamos apenas registrar o erro e continuar.
+      }
+  }
+  
+  if (audioBlobs.length === 0) {
+      throw new Error("Nenhum áudio foi gerado com sucesso.");
+  }
 
   // 2. Processar e concatenar os Blobs em um único MP3
   const finalMp3Blob = await processAndConcatenateAudio(audioBlobs);
