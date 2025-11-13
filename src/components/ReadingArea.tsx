@@ -292,13 +292,13 @@ const ReadingArea: React.FC = () => {
 
       {/* Shuffle / start */}
       {isShufflingIdle && (
-        <div id="start-screen" className="text-center transition-opacity duration-500">
+        <div id="start-screen" className="text-center transition-opacity duration-500 flex flex-col justify-center min-h-[calc(100vh-100px)]">
           
-          {/* TÍTULO NO TOPO: Removendo mt-8 */}
-          <h2 className="text-2xl sm:text-3xl font-serif mb-3 mt-0 pt-8 text-primary"> 
+          {/* TÍTULO NO TOPO: Removendo pt-8 */}
+          <h2 className="text-2xl sm:text-3xl font-serif mb-3 mt-0 text-primary"> 
             O Baralho Cósmico Está em Movimento
           </h2>
-          <p className="text-base sm:text-lg mb-12 text-muted-foreground"> {/* Aumentando mb-10 para mb-12 */}
+          <p className="text-base sm:text-lg mb-8 text-muted-foreground"> {/* Reduzindo mb-12 para mb-8 */}
             Concentre‑se na sua pergunta mais profunda.
           </p>
 
@@ -306,12 +306,12 @@ const ReadingArea: React.FC = () => {
           <img
             src={ORACLE_IMAGE_URL}
             alt="Oráculo"
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-8 border-4 border-primary shadow-xl oracle-pulse-animation"
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-6 border-4 border-primary shadow-xl oracle-pulse-animation"
           />
 
-          {/* Animação de Embaralhamento 3D: Aumentando mt-10 para mt-16 */}
+          {/* Animação de Embaralhamento 3D: Reduzindo mt-16 para mt-8 */}
           <div
-            className="flex justify-center items-center h-56 sm:h-64 mt-16 mb-10 relative perspective-1000 transform-style-3d cursor-pointer" 
+            className="flex justify-center items-center h-56 sm:h-64 mt-8 mb-8 relative perspective-1000 transform-style-3d cursor-pointer" 
             onClick={drawCards}
           >
             {[...Array(5)].map((_, i) => {
