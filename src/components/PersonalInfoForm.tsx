@@ -9,6 +9,7 @@ export interface PersonalInfo {
   name: string;
   birthDate: Date | null;
   gender: 'masculine' | 'feminine';
+  birthPlace: string; // Adicionando local de nascimento
   // Campos astrológicos removidos
 }
 
@@ -43,8 +44,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   const [birthDay, setBirthDay] = useState('');
   const [birthMonth, setBirthMonth] = useState('');
   const [birthYear, setBirthYear] = useState('');
-  
-  // Campos de hora, minuto e local removidos
+  const [birthPlace, setBirthPlace] = useState(''); // NOVO ESTADO
   
   // O estado de cálculo astrológico não é mais necessário
   const [isProcessing, setIsProcessing] = useState(false);
@@ -69,8 +69,8 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
     e.preventDefault();
     
     // 1. Validação de campos vazios (strings)
-    if (!name || !birthDay || !birthMonth || !birthYear) {
-        showError("Por favor, preencha todos os campos de nome e data de nascimento.");
+    if (!name || !birthDay || !birthMonth || !birthYear || !birthPlace) {
+        showError("Por favor, preencha todos os campos (Nome, Data e Local de Nascimento).");
         return;
     }
     
@@ -96,7 +96,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
             name, 
             birthDate, 
             gender, 
-            // Campos astrológicos removidos
+            birthPlace, // Incluindo o novo campo
         });
 
     } catch (error) {
@@ -114,7 +114,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
   
   const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
 
-  const isFormValid = name && isDateValid;
+  const isFormValid = name && isDateValid && birthPlace;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-8 bg-card border border-primary/30 rounded-xl shadow-2xl max-w-md mx-auto">
@@ -187,17 +187,26 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
           </div>
         </div>
       </div>
-
-      {/* Bloco de hora e local removido */}
+      
+      {/* NOVO CAMPO: Local de Nascimento */}
+      <div className="space-y-2">
+        <Label htmlFor="birthPlace" className="text-primary">Local de Nascimento (Cidade/País)</Label>
+        <Input
+          id="birthPlace"
+          type="text"
+          value={birthPlace}
+          onChange={(e) => setBirthPlace(e.target.value)}
+          required
+          placeholder="Ex: São Paulo, Brasil"
+          className="bg-input/50 border-primary/50 focus:border-primary"
+        />
+      </div>
       
       <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
         <p className="text-sm font-semibold text-primary">Análise de Contexto:</p>
         <p className="text-sm text-secondary-foreground">
           <strong>Signo Solar (Calculado):</strong> {calculatedSunSign}
         </p>
-        {/* REMOVIDO: <p className="text-sm text-secondary-foreground">
-          <strong>Percepção de Realidade:</strong> A IA usará seu ano de nascimento para analisar os marcos históricos e culturais que moldaram sua visão de mundo.
-        </p> */}
       </div>
 
       <Button 

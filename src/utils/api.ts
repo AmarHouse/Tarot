@@ -18,6 +18,7 @@ export interface PersonalInfo {
   name: string;
   birthDate: Date | null;
   gender: 'masculine' | 'feminine';
+  birthPlace: string; // Adicionado novamente
   // Dados astrológicos removidos
 }
 
@@ -188,6 +189,7 @@ As cartas sorteadas são:
 - Primeiro Nome: ${personalInfo.name.split(' ')[0]}
 - Gênero Energético: ${genderText}
 - Ano de Nascimento: ${birthYear}
+- Local de Nascimento: ${personalInfo.birthPlace}
 
 **TAREFA ORACULAR:**
 Gere a interpretação seguindo rigorosamente a estrutura de 9 títulos (##) e 9 parágrafos longos definida nas instruções do sistema. **GARANTA QUE TODO O TEXTO ESTEJA EM PORTUGUÊS DO BRASIL (PT-BR)**. Integre a simbologia das cartas com a análise dos Milestones Históricos e Culturais desde o ano de nascimento (${birthYear}) para fornecer clareza, direção e autoconhecimento de excelência, com foco especial em Amor e Prosperidade.`;
