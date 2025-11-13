@@ -279,8 +279,8 @@ const ReadingArea: React.FC = () => {
 
   return (
     <div className="p-2 md:p-8 max-w-6xl mx-auto">
-      {/* Greeting */}
-      {personalInfo && (
+      {/* Greeting (Mantido aqui para telas de leitura) */}
+      {personalInfo && !isShufflingIdle && (
         <div className="text-center mb-4 sm:mb-6 space-y-1 p-3 border-b border-primary/20">
           <p className="text-lg font-serif text-primary">{personalInfo.name}</p>
           <p className="text-xs sm:text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
@@ -293,6 +293,8 @@ const ReadingArea: React.FC = () => {
       {/* Shuffle / start */}
       {isShufflingIdle && (
         <div id="start-screen" className="text-center transition-opacity duration-500">
+          
+          {/* TÍTULO NO TOPO */}
           <h2 className="text-2xl sm:text-3xl font-serif mb-3 text-primary">
             O Baralho Cósmico Está em Movimento
           </h2>
@@ -336,6 +338,16 @@ const ReadingArea: React.FC = () => {
               );
             })}
           </div>
+          
+          {/* INFORMAÇÕES DO USUÁRIO ABAIXO DA ANIMAÇÃO */}
+          {personalInfo && (
+            <div className="text-center mt-6 mb-4 space-y-1 p-3 border-y border-primary/20">
+              <p className="text-lg font-serif text-primary">{personalInfo.name}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
+                <span>Nascido em: {personalInfo.birthDate?.getFullYear()}</span>
+              </p>
+            </div>
+          )}
 
           <Button
             id="draw-btn"
