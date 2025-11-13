@@ -21,32 +21,15 @@ interface PersonalInfoFormProps {
 // URL da imagem do Oráculo
 const ORACLE_IMAGE_URL = "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
 
-// Função simplificada para calcular o Signo Solar (Zodiac Sign) - Mantida apenas para pré-visualização
-const calculateSunSign = (day: number, month: number): string => {
-  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return 'Áries';
-  if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return 'Touro';
-  if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return 'Gêmeos';
-  if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return 'Câncer';
-  if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return 'Leão';
-  if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return 'Virgem';
-  if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return 'Libra';
-  if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return 'Escorpião';
-  if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return 'Sagitário';
-  if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return 'Capricórnio';
-  if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return 'Aquário';
-  if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) return 'Peixes';
-  return 'Desconhecido';
-};
-
+// Função simplificada para calcular o Signo Solar (Zodiac Sign) REMOVIDA
 
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading }) => {
   const [name, setName] = useState('');
   const [birthDay, setBirthDay] = useState('');
   const [birthMonth, setBirthMonth] = useState('');
   const [birthYear, setBirthYear] = useState('');
-  const [birthPlace, setBirthPlace] = useState(''); // NOVO ESTADO
+  const [birthPlace, setBirthPlace] = useState(''); 
   
-  // O estado de cálculo astrológico não é mais necessário
   const [isProcessing, setIsProcessing] = useState(false);
 
 
@@ -96,11 +79,10 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
             name, 
             birthDate, 
             gender, 
-            birthPlace, // Incluindo o novo campo
+            birthPlace, 
         });
 
     } catch (error) {
-        // Não deve haver erro aqui, pois não há chamada de API
         console.error("Erro ao processar dados:", error);
         showError(`Falha ao processar dados. Erro: ${error instanceof Error ? error.message : 'Desconhecido'}`);
     } finally {
@@ -112,7 +94,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
                       parseInt(birthMonth) >= 1 && parseInt(birthMonth) <= 12 && 
                       parseInt(birthYear) >= 1900 && parseInt(birthYear) <= new Date().getFullYear();
   
-  const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
+  // Removido: const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
 
   const isFormValid = name && isDateValid && birthPlace;
 
@@ -188,7 +170,7 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         </div>
       </div>
       
-      {/* NOVO CAMPO: Local de Nascimento */}
+      {/* Campo: Local de Nascimento */}
       <div className="space-y-2">
         <Label htmlFor="birthPlace" className="text-primary">Local de Nascimento (Cidade/País)</Label>
         <Input
@@ -202,10 +184,11 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         />
       </div>
       
+      {/* Bloco de Análise de Contexto (Signo Solar removido) */}
       <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
         <p className="text-sm font-semibold text-primary">Análise de Contexto:</p>
         <p className="text-sm text-secondary-foreground">
-          <strong>Signo Solar (Calculado):</strong> {calculatedSunSign}
+          <strong>Contexto Histórico:</strong> Será analisado com base no seu ano e local de nascimento.
         </p>
       </div>
 
