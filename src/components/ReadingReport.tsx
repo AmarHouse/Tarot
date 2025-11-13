@@ -81,7 +81,7 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
           <div className="grid grid-cols-3 gap-2 text-sm">
             <p className="col-span-3"><strong>Nome:</strong> {personalInfo.name}</p>
             <p><strong>Nascimento:</strong> {personalInfo.birthDate?.toLocaleDateString('pt-BR')}</p>
-            <p className="col-span-2"><strong>Contexto:</strong> Análise de Milestones Históricos desde {personalInfo.birthDate?.getFullYear()}</p>
+            <p className="col-span-2"><strong>Contexto:</strong> Análise de Milestones Históricos</p>
           </div>
         </div>
       )}

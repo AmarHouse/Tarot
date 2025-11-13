@@ -195,9 +195,9 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         <p className="text-sm text-secondary-foreground">
           <strong>Signo Solar (Calculado):</strong> {calculatedSunSign}
         </p>
-        <p className="text-sm text-secondary-foreground">
+        {/* REMOVIDO: <p className="text-sm text-secondary-foreground">
           <strong>Percepção de Realidade:</strong> A IA usará seu ano de nascimento para analisar os marcos históricos e culturais que moldaram sua visão de mundo.
-        </p>
+        </p> */}
       </div>
 
       <Button 
