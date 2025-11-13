@@ -49,15 +49,11 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 
       {personalInfo && (
         <div className="mb-8 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-          <h2 className="text-xl font-semibold mb-2 text-gray-800">Mapa Astral do Consulente</h2>
+          <h2 className="text-xl font-semibold mb-2 text-gray-800">Dados do Consulente e Contexto</h2>
           <div className="grid grid-cols-3 gap-2 text-sm">
-            <p><strong>Nome:</strong> {personalInfo.name}</p>
-            <p><strong>Sol:</strong> {personalInfo.zodiacSign}</p>
-            {/* Agora exibindo os dados reais da API */}
-            <p><strong>Lua:</strong> {personalInfo.moonSign}</p>
-            <p><strong>Ascendente:</strong> {personalInfo.ascendant}</p>
-            <p><strong>Nascimento:</strong> {personalInfo.birthPlace}</p>
-            <p><strong>Hora:</strong> {personalInfo.birthHour.toString().padStart(2, '0')}:{personalInfo.birthMinute.toString().padStart(2, '0')}</p>
+            <p className="col-span-3"><strong>Nome:</strong> {personalInfo.name}</p>
+            <p><strong>Nascimento:</strong> {personalInfo.birthDate?.toLocaleDateString('pt-BR')}</p>
+            <p className="col-span-2"><strong>Contexto:</strong> Análise de Milestones Históricos desde {personalInfo.birthDate?.getFullYear()}</p>
           </div>
         </div>
       )}

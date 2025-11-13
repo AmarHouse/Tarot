@@ -114,7 +114,7 @@ const ReadingArea: React.FC = () => {
       setPersonalInfo(info);
       setAppState("SHUFFLING_IDLE");
       shuffleAndPlay();
-      showSuccess(`Bem‑vindo(a), ${info.name}! Seu mapa astral foi calculado.`);
+      showSuccess(`Bem‑vindo(a), ${info.name}! Preparando a leitura de contexto.`);
     },
     [shuffleAndPlay]
   );
@@ -284,10 +284,8 @@ const ReadingArea: React.FC = () => {
         <div className="text-center mb-4 sm:mb-6 space-y-1 p-3 border-b border-primary/20">
           <p className="text-lg font-serif text-primary">{personalInfo.name}</p>
           <p className="text-xs sm:text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
-            <span>☀️ Sol: {personalInfo.zodiacSign}</span>
-            {/* Agora exibimos os dados reais da API */}
-            <span>🌙 Lua: {personalInfo.moonSign}</span>
-            <span>⬆️ Asc: {personalInfo.ascendant}</span>
+            {/* Exibindo apenas o ano de nascimento para referência de milestones */}
+            <span>Nascido em: {personalInfo.birthDate?.getFullYear()}</span>
           </p>
         </div>
       )}
