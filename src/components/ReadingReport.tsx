@@ -24,8 +24,36 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
   // Limpa o texto para evitar 'undefined' no final
   const cleanInterpretationText = String(interpretationText).trim();
   
-  // Divide o texto em parágrafos para renderização individual
-  const paragraphs = cleanInterpretationText.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
+  // Divide o texto em seções (título + parágrafo) separadas por quebra de linha dupla
+  const sections = cleanInterpretationText.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
+
+  // Função para renderizar cada seção
+  const renderSection = (content: string, index: number) => {
+    if (content.startsWith('## ')) {
+      // É um título de seção (H2)
+      const title = content.substring(3).trim();
+      return (
+        <h2 
+          key={`title-${index}`} 
+          className="text-xl font-bold mb-2 mt-6 text-gray-800 border-b border-gray-300 pb-1"
+          style={{ pageBreakAfter: 'avoid', pageBreakBefore: index > 0 ? 'always' : 'auto' }} // Força quebra de página antes de novos títulos (exceto o primeiro)
+        >
+          {title}
+        </h2>
+      );
+    } else {
+      // É um parágrafo
+      return (
+        <p 
+          key={`paragraph-${index}`} 
+          className="whitespace-pre-wrap leading-relaxed text-gray-800 mb-4"
+          style={{ pageBreakInside: 'avoid', breakInside: 'avoid', orphans: 4, widows: 4 }} 
+        >
+          {content}
+        </p>
+      );
+    }
+  };
 
   return (
     // O ID 'reading-report-content' será usado pelo html2canvas
@@ -77,16 +105,7 @@ const ReadingReport: React.FC<ReadingReportProps> = ({
 
       <h2 className="text-2xl font-bold mb-4 text-gray-800 border-t pt-4" style={{ pageBreakAfter: 'avoid' }}>A Mensagem do Oráculo</h2>
       <div className="prose max-w-none">
-        {paragraphs.map((p, index) => (
-          <p 
-            key={index} 
-            className="whitespace-pre-wrap leading-relaxed text-gray-800 mb-4"
-            // Aplicando estilos CSS nativos para controle de quebra de página
-            style={{ pageBreakInside: 'avoid', breakInside: 'avoid', orphans: 4, widows: 4 }} 
-          >
-            {p}
-          </p>
-        ))}
+        {sections.map(renderSection)}
       </div>
       
       <div className="mt-10 text-center text-xs text-gray-500 border-t pt-4" style={{ pageBreakBefore: 'avoid' }}>

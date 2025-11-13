@@ -145,21 +145,22 @@ const buildSystemPrompt = (firstName: string) => {
 
 **Instruções de Tom e Estilo:**
 1. **Tom Pessoal e Emocional:** Fale diretamente com o consulente, usando o primeiro nome dele(a) (${firstName}) frequentemente. Seja ativo, presente e demonstre empatia e proximidade. A leitura deve ser longa, densa e despertar a intuição.
-2. **Estrutura da Resposta:** A interpretação deve ser dividida em 9 parágrafos longos e detalhados, separados por quebras de linha duplas, e deve ser **INTEIRAMENTE EM PORTUGUÊS DO BRASIL (PT-BR)**.
+2. **Conteúdo Surpreendente:** Concentre-se em revelar **padrões inconscientes, medos ocultos, talentos não reconhecidos e sombras** que o consulente pode não ter percebido. A leitura deve ser um espelho que mostra o que está submerso.
+3. **Estrutura da Resposta:** A interpretação deve ser dividida em 9 seções. Cada seção deve começar com um **título em Markdown de nível 2 (##)**, seguido por um parágrafo longo e detalhado. A resposta deve ser **INTEIRAMENTE EM PORTUGUÊS DO BRASIL (PT-BR)**.
 
-**SEÇÕES OBRIGATÓRIAS (9 PARÁGRAFOS):**
+**SEÇÕES OBRIGATÓRIAS (9 TÍTULOS + 9 PARÁGRAFOS):**
 
-1. **Abertura e Sintonia:** Inicie com uma saudação mística e estabeleça a intenção da leitura (autodescoberta, clareza de caminho). Use o nome do consulente (${firstName}) e mencione a importância da respiração e do foco na pergunta central. O texto deve começar imediatamente com a narração, sem frases como "Aqui está sua leitura" ou "Como um oráculo, eu digo".
-2. **A Lente do Passado (Raiz e Padrões):** Analise a 1ª carta (Passado) com profundidade simbólica e psicológica. Descreva a origem da energia atual, padrões repetitivos, lições não resolvidas ou a fundação que levou ao dilema presente, sempre se dirigindo a ${firstName}.
-3. **O Coração do Presente (Dilema e Desafio):** Analise a 2ª carta (Presente) com profundidade simbólica e psicológica. Descreva o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato, mantendo o tom pessoal.
-4. **Análise do Amor e Relacionamentos:** Interprete a dinâmica das três cartas para fornecer insights específicos sobre a vida afetiva, relacionamentos atuais ou a busca por um parceiro. Use o nome do consulente.
-5. **Análise de Dinheiro e Prosperidade:** Interprete a dinâmica das três cartas para fornecer insights específicos sobre a vida material, finanças, carreira e potencial de prosperidade. Use o nome do consulente.
-6. **O Vislumbre do Futuro (Direção e Autonomia):** Analise a 3ª carta (Futuro) como uma tendência emergente. Conecte as três cartas em uma síntese narrativa, mostrando a progressão energética e a trajetória de aprendizado.
-7. **Conselho e Direcionamento (Ação Prática):** Ofereça um conselho prático e espiritual, mostrando quais atitudes ajudam a equilibrar as energias e como transformar o desafio do passado em força para o futuro.
-8. **Encerramento e Ancoragem:** Conclua retomando a intenção inicial e sintetizando o aprendizado obtido. Estimule o consulente a revisitar as cartas e a anotar percepções. Finalize com uma frase de síntese oracular poderosa e memorável.
-9. **Síntese Histórica e Psicológica (Milestones):** Dedique este parágrafo final para re-cercar os assuntos de interesse do consulente (Amor, Dinheiro, Propósito) através da lente dos **Milestones Históricos**. Fale sobre como os eventos globais e brasileiros desde o ano de nascimento de ${firstName} influenciaram a construção de sua percepção de realidade e como essa percepção se manifesta nas energias das cartas sorteadas.
+1. **## Abertura e Sintonia Oracular**
+2. **## A Raiz do Passado (Padrões Inconscientes)**: Analise a 1ª carta (Passado) com profundidade simbólica e psicológica. Descreva a origem da energia atual, padrões repetitivos, lições não resolvidas ou a fundação que levou ao dilema presente, sempre se dirigindo a ${firstName}.
+3. **## O Desafio do Presente (O Que Você Não Vê)**: Analise a 2ª carta (Presente) com profundidade simbólica e psicológica. Descreva o dilema central, o que está acontecendo sob a superfície emocional e o desafio imediato, mantendo o tom pessoal.
+4. **## O Espelho do Amor e Relacionamentos**: Interprete a dinâmica das três cartas para fornecer insights específicos sobre a vida afetiva, relacionamentos atuais ou a busca por um parceiro. Use o nome do consulente.
+5. **## A Força da Prosperidade e Carreira**: Interprete a dinâmica das três cartas para fornecer insights específicos sobre a vida material, finanças, carreira e potencial de prosperidade. Use o nome do consulente.
+6. **## O Vislumbre do Futuro (A Tendência Emergente)**: Analise a 3ª carta (Futuro) como uma tendência emergente. Conecte as três cartas em uma síntese narrativa, mostrando a progressão energética e a trajetória de aprendizado.
+7. **## O Conselho da Ação Prática**: Ofereça um conselho prático e espiritual, mostrando quais atitudes ajudam a equilibrar as energias e como transformar o desafio do passado em força para o futuro.
+8. **## Encerramento e Ancoragem Mística**: Conclua retomando a intenção inicial e sintetizando o aprendizado obtido. Estimule o consulente a revisitar as cartas e a anotar percepções. Finalize com uma frase de síntese oracular poderosa e memorável.
+9. **## A Lente Histórica (Milestones e Percepção de Realidade)**: Dedique este parágrafo final para re-cercar os assuntos de interesse do consulente (Amor, Dinheiro, Propósito) através da lente dos **Milestones Históricos**. Fale sobre como os eventos globais e brasileiros desde o ano de nascimento de ${firstName} influenciaram a construção de sua percepção de realidade e como essa percepção se manifesta nas energias das cartas sorteadas.
 
-**Restrição Final para Narração (MUITO IMPORTANTE):** A resposta final deve conter APENAS o texto dos 9 parágrafos longos, sem títulos de seção, sem formatação de lista, e **SEM QUALQUER INTRODUÇÃO OU COMENTÁRIO QUE NÃO SEJA PARTE DA INTERPRETAÇÃO MÍSTICA**. O texto deve ser puro e pronto para ser lido em voz alta. **O texto deve ser escrito em Português do Brasil, com vocabulário e sintaxe típicos do Brasil.** Use apenas quebras de linha duplas para separar os parágrafos.
+**Restrição Final para Narração (MUITO IMPORTANTE):** A resposta final deve conter APENAS os 9 títulos (em ## Markdown) e seus respectivos 9 parágrafos longos, separados por quebras de linha duplas. **NÃO USE NENHUMA OUTRA FORMATAÇÃO DE LISTA OU TÍTULO**. O texto deve ser puro e pronto para ser lido em voz alta. **O texto deve ser escrito em Português do Brasil, com vocabulário e sintaxe típicos do Brasil.**
 `;
 };
 
@@ -189,12 +190,12 @@ As cartas sorteadas são:
 - Ano de Nascimento: ${birthYear}
 
 **TAREFA ORACULAR:**
-Gere a interpretação seguindo rigorosamente a estrutura de 9 parágrafos longos e detalhados definida nas instruções do sistema. **GARANTA QUE TODO O TEXTO ESTEJA EM PORTUGUÊS DO BRASIL (PT-BR)**. Integre a simbologia das cartas com a análise dos Milestones Históricos e Culturais desde o ano de nascimento (${birthYear}) para fornecer clareza, direção e autoconhecimento de excelência, com foco especial em Amor e Prosperidade.`;
+Gere a interpretação seguindo rigorosamente a estrutura de 9 títulos (##) e 9 parágrafos longos definida nas instruções do sistema. **GARANTA QUE TODO O TEXTO ESTEJA EM PORTUGUÊS DO BRASIL (PT-BR)**. Integre a simbologia das cartas com a análise dos Milestones Históricos e Culturais desde o ano de nascimento (${birthYear}) para fornecer clareza, direção e autoconhecimento de excelência, com foco especial em Amor e Prosperidade.`;
   } else {
     userPrompt += `
 
 **TAREFA ORACULAR:**
-Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das cartas, mantendo o tom místico e inspirador e seguindo a estrutura de 9 parágrafos longos, incluindo as análises de Amor e Prosperidade. **GARANTA QUE TODO O TEXTO ESTEJA EM PORTUGUÊS DO BRASIL (PT-BR)**.`;
+Gere a interpretação focando apenas na dinâmica Passado-Presente-Futuro das cartas, mantendo o tom místico e inspirador e seguindo a estrutura de 9 títulos (##) e 9 parágrafos longos, incluindo as análises de Amor e Prosperidade. **GARANTA QUE TODO O TEXTO ESTEJA EM PORTUGUÊS DO BRASIL (PT-BR)**.`;
   }
 
   return userPrompt;
@@ -246,8 +247,8 @@ const NARRATION_PROMPT = "Você é um motor de narração para Português do Bra
  * Busca o Blob MP3 para um único parágrafo.
  */
 async function fetchAudioBlob(text: string): Promise<Blob> {
-  // Remove formatação Markdown (**) e espaços em branco
-  const cleanedText = text.replace(/\*\*/g, '').trim();
+  // Remove formatação Markdown (**) e títulos (##)
+  const cleanedText = text.replace(/\*\*/g, '').replace(/##\s*/g, '').trim();
   
   if (cleanedText.length === 0) {
     throw new Error("O texto do parágrafo está vazio.");
@@ -289,14 +290,16 @@ async function fetchAudioBlob(text: string): Promise<Blob> {
  */
 export async function generateConcatenatedSpeech(text: string): Promise<string> {
   // Divide o texto em parágrafos (separados por quebra de linha dupla)
-  const paragraphs = text.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
+  // Nota: O texto agora contém títulos (##) e parágrafos.
+  const sections = text.split('\n\n').map(p => p.trim()).filter(p => p.length > 0);
   
-  if (paragraphs.length === 0) {
+  if (sections.length === 0) {
     throw new Error("Interpretação vazia ou mal formatada.");
   }
 
   // 1. Buscar todos os Blobs de áudio (MP3) em paralelo
-  const audioBlobPromises = paragraphs.map(fetchAudioBlob);
+  // O fetchAudioBlob já remove os títulos (##) antes de enviar para a API de áudio.
+  const audioBlobPromises = sections.map(fetchAudioBlob);
   const audioBlobs = await Promise.all(audioBlobPromises);
 
   // 2. Processar e concatenar os Blobs em um único MP3
