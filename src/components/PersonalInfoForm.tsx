@@ -21,8 +21,6 @@ interface PersonalInfoFormProps {
 // URL da imagem do Oráculo
 const ORACLE_IMAGE_URL = "https://i.ibb.co/s9rsznYx/advertising-square-post-1762896868484.jpg";
 
-// Função simplificada para calcular o Signo Solar (Zodiac Sign) REMOVIDA
-
 const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading }) => {
   const [name, setName] = useState('');
   const [birthDay, setBirthDay] = useState('');
@@ -94,8 +92,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
                       parseInt(birthMonth) >= 1 && parseInt(birthMonth) <= 12 && 
                       parseInt(birthYear) >= 1900 && parseInt(birthYear) <= new Date().getFullYear();
   
-  // Removido: const calculatedSunSign = isDateValid ? calculateSunSign(parseInt(birthDay), parseInt(birthMonth)) : '...';
-
   const isFormValid = name && isDateValid && birthPlace;
 
   return (
@@ -184,14 +180,6 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ onSubmit, isLoading
         />
       </div>
       
-      {/* Bloco de Análise de Contexto (Signo Solar removido) */}
-      <div className="p-4 bg-secondary border border-primary/50 rounded-md space-y-2">
-        <p className="text-sm font-semibold text-primary">Análise de Contexto:</p>
-        <p className="text-sm text-secondary-foreground">
-          <strong>Contexto Histórico:</strong> Será analisado com base no seu ano e local de nascimento.
-        </p>
-      </div>
-
       <Button 
         type="submit" 
         className="w-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg transition-all duration-300" 
