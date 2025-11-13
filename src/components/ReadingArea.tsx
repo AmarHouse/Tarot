@@ -294,23 +294,24 @@ const ReadingArea: React.FC = () => {
       {isShufflingIdle && (
         <div id="start-screen" className="text-center transition-opacity duration-500">
           
-          {/* TÍTULO NO TOPO */}
-          <h2 className="text-2xl sm:text-3xl font-serif mb-3 mt-8 text-primary"> {/* Adicionando mt-8 */}
+          {/* TÍTULO NO TOPO: Removendo mt-8 */}
+          <h2 className="text-2xl sm:text-3xl font-serif mb-3 mt-0 pt-8 text-primary"> 
             O Baralho Cósmico Está em Movimento
           </h2>
-          <p className="text-base sm:text-lg mb-10 text-muted-foreground"> {/* Aumentando mb-6 para mb-10 */}
+          <p className="text-base sm:text-lg mb-12 text-muted-foreground"> {/* Aumentando mb-10 para mb-12 */}
             Concentre‑se na sua pergunta mais profunda.
           </p>
 
+          {/* Imagem do Oráculo */}
           <img
             src={ORACLE_IMAGE_URL}
             alt="Oráculo"
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-8 border-4 border-primary shadow-xl oracle-pulse-animation" // Aumentando mb-6 para mb-8
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover mx-auto mb-8 border-4 border-primary shadow-xl oracle-pulse-animation"
           />
 
-          {/* Animação de Embaralhamento 3D */}
+          {/* Animação de Embaralhamento 3D: Aumentando mt-10 para mt-16 */}
           <div
-            className="flex justify-center items-center h-56 sm:h-64 my-10 relative perspective-1000 transform-style-3d cursor-pointer" // Aumentando my-8 para my-10
+            className="flex justify-center items-center h-56 sm:h-64 mt-16 mb-10 relative perspective-1000 transform-style-3d cursor-pointer" 
             onClick={drawCards}
           >
             {[...Array(5)].map((_, i) => {
@@ -341,7 +342,7 @@ const ReadingArea: React.FC = () => {
           
           {/* INFORMAÇÕES DO USUÁRIO ABAIXO DA ANIMAÇÃO */}
           {personalInfo && (
-            <div className="text-center mt-8 mb-6 space-y-1 p-3 border-y border-primary/20"> {/* Aumentando mt/mb */}
+            <div className="text-center mt-8 mb-6 space-y-1 p-3 border-y border-primary/20"> 
               <p className="text-lg font-serif text-primary">{personalInfo.name}</p>
               <p className="text-xs sm:text-sm text-muted-foreground flex justify-center flex-wrap gap-x-4">
                 <span>Nascido em: {personalInfo.birthDate?.getFullYear()}</span>
